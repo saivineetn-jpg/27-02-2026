@@ -197,7 +197,7 @@ export default function TournamentSetup() {
                                                         className={`btn btn-sm ${round.gameSetup.mode === 'new' ? 'btn-primary' : 'btn-outline-secondary'}`}
                                                         onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'new')}
                                                     >
-                                                        <i className="fas fa-plus-circle me-1"></i> Choose Game
+                                                        <i className="fas fa-plus-circle me-1"></i> Create a new game
                                                     </button>
                                                 </div>
 
@@ -226,30 +226,8 @@ export default function TournamentSetup() {
                                                                     onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'subType', e.target.value)}
                                                                 >
                                                                     <option value="">Select Sub-type...</option>
-                                                                    {round.gameSetup.type === 'quiz' && (
-                                                                        <>
-                                                                            <option value="1">1</option>
-                                                                            <option value="2">2</option>
-                                                                            <option value="3">3</option>
-                                                                            <option value="4">4</option>
-                                                                        </>
-                                                                    )}
-                                                                    {round.gameSetup.type === 'puzzle' && (
-                                                                        <>
-                                                                            <option value="a">a</option>
-                                                                            <option value="b">b</option>
-                                                                            <option value="c">c</option>
-                                                                            <option value="d">d</option>
-                                                                        </>
-                                                                    )}
-                                                                    {round.gameSetup.type === 'coding' && (
-                                                                        <>
-                                                                            <option value="algo">Algorithms</option>
-                                                                            <option value="frontend">Frontend</option>
-                                                                            <option value="backend">Backend</option>
-                                                                            <option value="fullstack">Fullstack</option>
-                                                                        </>
-                                                                    )}
+                                                                    <option value="individual">Individual</option>
+                                                                    <option value="townhall">Townhall</option>
                                                                 </select>
                                                             </div>
                                                         )}
@@ -393,15 +371,8 @@ export default function TournamentSetup() {
 
                         <div className="d-flex justify-content-center gap-4">
                             <div className={styles.optionCard} style={{ width: '300px' }}>
-                                <i className="fas fa-play-circle" style={{ fontSize: '3rem', color: '#6366f1', marginBottom: '1rem' }}></i>
-                                <h3>2.5 Play Game</h3>
+                                <i className="fas fa-play-circle" style={{ fontSize: '5rem', color: '#6366f1', marginBottom: '1rem' }}></i>
                                 <p>Go to the administration panel to manage the live game.</p>
-                            </div>
-
-                            <div className={styles.optionCard} style={{ width: '300px' }}>
-                                <i className="fas fa-chart-line" style={{ fontSize: '3rem', color: '#8b5cf6', marginBottom: '1rem' }}></i>
-                                <h3>2.6 Results</h3>
-                                <p>Live Dashboard of current events happening & Results of previous events.</p>
                             </div>
                         </div>
                     </div>
