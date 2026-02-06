@@ -80,7 +80,7 @@ export default function TournamentDashboard({
             action: () => { },
             status: 'disabled'
         },
-          {
+        {
             id: 'play',
             label: 'Play',
             icon: 'fas fa-play-circle',
@@ -94,7 +94,6 @@ export default function TournamentDashboard({
             action: () => navigate('/dashboard/analytics'),
             status: 'active'
         },
-      
     ];
 
     return (
