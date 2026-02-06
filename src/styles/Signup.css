@@ -1,0 +1,13 @@
+.signup-container {
+    min-height: 100vh;
+    background: var(--bg-main);
+}
+
+.signup-box {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+}
+
+.signup-info {
+    background: rgba(255, 255, 255, 0.03);
+}

@@ -1,0 +1,205 @@
+/* Schedule Rounds - Modern Dark Theme */
+.schedule-rounds {
+    background: linear-gradient(135deg, #0a0a0f 0%, #14141f 100%);
+    min-height: 100vh;
+    padding: 2rem 0;
+}
+
+/* Header Styles */
+.header-section {
+    padding: 0 1rem;
+}
+
+.gradient-text {
+    background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.btn-icon-back {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid rgba(99, 102, 241, 0.2);
+    color: #6366f1;
+    transition: all 0.3s ease;
+}
+
+.btn-icon-back:hover {
+    background: rgba(99, 102, 241, 0.2);
+    transform: translateX(-3px);
+}
+
+/* Card Styles */
+.card-glass {
+    background: rgba(20, 20, 31, 0.7);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 20px;
+}
+
+.card-glass:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+}
+
+/* Schedule Item */
+.schedule-item {
+    border-left: 4px solid #6366f1;
+    border-radius: 16px;
+    transition: all 0.3s ease;
+}
+
+.schedule-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.15) !important;
+}
+
+.bg-dark-soft {
+    background: rgba(30, 30, 45, 0.5) !important;
+}
+
+/* Timeline Cards */
+.timeline-card {
+    background: rgba(40, 40, 60, 0.5) !important;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    transition: all 0.3s ease;
+}
+
+.timeline-card:hover {
+    border-color: rgba(99, 102, 241, 0.3);
+    background: rgba(40, 40, 60, 0.8) !important;
+}
+
+.icon-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Form Styles */
+.form-select-lg, .form-control {
+    background: rgba(30, 30, 45, 0.8) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    border-radius: 12px !important;
+    color: white !important;
+    padding: 0.75rem 1rem !important;
+    transition: all 0.3s ease;
+}
+
+.form-select-lg:focus, .form-control:focus {
+    background: rgba(40, 40, 60, 0.8) !important;
+    border-color: #6366f1 !important;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1) !important;
+}
+
+.form-label {
+    color: #e2e8f0 !important;
+}
+
+/* Button Styles */
+.btn-primary {
+    background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 100%);
+    border: none;
+    border-radius: 12px;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4) !important;
+}
+
+.btn-success {
+    background: linear-gradient(90deg, #10b981 0%, #34d399 100%);
+    border: none;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 185, 129, 0.4) !important;
+}
+
+.btn-outline-primary {
+    border: 2px solid #6366f1;
+    color: #6366f1;
+    border-radius: 12px;
+    background: transparent;
+}
+
+.btn-outline-primary:hover {
+    background: rgba(99, 102, 241, 0.1);
+    border-color: #8b5cf6;
+}
+
+/* Badge Styles */
+.badge {
+    border-radius: 8px;
+    padding: 0.35rem 1rem;
+    font-weight: 600;
+}
+
+.bg-primary-soft {
+    background: rgba(99, 102, 241, 0.1) !important;
+    color: #a5b4fc !important;
+}
+
+/* Shadow Utilities */
+.shadow-primary {
+    box-shadow: 0 4px 14px rgba(99, 102, 241, 0.25);
+}
+
+.shadow-success {
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.25);
+}
+
+/* Avatar Group */
+.avatar-group {
+    display: flex;
+    align-items: center;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .schedule-rounds {
+        padding: 1rem 0;
+    }
+    
+    .header-section {
+        padding: 0 0.5rem;
+    }
+    
+    .btn-icon-back {
+        width: 40px;
+        height: 40px;
+    }
+    
+    .card-body {
+        padding: 1rem !important;
+    }
+}
+
+/* Scrollbar Styling */
+.schedule-rounds::-webkit-scrollbar {
+    width: 8px;
+}
+
+.schedule-rounds::-webkit-scrollbar-track {
+    background: rgba(20, 20, 31, 0.5);
+}
+
+.schedule-rounds::-webkit-scrollbar-thumb {
+    background: #6366f1;
+    border-radius: 4px;
+}
+
+.schedule-rounds::-webkit-scrollbar-thumb:hover {
+    background: #8b5cf6;
+}

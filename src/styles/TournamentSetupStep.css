@@ -1,0 +1,28 @@
+/* Tournament Setup Step - Dark Theme Compatibility */
+.tournament-setup-step {
+    width: 100%;
+}
+
+.round-card-modern {
+    background: var(--bg-card);
+    border: 1px solid var(--glass-border);
+    transition: all 0.3s ease;
+}
+
+.round-card-modern:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.summary-item-modern {
+    background: var(--bg-dark-custom);
+    border: 1px solid var(--glass-border);
+}
+
+.form-control,
+.form-select {
+    background-color: var(--bg-main) !important;
+    border-color: var(--glass-border) !important;
+    color: white !important;
+}
