@@ -1,141 +1,208 @@
 import { useState } from 'react'
-import OrganisationSetup from '../components/OrganisationSetup'
-import GameSetup from '../components/GameSetup'
-import TournamentSetupStep from '../components/TournamentSetupStep'
 import '../styles/TournamentSetup.css'
 
-export default function TournamentSetup({ initialStep = 1, onBack }) {
-    const [currentStep, setCurrentStep] = useState(initialStep)
+export default function TournamentSetup({ onBack }) {
+    const [currentStep, setCurrentStep] = useState(1)
+    const [rounds, setRounds] = useState([
+        { 
+            id: 1, 
+            name: 'Round 1', 
+            gameType: 'Quiz', 
+            participantSource: 'list', // list, previous, auto
+            inviteTemplate: 'suggested',
+            status: 'draft'
+        }
+    ])
+    
     const [formData, setFormData] = useState({
-        // Organisation Setup
-        organisationName: '',
-        organisationLogo: null,
-        adminEmail: '',
-        participants: [],
-
-        // Game Setup
-        gameType: 'Quiz',
-        quizTypes: [],
-        topicSelection: [],
-        difficultyLevel: [],
-        aiGenerated: false,
-        scoringRules: '',
-
-        // Tournament Setup
-        roundConfigs: []
+        tournamentName: '',
+        teamFormation: 'individual', // individual, teams
+        rounds: rounds,
     })
 
-    const handleStepChange = (step) => {
-        if (step >= 1 && step <= 3) {
-            setCurrentStep(step)
+    const handleNext = () => setCurrentStep(prev => Math.min(prev + 1, 4))
+    const handlePrev = () => setCurrentStep(prev => Math.max(prev - 1, 1))
+
+    const addRound = () => {
+        const newRound = {
+            id: rounds.length + 1,
+            name: `Round ${rounds.length + 1}`,
+            gameType: 'Quiz',
+            participantSource: 'previous',
+            inviteTemplate: 'suggested',
+            status: 'draft'
         }
-    }
-
-    const handleFormUpdate = (stepData) => {
-        setFormData(prev => ({
-            ...prev,
-            ...stepData
-        }))
-    }
-
-    const handleSubmit = () => {
-        console.log('Tournament Setup Data:', formData)
-        // Add API call here to save tournament setup
-        alert('Tournament Setup Submitted Successfully!')
+        setRounds([...rounds, newRound])
     }
 
     return (
-        <div className="tournament-setup-container container-fluid py-4 py-md-5">
+        <div className="tournament-setup-container container-fluid py-4">
             <div className="setup-wrapper container">
-                {/* Header */}
-                <header className="setup-header mb-5 p-4 rounded-4 bg-dark-custom border-glass shadow-lg glass-panel">
+                {/* 1. Header */}
+                <header className="setup-header mb-4 p-4 rounded-4 glass-panel border-glass shadow-lg">
                     <div className="d-flex align-items-center justify-content-between">
                         <div className="d-flex align-items-center">
-                            {onBack && (
-                                <button className="btn btn-outline-primary rounded-circle me-4 shadow-sm d-flex align-items-center justify-content-center transition" style={{ width: '45px', height: '45px', minWidth: '45px' }} onClick={onBack}>
-                                    <i className="bi bi-chevron-left fs-5"></i>
-                                </button>
-                            )}
+                            <button className="btn-back-circle me-3" onClick={onBack}>
+                                <i className="bi bi-arrow-left"></i>
+                            </button>
                             <div>
-                                <h1 className="fw-bold mb-1 h3 text-white">Round 1 Setup</h1>
-                                <p className="text-secondary-custom mb-0 small opacity-75">Complete the configuration in 4 guided steps</p>
+                                <h2 className="fw-bold mb-0 text-white">Create Tournament</h2>
+                                <p className="text-secondary-custom small mb-0">Setup your competitive event flow</p>
                             </div>
                         </div>
-                        <div className="d-none d-md-flex align-items-center gap-2 text-primary fw-bold small bg-primary bg-opacity-10 px-3 py-2 rounded-pill border border-primary border-opacity-25">
-                            <i className="bi bi-info-circle"></i>
-                            <span>Draft Saved</span>
-                        </div>
+                        <div className="step-count-pill">Step {currentStep} of 4</div>
                     </div>
                 </header>
 
-                {/* Progress Indicator */}
-                <div className="setup-steps-nav mb-5">
-                    <div className="position-relative d-flex justify-content-between align-items-center" style={{ maxWidth: '600px', margin: '0 auto' }}>
-                        <div className="progress-line position-absolute start-0 end-0 bg-white bg-opacity-10" style={{ height: '2px', top: '20px', zIndex: 0 }}>
-                            <div className="progress-fill bg-primary shadow-glow-primary" style={{ width: `${((currentStep - 1) / 2) * 100}%`, height: '100%', transition: 'width 0.4s cubic-bezier(0.4, 0, 0.2, 1)' }}></div>
-                        </div>
-                        {[1, 2, 3].map((step) => (
-                            <div key={step} className="step-indicator-wrapper d-flex flex-column align-items-center" style={{ zIndex: 1 }}>
-                                <div
-                                    className={`step-dot rounded-circle d-flex align-items-center justify-content-center fw-bold transition ${currentStep === step ? 'bg-primary text-white scale-110 shadow-glow-primary' : currentStep > step ? 'bg-success text-white' : 'bg-dark-custom text-dim-custom border-glass'}`}
-                                    style={{ width: '40px', height: '40px', cursor: step < currentStep ? 'pointer' : 'default', fontSize: '14px' }}
-                                    onClick={() => step < currentStep && handleStepChange(step)}
-                                >
-                                    {currentStep > step ? <i className="bi bi-check-lg fw-bold"></i> : step}
-                                </div>
-                                <span className={`small mt-3 fw-bold text-uppercase ls-wide ${currentStep === step ? 'text-primary' : 'text-dim-custom'}`} style={{ fontSize: '10px' }}>
-                                    {['Game', 'Config', 'Invites'][step - 1]}
-                                </span>
+                {/* 2. Stepper Nav */}
+                <div className="custom-stepper mb-5">
+                    {[
+                        { step: 1, label: 'General', icon: 'bi-trophy' },
+                        { step: 2, label: 'Rounds Setup', icon: 'bi-layers' },
+                        { step: 3, label: 'Invites', icon: 'bi-envelope' },
+                        { step: 4, label: 'Schedule', icon: 'bi-calendar-check' }
+                    ].map((item) => (
+                        <div key={item.step} className={`stepper-item ${currentStep >= item.step ? 'active' : ''}`}>
+                            <div className="stepper-icon">
+                                {currentStep > item.step ? <i className="bi bi-check-lg"></i> : <i className={`bi ${item.icon}`}></i>}
                             </div>
-                        ))}
-                    </div>
+                            <span className="stepper-label">{item.label}</span>
+                        </div>
+                    ))}
                 </div>
 
-                {/* Content Area */}
-                <div className="setup-content p-3 p-md-5 rounded-4 shadow-lg border-glass bg-card-custom min-vh-50">
+                {/* 3. Content Area */}
+                <div className="setup-content-card p-4 p-md-5 rounded-4 border-glass shadow-lg">
+                    
+                    {/* STEP 1: General Info */}
                     {currentStep === 1 && (
-                        <OrganisationSetup
-                            data={formData}
-                            onUpdate={handleFormUpdate}
-                        />
+                        <div className="animate-fade-in">
+                            <h4 className="mb-4 text-primary">2.1 & 2.2 Basic Information</h4>
+                            <div className="mb-4">
+                                <label className="form-label text-secondary-custom">Tournament Name</label>
+                                <input 
+                                    type="text" 
+                                    className="form-control form-control-lg bg-dark-input border-glass text-white" 
+                                    placeholder="e.g. Winter Coding Championship"
+                                    value={formData.tournamentName}
+                                    onChange={(e) => setFormData({...formData, tournamentName: e.target.value})}
+                                />
+                            </div>
+                            <div className="mb-4">
+                                <label className="form-label text-secondary-custom d-block">Team Formation</label>
+                                <div className="btn-group w-100" role="group">
+                                    <input type="radio" className="btn-check" name="teamType" id="indiv" checked={formData.teamFormation === 'individual'} onChange={() => setFormData({...formData, teamFormation: 'individual'})} />
+                                    <label className="btn btn-outline-primary py-3" htmlFor="indiv"><i className="bi bi-person me-2"></i>Individual</label>
+                                    
+                                    <input type="radio" className="btn-check" name="teamType" id="teams" checked={formData.teamFormation === 'teams'} onChange={() => setFormData({...formData, teamFormation: 'teams'})} />
+                                    <label className="btn btn-outline-primary py-3" htmlFor="teams"><i className="bi bi-people me-2"></i>Team Based</label>
+                                </div>
+                            </div>
+                        </div>
                     )}
+
+                    {/* STEP 2: Rounds & Game Setup */}
                     {currentStep === 2 && (
-                        <GameSetup
-                            data={formData}
-                            onUpdate={handleFormUpdate}
-                        />
+                        <div className="animate-fade-in">
+                            <div className="d-flex justify-content-between align-items-center mb-4">
+                                <h4 className="mb-0 text-primary">2.3 Configure Rounds</h4>
+                                <button className="btn btn-sm btn-outline-primary rounded-pill" onClick={addRound}>
+                                    <i className="bi bi-plus-lg me-1"></i> Add Round
+                                </button>
+                            </div>
+                            
+                            {rounds.map((round, index) => (
+                                <div key={round.id} className="round-card p-3 mb-3 border-glass rounded-3 bg-dark-opacity">
+                                    <div className="d-flex justify-content-between align-items-center mb-3">
+                                        <h6 className="mb-0 fw-bold">Round {index + 1}: {round.name}</h6>
+                                        <span className="badge bg-primary-soft text-primary">Game: {round.gameType}</span>
+                                    </div>
+                                    
+                                    <div className="row g-3">
+                                        <div className="col-md-4">
+                                            <label className="small text-dim-custom">Game Setup</label>
+                                            <select className="form-select form-select-sm bg-dark-input border-glass text-white">
+                                                <option>Create New Setup</option>
+                                                <option>Import Existing</option>
+                                            </select>
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="small text-dim-custom">Participants</label>
+                                            <select className="form-select form-select-sm bg-dark-input border-glass text-white">
+                                                <option>Manual List</option>
+                                                <option>Auto-pick from Prev Round</option>
+                                                <option>Top Scorers only</option>
+                                            </select>
+                                        </div>
+                                        <div className="col-md-4">
+                                            <label className="small text-dim-custom">Action</label>
+                                            <button className="btn btn-sm btn-secondary w-100 border-glass"><i className="bi bi-gear me-1"></i> Configure Game</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
                     )}
+
+                    {/* STEP 3: Invites */}
                     {currentStep === 3 && (
-                        <TournamentSetupStep
-                            data={formData}
-                            onUpdate={handleFormUpdate}
-                        />
+                        <div className="animate-fade-in">
+                            <h4 className="mb-4 text-primary">2.4 Invite Templates</h4>
+                            <div className="card bg-dark-opacity border-glass p-4 mb-4">
+                                <div className="d-flex align-items-start gap-3">
+                                    <div className="icon-box-lg bg-primary-soft text-primary"><i className="bi bi-envelope-paper"></i></div>
+                                    <div className="flex-grow-1">
+                                        <h5>Suggested Template</h5>
+                                        <p className="text-secondary-custom small">Auto-generated email with game link, rules, and schedule details.</p>
+                                        <textarea className="form-control bg-dark-input border-glass text-white-50 mb-3" rows="4" readOnly defaultValue="Hi [Participant], You have been invited to Round 1 of our tournament! Click here to join..."></textarea>
+                                        <button className="btn btn-sm btn-outline-primary">Edit Custom Template</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     )}
+
+                    {/* STEP 4: Schedule & Launch */}
+                    {currentStep === 4 && (
+                        <div className="animate-fade-in text-center py-4">
+                            <div className="mb-4">
+                                <i className="bi bi-rocket-takeoff text-primary display-1"></i>
+                            </div>
+                            <h3 className="text-white fw-bold">Ready to Launch?</h3>
+                            <p className="text-secondary-custom mb-5">All {rounds.length} rounds are configured. Once launched, you can manage them from the Live Dashboard (2.6).</p>
+                            
+                            <div className="row justify-content-center text-start g-4 mb-5">
+                                {rounds.map((r, i) => (
+                                    <div key={i} className="col-md-5">
+                                        <div className="p-3 border-glass rounded-3 bg-dark-opacity">
+                                            <div className="small text-primary mb-1">Schedule Round {i+1}</div>
+                                            <input type="datetime-local" className="form-control form-control-sm bg-dark-input border-glass text-white" />
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+
                 </div>
 
-                {/* Actions */}
-                <div className="setup-actions d-flex flex-column flex-md-row justify-content-between align-items-center mt-5 gap-3">
-                    <button
-                        className="btn btn-outline-secondary btn-lg px-5 rounded-pill fw-bold w-100 w-md-auto transition"
-                        onClick={() => handleStepChange(currentStep - 1)}
+                {/* 4. Action Buttons */}
+                <div className="d-flex justify-content-between mt-5">
+                    <button 
+                        className={`btn btn-lg rounded-pill px-5 border-glass transition ${currentStep === 1 ? 'opacity-0' : 'btn-secondary text-white'}`}
+                        onClick={handlePrev}
                         disabled={currentStep === 1}
                     >
-                        <i className="bi bi-arrow-left me-2"></i> Previous
+                        <i className="bi bi-chevron-left me-2"></i> Back
                     </button>
 
-                    {currentStep < 3 ? (
-                        <button
-                            className="btn btn-primary btn-lg px-5 rounded-pill fw-bold shadow-lg w-100 w-md-auto transition"
-                            onClick={() => handleStepChange(currentStep + 1)}
-                        >
-                            Next Step <i className="bi bi-arrow-right ms-2"></i>
+                    {currentStep < 4 ? (
+                        <button className="btn btn-primary btn-lg rounded-pill px-5 shadow-glow-primary" onClick={handleNext}>
+                            Continue <i className="bi bi-chevron-right ms-2"></i>
                         </button>
                     ) : (
-                        <button
-                            className="btn btn-success btn-lg px-5 rounded-pill fw-bold shadow-lg w-100 w-md-auto transition"
-                            onClick={handleSubmit}
-                        >
-                            🚀 Launch Tournament
+                        <button className="btn btn-success btn-lg rounded-pill px-5 shadow-glow-success" onClick={() => alert('Tournament Launched!')}>
+                            🚀 Launch & Send Invites
                         </button>
                     )}
                 </div>

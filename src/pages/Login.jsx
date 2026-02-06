@@ -11,31 +11,15 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
         e.preventDefault()
         setError('')
 
-        // Validation
-        if (!email || !password) {
-            setError('Please enter both email and password')
-            return
-        }
-
-        if (!email.includes('@')) {
-            setError('Please enter a valid email address')
-            return
-        }
-
-        if (password.length < 6) {
-            setError('Password must be at least 6 characters')
-            return
-        }
-
         // Simulate API call
         setIsLoading(true)
         setTimeout(() => {
             setIsLoading(false)
-            // For demo purposes, accept any valid email/password combination
-            // In production, this would authenticate against a backend
+            // Sign in without validation
+            const userName = email || 'Guest'
             onLoginSuccess({
-                email,
-                name: email.split('@')[0],
+                email: email || 'guest@zdotapps.com',
+                name: userName.includes('@') ? userName.split('@')[0] : userName,
                 role: 'superadmin'
             })
         }, 800)
@@ -55,7 +39,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                             </div>
                             <h2 className="h4 fw-bold mb-3 position-relative">Welcome to the Arena</h2>
                             <p className="opacity-75 mb-5 position-relative">Manage, organize, and host engaging quiz tournaments for your organization with ease.</p>
-
+{/* 
                             <div className="features-list row g-4 position-relative">
                                 {[
                                     { icon: 'fa-bolt', text: 'Easy Setup', color: 'text-warning' },
@@ -70,7 +54,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                         </div>
                                     </div>
                                 ))}
-                            </div>
+                            </div> */}
                         </div>
 
                         {/* Right Side - Login Form */}
@@ -174,7 +158,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                             </form>
 
                             {/* Demo Info */}
-                            <div className="demo-info p-3 rounded-4 bg-primary bg-opacity-10 border border-primary border-opacity-20 mb-4 animate-fade-in" style={{ animationDelay: '0.2s' }}>
+                            {/* <div className="demo-info p-3 rounded-4 bg-primary bg-opacity-10 border border-primary border-opacity-20 mb-4 animate-fade-in" style={{ animationDelay: '0.2s' }}>
                                 <div className="d-flex gap-2 mb-2 align-items-center">
                                     <i className="fa-solid fa-circle-info text-primary"></i>
                                     <span className="small text-primary fw-bold">Sandbox Credentials:</span>
@@ -183,7 +167,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                     <p className="mb-0 small text-secondary-custom">Email: <strong className="text-white">admin@zdotapps.com</strong></p>
                                     <p className="mb-0 small text-secondary-custom">Password: <strong className="text-white">Admin123</strong></p>
                                 </div>
-                            </div>
+                            </div> */}
 
                             {/* Footer */}
                             <div className="text-center">

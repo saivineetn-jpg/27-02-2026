@@ -4,7 +4,8 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import Registration from './pages/Registration'
 import TournamentDashboard from './pages/TournamentDashboard'
-import TournamentSetup from './pages/TournamentSetup'
+
+import TournamentSetup from './pages/tournament-setup'
 import ScheduleRounds from './pages/ScheduleRounds'
 import PlayGame from './pages/PlayGame'
 import ResultsLeaderboard from './pages/ResultsLeaderboard'
@@ -152,7 +153,7 @@ function App() {
             <OrganisationSetupModal
               embedded
               organisation={registrationData}
-              onClose={() => {}}
+              onClose={() => { }}
               onSave={handleOrganisationUpdate}
             />
           }
@@ -164,16 +165,11 @@ function App() {
         />
 
         <Route
-          path="schedule"
-          element={
-            <ScheduleRounds
-              organisation={registrationData}
-              onAnyRoundScheduled={handleAnyRoundScheduled}
-            />
-          }
+          path="archive"
+          element={<ResultsLeaderboard organisation={registrationData} />}
         />
 
-        <Route path="play" element={<PlayGame organisation={registrationData} />} />
+        <Route path="resources" element={<OrganisationSetupModal embedded organisation={registrationData} onClose={() => { }} onSave={handleOrganisationUpdate} />} />
 
         <Route
           path="round-overview"
@@ -190,6 +186,17 @@ function App() {
             />
           }
         />
+        <Route
+          path="round-setup"
+          element={
+            <RoundSetup
+              roundId={currentRoundId}
+              organisation={registrationData}
+              onCompleteRound={handleRoundConfigured}
+            />
+          }
+        />
+        <Route path="tournament-setup" element={<TournamentSetup />} />
       </Route>
 
       <Route path="/tournament-setup" element={<TournamentSetup initialStep={2} onBack={handleBackToDashboard} />} />

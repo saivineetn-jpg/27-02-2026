@@ -1,28 +1,108 @@
-/* Tournament Setup Step - Dark Theme Compatibility */
-.tournament-setup-step {
-    width: 100%;
+:root {
+    --primary-soft: rgba(13, 110, 253, 0.15);
+    --bg-dark-input: rgba(0, 0, 0, 0.2);
 }
 
-.round-card-modern {
+.glass-panel {
+    background: rgba(255, 255, 255, 0.03);
+    backdrop-filter: blur(10px);
+}
+
+.border-glass {
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.bg-dark-opacity {
+    background: rgba(0, 0, 0, 0.15);
+}
+
+/* Custom Stepper */
+.custom-stepper {
+    display: flex;
+    justify-content: space-between;
+    position: relative;
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.stepper-item {
+    display: flex;
+    flex-column: column;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+    flex: 1;
+}
+
+.stepper-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 50%;
     background: var(--bg-card);
-    border: 1px solid var(--glass-border);
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-dim);
     transition: all 0.3s ease;
 }
 
-.round-card-modern:hover {
-    transform: translateY(-2px);
+.stepper-item.active .stepper-icon {
     border-color: var(--primary);
-    background: rgba(255, 255, 255, 0.08);
+    color: var(--primary);
+    box-shadow: 0 0 15px rgba(13, 110, 253, 0.4);
 }
 
-.summary-item-modern {
-    background: var(--bg-dark-custom);
-    border: 1px solid var(--glass-border);
+.stepper-label {
+    font-size: 0.75rem;
+    margin-top: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+    color: var(--text-dim);
 }
 
-.form-control,
-.form-select {
-    background-color: var(--bg-main) !important;
-    border-color: var(--glass-border) !important;
-    color: white !important;
+.stepper-item.active .stepper-label {
+    color: white;
+}
+
+/* Header Buttons */
+.btn-back-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: transparent;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: 0.2s;
+}
+
+.btn-back-circle:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.step-count-pill {
+    padding: 6px 16px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-radius: 50px;
+    font-weight: bold;
+    font-size: 0.85rem;
+}
+
+/* Animations */
+.animate-fade-in {
+    animation: fadeIn 0.4s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.shadow-glow-success {
+    box-shadow: 0 0 20px rgba(25, 135, 84, 0.4);
 }

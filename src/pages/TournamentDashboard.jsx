@@ -24,17 +24,17 @@ export default function TournamentDashboard({
             return;
         }
 
-        if (child === 'schedule') {
-            setActiveMenu('schedule');
+        if (child === 'archive') {
+            setActiveMenu('archive');
             return;
         }
 
-        if (child === 'play') {
-            setActiveMenu('play');
+        if (child === 'resources') {
+            setActiveMenu('resources');
             return;
         }
 
-        if (child === 'round-overview' || child === 'round-setup') {
+        if (child === 'round-overview' || child === 'round-setup' || child === 'tournament-setup') {
             setActiveMenu('tournament');
             return;
         }
@@ -61,22 +61,22 @@ export default function TournamentDashboard({
             id: 'tournament',
             label: 'Tournament Setup',
             icon: 'fas fa-trophy',
-            action: () => navigate('/dashboard/round-overview'),
+            action: () => navigate('/dashboard/tournament-setup'),
             status: isTournamentSetupComplete ? 'completed' : 'active'
         },
         {
-            id: 'schedule',
-            label: 'Schedule',
-            icon: 'fas fa-calendar-alt',
-            action: () => navigate('/dashboard/schedule'),
-            status: hasAnyScheduledRound ? 'completed' : 'active'
+            id: 'archive',
+            label: 'Tournament Archive',
+            icon: 'fas fa-archive',
+            action: () => { },
+            status: 'disabled'
         },
         {
-            id: 'play',
-            label: 'Play',
-            icon: 'fas fa-play-circle',
-            action: () => navigate('/dashboard/play'),
-            status: 'active'
+            id: 'resources',
+            label: 'Game Resource',
+            icon: 'fas fa-book',
+            action: () => { },
+            status: 'disabled'
         },
         {
             id: 'analytics',
@@ -88,28 +88,30 @@ export default function TournamentDashboard({
     ];
 
     const getStatusLabel = (item) => {
-        switch(item.id) {
+        switch (item.id) {
             case 'organisation':
                 return isOrgSetupComplete ? 'Completed' : 'Setup Required';
             case 'tournament':
                 return isTournamentSetupComplete ? 'Completed' : 'Configure';
-            case 'schedule':
-                return hasAnyScheduledRound ? 'Completed' : 'Schedule';
+            case 'archive':
+                return 'View';
+            case 'resources':
+                return 'Manage';
             default:
                 return 'Ready';
         }
     };
 
     const getDescription = (item) => {
-        switch(item.id) {
+        switch (item.id) {
             case 'organisation':
                 return 'Setup organisation details and branding';
             case 'tournament':
                 return 'Configure rounds, teams and tournament settings';
-            case 'schedule':
-                return 'Schedule matches and manage rounds';
-            case 'play':
-                return 'Start and manage live tournament games';
+            case 'archive':
+                return 'View past tournaments and results';
+            case 'resources':
+                return 'Manage question banks and game assets';
             case 'analytics':
                 return 'View results, leaderboards and analytics';
             default:
@@ -138,8 +140,10 @@ export default function TournamentDashboard({
                         {menuItems.map((item) => (
                             <button
                                 key={item.id}
-                                onClick={item.action}
-                                className={`nav-item ${activeMenu === item.id ? 'active' : ''}`}
+                                onClick={item.status === 'disabled' ? undefined : item.action}
+                                disabled={item.status === 'disabled'}
+                                className={`nav-item ${activeMenu === item.id ? 'active' : ''} ${item.status === 'disabled' ? 'opacity-50' : ''}`}
+                                style={item.status === 'disabled' ? { cursor: 'not-allowed', opacity: 0.5 } : {}}
                             >
                                 <div className="nav-icon">
                                     <i className={item.icon}></i>
@@ -166,7 +170,7 @@ export default function TournamentDashboard({
                             <p className="user-role">Tournament Director</p>
                         </div>
                     </div>
-                    <button 
+                    <button
                         onClick={onBack}
                         className="btn-signout"
                     >
@@ -189,13 +193,13 @@ export default function TournamentDashboard({
                         <div className="header-right">
                             <div className="search-container">
                                 <i className="fas fa-search search-icon"></i>
-                                <input 
-                                    type="text" 
+                                <input
+                                    type="text"
                                     className="search-input"
                                     placeholder="Search tournaments..."
                                 />
                             </div>
-                            <button 
+                            <button
                                 onClick={() => navigate('/dashboard/organisation')}
                                 className="btn-new-tournament"
                             >

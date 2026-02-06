@@ -445,13 +445,11 @@ body {
 /* Main Content */
 
 .dashboard-main {
-
     flex: 1;
-
     margin-left: var(--sidebar-width);
-
-    min-height: 100vh;
-
+    height: 100vh;
+    overflow-y: auto;
+    overflow-x: hidden;
 }
 
 
@@ -1034,7 +1032,7 @@ body {
 
     }
 
-    
+
 
     .dashboard-main {
 
@@ -1042,7 +1040,7 @@ body {
 
     }
 
-    
+
 
     .search-input {
 
@@ -1062,7 +1060,7 @@ body {
 
     }
 
-    
+
 
     .section-header {
 
@@ -1074,7 +1072,7 @@ body {
 
     }
 
-    
+
 
     .progress-indicator {
 
@@ -1082,7 +1080,7 @@ body {
 
     }
 
-    
+
 
     .progress-bar {
 
@@ -1090,7 +1088,7 @@ body {
 
     }
 
-    
+
 
     .setup-cards-grid {
 
@@ -1098,7 +1096,7 @@ body {
 
     }
 
-    
+
 
     .header-content {
 
@@ -1108,7 +1106,7 @@ body {
 
     }
 
-    
+
 
     .search-input {
 
