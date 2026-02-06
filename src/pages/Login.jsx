@@ -39,7 +39,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                             </div>
                             <h2 className="h4 fw-bold mb-3 position-relative">Welcome to the Arena</h2>
                             <p className="opacity-75 mb-5 position-relative">Manage, organize, and host engaging quiz tournaments for your organization with ease.</p>
-{/* 
+                            {/* 
                             <div className="features-list row g-4 position-relative">
                                 {[
                                     { icon: 'fa-bolt', text: 'Easy Setup', color: 'text-warning' },
@@ -76,7 +76,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                         onClick={onGoToSignup}
                                         disabled={!onGoToSignup}
                                     >
-                                        <i className="fa-solid fa-user-plus me-2"></i>
+                                        <i className="fas fa-user-plus me-2"></i>
                                         Signup
                                     </button>
                                 </div>
@@ -152,7 +152,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                             Authenticating...
                                         </span>
                                     ) : (
-                                        'Sign In to Dashboard'
+                                        <><i className="fas fa-sign-in-alt me-2"></i> Sign In to Dashboard</>
                                     )}
                                 </button>
                             </form>

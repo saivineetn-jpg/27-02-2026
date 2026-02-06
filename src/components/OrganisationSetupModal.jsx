@@ -127,7 +127,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                 <div className="modal-header">
                     <div className="header-content">
                         <div className="header-icon">
-                            <i className="fa-thin fa-building"></i>
+                            <i className="fas fa-building"></i>
                         </div>
                         <div className="header-text">
                             <h2>Organisation Setup</h2>
@@ -136,7 +136,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                     </div>
                     {!embedded && (
                         <button className="close-btn" onClick={onClose}>
-                            <i className="fa-thin fa-xmark"></i>
+                            <i className="fas fa-times"></i>
                         </button>
                     )}
                 </div>
@@ -147,14 +147,14 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                         className={`tab-btn ${activeTab === 'details' ? 'active' : ''}`}
                         onClick={() => setActiveTab('details')}
                     >
-                        <i className="fa-thin fa-circle-info"></i>
+                        <i className="fas fa-info-circle"></i>
                         <span>Details</span>
                     </button>
                     <button
                         className={`tab-btn ${activeTab === 'participants' ? 'active' : ''}`}
                         onClick={() => setActiveTab('participants')}
                     >
-                        <i className="fa-thin fa-users"></i>
+                        <i className="fas fa-users"></i>
                         <span>Participants</span>
                         <span className="tab-badge">{participants.length}</span>
                     </button>
@@ -203,12 +203,12 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                 className="remove-logo"
                                                 onClick={() => setOrgDetails(prev => ({ ...prev, logo: null, logoPreview: null }))}
                                             >
-                                                <i className="fa-thin fa-trash"></i>
+                                                <i className="fas fa-trash"></i>
                                             </button>
                                         </div>
                                     ) : (
                                         <div className="logo-upload-placeholder">
-                                            <i className="fa-thin fa-cloud-arrow-up"></i>
+                                            <i className="fas fa-cloud-upload-alt"></i>
                                             <p>Drag and drop or click to upload</p>
                                             <input
                                                 type="file"
@@ -231,9 +231,9 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                 <div className="side-panel">
                                     <h4>Quick Import</h4>
                                     <p>Upload CSV or add manually</p>
-                                    
+
                                     <div className="csv-upload">
-                                        <i className="fa-thin fa-file-spreadsheet"></i>
+                                        <i className="fas fa-file-csv"></i>
                                         <p>CSV: Email, Organisation, Department, Designation, Expertise, Location</p>
                                         <input
                                             type="file"
@@ -261,7 +261,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                 placeholder="user@company.com"
                                             />
                                         </div>
-                                        
+
                                         <div className="form-row">
                                             <div className="form-group">
                                                 <label>Organisation</label>
@@ -320,7 +320,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                         </div>
 
                                         <button className="add-btn" onClick={addParticipant}>
-                                            <i className="fa-thin fa-user-plus"></i>
+                                            <i className="fas fa-user-plus"></i>
                                             Add Participant
                                         </button>
                                     </div>
@@ -332,7 +332,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                         <h4>Registry</h4>
                                         <span className="participant-count">{participants.length} total</span>
                                     </div>
-                                    
+
                                     <div className="participants-table">
                                         {participants.length > 0 ? (
                                             <div className="table-container">
@@ -362,7 +362,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                                         className="delete-btn"
                                                                         onClick={() => removeParticipant(index)}
                                                                     >
-                                                                        <i className="fa-thin fa-trash"></i>
+                                                                        <i className="fas fa-trash"></i>
                                                                     </button>
                                                                 </td>
                                                             </tr>
@@ -372,7 +372,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             </div>
                                         ) : (
                                             <div className="empty-state">
-                                                <i className="fa-thin fa-users"></i>
+                                                <i className="fas fa-users"></i>
                                                 <p>No participants added yet</p>
                                             </div>
                                         )}
@@ -386,10 +386,11 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                 {/* Modal Footer */}
                 <div className="modal-footer">
                     <button className="cancel-btn" onClick={onClose}>
+                        <i className="fas fa-times me-2"></i>
                         Cancel
                     </button>
                     <button className="save-btn" onClick={handleSave}>
-                        <i className="fa-thin fa-check-circle"></i>
+                        <i className="fas fa-check-circle"></i>
                         Save Changes
                     </button>
                 </div>

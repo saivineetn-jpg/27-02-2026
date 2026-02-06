@@ -73,7 +73,7 @@ export default function Registration({ onRegistrationComplete, onBack }) {
             {/* Back Button */}
             <div className="container mb-4">
                 <button className="btn btn-link text-secondary-custom text-decoration-none d-inline-flex align-items-center fw-bold transition" onClick={onBack}>
-                    <i className="bi bi-chevron-left me-2"></i> Back to Home
+                    <i className="fas fa-arrow-left me-2"></i> Back to Home
                 </button>
             </div>
 
@@ -81,7 +81,7 @@ export default function Registration({ onRegistrationComplete, onBack }) {
                 {/* Header */}
                 <div className="registration-header text-center mb-5">
                     <div className="bg-primary bg-opacity-10 p-3 rounded-circle d-inline-block mb-3">
-                        <i className="bi bi-shield-lock-fill fs-1 text-primary"></i>
+                        <i className="fas fa-user-shield fs-1 text-primary"></i>
                     </div>
                     <h1 className="h3 fw-bold mb-2 text-white">Host Registration</h1>
                     <p className="text-secondary-custom small">Create your account to start hosting professional tournaments</p>
@@ -161,7 +161,7 @@ export default function Registration({ onRegistrationComplete, onBack }) {
                         {/* Submit Button */}
                         <div className="col-12 mt-4">
                             <button type="submit" className="btn btn-primary btn-lg w-100 py-3 rounded-pill shadow-lg fw-bold transition">
-                                <i className="bi bi-person-plus-fill me-2"></i> Create Account
+                                <i className="fas fa-user-plus me-2"></i> Create Account
                             </button>
                         </div>
                     </div>
@@ -170,7 +170,7 @@ export default function Registration({ onRegistrationComplete, onBack }) {
                 {/* Info Text */}
                 <div className="registration-info mt-4 p-3 rounded-4 bg-dark-custom border border-glass text-center transition">
                     <p className="small text-secondary-custom mb-0">
-                        <i className="bi bi-info-circle text-primary me-2"></i> Finalize tournament setup after registration.
+                        <i className="fas fa-info-circle text-primary me-2"></i> Finalize tournament setup after registration.
                     </p>
                 </div>
             </div>

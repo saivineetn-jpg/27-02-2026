@@ -5,12 +5,8 @@ import Login from './pages/Login'
 import Registration from './pages/Registration'
 import TournamentDashboard from './pages/TournamentDashboard'
 
-import TournamentSetup from './pages/tournament-setup'
-import ScheduleRounds from './pages/ScheduleRounds'
-import PlayGame from './pages/PlayGame'
-import ResultsLeaderboard from './pages/ResultsLeaderboard'
-import RoundOverview from './pages/RoundOverview'
-import RoundSetup from './pages/RoundSetup'
+import TournamentSetup from './pages/TournamentSetup'
+import Analytics from './pages/Analytics'
 import OrganisationSetupModal from './components/OrganisationSetupModal'
 import './App.css'
 
@@ -82,30 +78,8 @@ function App() {
     navigate('/dashboard')
   }
 
-  const handleViewTournamentSetup = () => {
-    setCurrentRoundId(1)
-    navigate('/round-overview')
-  }
-
-  const handleScheduleRounds = () => {
-    navigate('/schedule-rounds')
-  }
-
-  const handlePlayGame = () => {
-    navigate('/play')
-  }
-
   const handleViewResults = () => {
     navigate('/results')
-  }
-
-  const handleOpenRound = (roundId) => {
-    setCurrentRoundId(roundId)
-    navigate('/round-setup')
-  }
-
-  const handleBackToRoundOverview = () => {
-    navigate('/round-overview')
   }
 
   return (
@@ -161,50 +135,19 @@ function App() {
 
         <Route
           path="analytics"
-          element={<ResultsLeaderboard organisation={registrationData} />}
+          element={<Analytics organisation={registrationData} />}
         />
 
         <Route
           path="archive"
-          element={<ResultsLeaderboard organisation={registrationData} />}
+          element={<Analytics organisation={registrationData} />}
         />
 
         <Route path="resources" element={<OrganisationSetupModal embedded organisation={registrationData} onClose={() => { }} onSave={handleOrganisationUpdate} />} />
 
-        <Route
-          path="round-overview"
-          element={<RoundOverview organisation={registrationData} onOpenRound={handleOpenRound} />}
-        />
-
-        <Route
-          path="round-setup"
-          element={
-            <RoundSetup
-              roundId={currentRoundId}
-              organisation={registrationData}
-              onCompleteRound={handleRoundConfigured}
-            />
-          }
-        />
-        <Route
-          path="round-setup"
-          element={
-            <RoundSetup
-              roundId={currentRoundId}
-              organisation={registrationData}
-              onCompleteRound={handleRoundConfigured}
-            />
-          }
-        />
         <Route path="tournament-setup" element={<TournamentSetup />} />
       </Route>
 
-      <Route path="/tournament-setup" element={<TournamentSetup initialStep={2} onBack={handleBackToDashboard} />} />
-
-      <Route path="/round-overview" element={<Navigate to="/dashboard/round-overview" replace />} />
-      <Route path="/round-setup" element={<Navigate to="/dashboard/round-setup" replace />} />
-      <Route path="/schedule-rounds" element={<Navigate to="/dashboard/schedule" replace />} />
-      <Route path="/play" element={<Navigate to="/dashboard/play" replace />} />
       <Route path="/results" element={<Navigate to="/dashboard/analytics" replace />} />
 
       <Route path="*" element={<Navigate to="/" replace />} />

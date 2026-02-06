@@ -3,7 +3,7 @@
     padding: 2rem;
     background: var(--background-gradient, linear-gradient(135deg, #1a1a2e 0%, #16213e 100%));
     color: #fff;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Nunito', sans-serif;
 }
 
 .setupCard {
@@ -140,6 +140,17 @@
     color: #fff;
     font-size: 1rem;
     transition: all 0.3s ease;
+    color-scheme: dark;
+}
+
+.input::-webkit-calendar-picker-indicator {
+    filter: brightness(0) invert(1);
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+.input::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
 }
 
 .input:focus {

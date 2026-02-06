@@ -10,7 +10,7 @@
 }
 
 .login-branding {
-    background: linear-gradient(135deg, var(--primary) 0%, #4338ca 100%);
+    background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
 }
 
 .login-form-section {

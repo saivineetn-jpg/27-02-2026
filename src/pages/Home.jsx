@@ -7,12 +7,12 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
     const [activeView, setActiveView] = useState('home')
 
     const features = [
-        { id: 1, icon: 'fa-thin fa-diagram-nested', title: 'Brackets', description: 'Single & double elimination formats.' },
-        { id: 2, icon: 'fa-thin fa-users-gear', title: 'Teams', description: 'Assign captains and manage rosters.' },
-        { id: 3, icon: 'fa-thin fa-chart-simple', title: 'Analytics', description: 'Real-time leaderboards and stats.' },
-        { id: 4, icon: 'fa-thin fa-calendar-clock', title: 'Schedules', description: 'Automated time slot management.' },
-        { id: 5, icon: 'fa-thin fa-bolt', title: 'Live Scores', description: 'Instant match updates for viewers.' },
-        { id: 6, icon: 'fa-thin fa-medal', title: 'Awards', description: 'Automated badges for the winners.' }
+        { id: 1, icon: 'fas fa-sitemap', title: 'Brackets', description: 'Single & double elimination formats.' },
+        { id: 2, icon: 'fas fa-users-cog', title: 'Teams', description: 'Assign captains and manage rosters.' },
+        { id: 3, icon: 'fas fa-chart-area', title: 'Analytics', description: 'Real-time leaderboards and stats.' },
+        { id: 4, icon: 'fas fa-clock', title: 'Schedules', description: 'Automated time slot management.' },
+        { id: 5, icon: 'fas fa-bolt', title: 'Live Scores', description: 'Instant match updates for viewers.' },
+        { id: 6, icon: 'fas fa-medal', title: 'Awards', description: 'Automated badges for the winners.' }
     ]
 
     return (
@@ -20,10 +20,10 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
             {/* Nav */}
             <nav className="home-navbar sticky-top backdrop-blur z-3">
                 <div className="container d-flex justify-content-between align-items-center px-4">
-                    <div className="navbar-brand d-flex align-items-center" onClick={() => setActiveView('home')} style={{cursor: 'pointer'}}>
+                    <div className="navbar-brand d-flex align-items-center" onClick={() => setActiveView('home')} style={{ cursor: 'pointer' }}>
                         <img src={headerLogo} alt="Logo" className="home-logo me-2" />
                     </div>
-                    
+
                     <div className="d-none d-md-flex gap-4">
                         {['features', 'stats',].map(view => (
                             <span
@@ -37,8 +37,12 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                     </div>
 
                     <div className="d-flex gap-2">
-                        <button className="btn btn-link text-white text-decoration-none fw-bold" onClick={onLogin}>Login</button>
-                        <button className="btn btn-primary rounded-pill px-4" onClick={onSignup || onGetStarted}>Join Now</button>
+                        <button className="btn btn-link text-white text-decoration-none fw-bold" onClick={onLogin}>
+                            <i className="fas fa-sign-in-alt me-1"></i> Login
+                        </button>
+                        <button className="btn btn-primary rounded-pill px-4" onClick={onSignup || onGetStarted}>
+                            <i className="fas fa-user-plus me-1"></i> Join Now
+                        </button>
                     </div>
                 </div>
             </nav>
@@ -54,15 +58,15 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                                     Organize Quiz <span className="text-primary">Tournaments</span> with ease.
                                 </h2>
                                 <p className="lead text-dim mb-5 px-md-5">
-                                    The professional platform for high-stakes quiz competitions. 
+                                    The professional platform for high-stakes quiz competitions.
                                     Everything from brackets to live scoring, handled automatically.
                                 </p>
                                 <div className="d-flex flex-column flex-sm-row gap-3 justify-content-center">
                                     <button className="btn btn-primary btn-lg rounded-pill" onClick={onGetStarted}>
-                                        Get Started Free <i className="fa-thin fa-arrow-right ms-2"></i>
+                                        Get Started Free <i className="fas fa-arrow-right ms-2"></i>
                                     </button>
                                     <button className="btn btn-outline-light btn-lg rounded-pill" onClick={() => setActiveView('features')}>
-                                        View Features
+                                        <i className="fas fa-list-ul me-2"></i> View Features
                                     </button>
                                 </div>
                             </div>
@@ -114,7 +118,7 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
             </main>
 
             {/* Simple Footer */}
-            
+
         </div>
     )
 }
