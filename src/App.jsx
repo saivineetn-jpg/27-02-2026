@@ -143,6 +143,11 @@ function App() {
           element={<Analytics organisation={registrationData} />}
         />
 
+        <Route
+          path="play"
+          element={<Analytics organisation={registrationData} />}
+        />
+
         <Route path="resources" element={<OrganisationSetupModal embedded organisation={registrationData} onClose={() => { }} onSave={handleOrganisationUpdate} />} />
 
         <Route path="tournament-setup" element={<TournamentSetup />} />
