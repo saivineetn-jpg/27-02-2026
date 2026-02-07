@@ -37,12 +37,13 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                     </div>
 
                     <div className="d-flex gap-2">
-                        <button className="btn btn-link text-white text-decoration-none fw-bold" onClick={onLogin}>
+                        <button className="btn btn-primary rounded-pill px-4" onClick={onLogin}>
                             <i className="fas fa-sign-in-alt me-1"></i> Login
                         </button>
                         <button className="btn btn-primary rounded-pill px-4" onClick={() => { }}>
                             <i className="fas fa-user-plus me-1"></i> Join Now
                         </button>
+
                     </div>
                 </div>
             </nav>
@@ -62,6 +63,7 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                                     Everything from brackets to live scoring, handled automatically.
                                 </p>
                                 <div className="d-flex flex-column flex-sm-row gap-3 justify-content-center">
+
                                     <button className="btn btn-primary btn-lg rounded-pill" onClick={() => { }}>
                                         Get Started Free <i className="fas fa-arrow-right ms-2"></i>
                                     </button>

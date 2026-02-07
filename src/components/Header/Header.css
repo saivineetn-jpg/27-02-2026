@@ -1,15 +1,16 @@
 /* Header Component Styles */
 
 .dashboard-header {
-    height: var(--header-height, 70px);
-    background: var(--bg-secondary, #1e293b);
-    border-bottom: 1px solid var(--border-color, #475569);
+    height: 70px;
+    background: #1e293b;
+    border-bottom: 1px solid #334155;
     padding: 0 32px;
     display: flex;
     align-items: center;
     position: sticky;
     top: 0;
     z-index: 50;
+    width: 100%;
 }
 
 .header-content {
@@ -26,13 +27,15 @@
 .page-title h1 {
     font-size: 20px;
     font-weight: 700;
-    color: var(--text-primary, #f1f5f9);
+    color: #f1f5f9;
+    margin: 0;
 }
 
 .subtitle {
     font-size: 14px;
-    color: var(--text-tertiary, #94a3b8);
+    color: #94a3b8;
     margin-top: 4px;
+    margin-bottom: 0;
 }
 
 .header-right {
@@ -50,7 +53,7 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: var(--text-tertiary, #94a3b8);
+    color: #94a3b8;
     font-size: 14px;
 }
 
@@ -58,28 +61,28 @@ input.search-input {
     width: 280px;
     padding: 10px 16px 10px 34px !important;
     background: rgba(255, 255, 255, 0.05);
-    border: 1px solid var(--border-color, #475569);
+    border: 1px solid #334155;
     border-radius: 8px;
-    color: var(--text-primary, #f1f5f9);
+    color: #f1f5f9;
     font-size: 14px;
     transition: all 0.2s ease;
 }
 
 .search-input:focus {
     outline: none;
-    border-color: var(--accent-primary, #6366f1);
+    border-color: #6366f1;
 }
 
 .search-input::placeholder {
-    color: var(--text-tertiary, #94a3b8);
+    color: #94a3b8;
 }
 
 .btn-new-tournament {
     padding: 10px 20px;
-    background: linear-gradient(135deg, var(--accent-primary, #6366f1), var(--accent-secondary, #8b5cf6));
-    border: none;
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+    border: none !important;
     border-radius: 8px;
-    color: white;
+    color: white !important;
     font-size: 14px;
     font-weight: 600;
     cursor: pointer;
@@ -104,22 +107,21 @@ input.search-input {
 .user-avatar-small {
     width: 36px;
     height: 36px;
-    background: var(--bg-tertiary, #334155);
+    background: #334155;
     border-radius: 50%;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--text-primary, #f1f5f9);
+    color: #f1f5f9;
     font-weight: 600;
     font-size: 13px;
     transition: all 0.2s ease;
 }
 
 .btn-user:hover .user-avatar-small {
-    background: var(--bg-card-hover, #475569);
+    background: #475569;
 }
 
-/* Responsive */
 @media (max-width: 768px) {
     .dashboard-header {
         padding: 0 16px;

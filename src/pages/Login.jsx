@@ -58,7 +58,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                         value={email}
                                         onChange={(e) => setEmail(e.target.value)}
                                         placeholder="Email"
-                                        
+
                                     />
                                     <label htmlFor="email">Email Address</label>
                                 </div>
@@ -71,7 +71,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                         value={password}
                                         onChange={(e) => setPassword(e.target.value)}
                                         placeholder="Password"
-                                        
+
                                     />
                                     <label htmlFor="password">Password</label>
                                 </div>
