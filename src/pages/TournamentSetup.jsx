@@ -197,7 +197,7 @@ export default function TournamentSetup() {
                                                         className={`btn btn-sm ${round.gameSetup.mode === 'new' ? 'btn-primary' : 'btn-outline-secondary'}`}
                                                         onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'new')}
                                                     >
-                                                        <i className="fas fa-plus-circle me-1"></i> Create a new game
+                                                        <i className="fas fa-plus-circle me-1"></i> Create a new games
                                                     </button>
                                                 </div>
 
