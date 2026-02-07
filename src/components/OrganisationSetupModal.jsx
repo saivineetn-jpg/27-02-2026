@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import styles from '../styles/OrganisationSetupModal.module.css'
+import '../styles/OrganisationSetupModal.css'
 
 export default function OrganisationSetupModal({ organisation, onClose, onSave, embedded = false }) {
     const [activeTab, setActiveTab] = useState('details')
@@ -121,53 +121,53 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
     }
 
     return (
-        <div className={embedded ? styles['org-modal-embedded'] : styles['org-modal-overlay']}>
-            <div className={embedded ? styles['org-modal-content-embedded'] : styles['org-modal-content']}>
+        <div className={embedded ? 'org-modal-embedded' : 'org-modal-overlay'}>
+            <div className={embedded ? 'org-modal-content-embedded' : 'org-modal-content'}>
                 {/* Modal Header */}
-                <div className={styles['modal-header']}>
-                    <div className={styles['header-content']}>
-                        <div className={styles['header-icon']}>
+                <div className="modal-header">
+                    <div className="header-content">
+                        <div className="header-icon">
                             <i className="fas fa-building"></i>
                         </div>
-                        <div className={styles['header-text']}>
+                        <div className="header-text">
                             <h2>Organisation Setup</h2>
                             <p>Configure your teams and branding</p>
                         </div>
                     </div>
                     {!embedded && (
-                        <button className={styles['close-btn']} onClick={onClose}>
+                        <button className="close-btn" onClick={onClose}>
                             <i className="fas fa-times"></i>
                         </button>
                     )}
                 </div>
 
                 {/* Tabs */}
-                <div className={styles['modal-tabs']}>
+                <div className="modal-tabs">
                     <button
-                        className={`${styles['tab-btn']} ${activeTab === 'details' ? styles.active : ''}`}
+                        className={`tab-btn ${activeTab === 'details' ? 'active' : ''}`}
                         onClick={() => setActiveTab('details')}
                     >
                         <i className="fas fa-info-circle"></i>
                         <span>Details</span>
                     </button>
                     <button
-                        className={`${styles['tab-btn']} ${activeTab === 'participants' ? styles.active : ''}`}
+                        className={`tab-btn ${activeTab === 'participants' ? 'active' : ''}`}
                         onClick={() => setActiveTab('participants')}
                     >
                         <i className="fas fa-users"></i>
                         <span>Participants</span>
-                        <span className={styles['tab-badge']}>{participants.length}</span>
+                        <span className="tab-badge">{participants.length}</span>
                     </button>
                 </div>
 
                 {/* Modal Body */}
-                <div className={styles['modal-body']}>
+                <div className="modal-body">
                     {activeTab === 'details' ? (
-                        <div className={styles['org-details']}>
+                        <div className="org-details">
                             <h3>Organisation Information</h3>
 
-                            <div className={styles['form-row']}>
-                                <div className={styles['form-group']}>
+                            <div className="form-row">
+                                <div className="form-group">
                                     <label>Organisation Name *</label>
                                     <input
                                         type="text"
@@ -178,7 +178,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                     />
                                 </div>
 
-                                <div className={styles['form-group']}>
+                                <div className="form-group">
                                     <label>Branding Theme</label>
                                     <select
                                         name="template"
@@ -193,21 +193,21 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                 </div>
                             </div>
 
-                            <div className={styles['form-group']}>
+                            <div className="form-group">
                                 <label>Organisation Logo</label>
-                                <div className={styles['logo-upload']}>
+                                <div className="logo-upload">
                                     {orgDetails.logoPreview ? (
-                                        <div className={styles['logo-preview']}>
+                                        <div className="logo-preview">
                                             <img src={orgDetails.logoPreview} alt="Logo" />
                                             <button
-                                                className={styles['remove-logo']}
+                                                className="remove-logo"
                                                 onClick={() => setOrgDetails(prev => ({ ...prev, logo: null, logoPreview: null }))}
                                             >
                                                 <i className="fas fa-trash"></i>
                                             </button>
                                         </div>
                                     ) : (
-                                        <div className={styles['logo-upload-placeholder']}>
+                                        <div className="logo-upload-placeholder">
                                             <i className="fas fa-cloud-upload-alt"></i>
                                             <p>Drag and drop or click to upload</p>
                                             <input
@@ -216,7 +216,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                 accept="image/*"
                                                 onChange={handleLogoUpload}
                                             />
-                                            <label htmlFor="orgLogo" className={styles['upload-btn']}>
+                                            <label htmlFor="orgLogo" className="upload-btn">
                                                 Browse Files
                                             </label>
                                         </div>
@@ -225,14 +225,14 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                             </div>
                         </div>
                     ) : (
-                        <div className={styles['participants-section']}>
-                            <div className={styles['participants-layout']}>
+                        <div className="participants-section">
+                            <div className="participants-layout">
                                 {/* Side Panel */}
-                                <div className={styles['side-panel']}>
+                                <div className="side-panel">
                                     <h4>Quick Import</h4>
                                     <p>Upload CSV or add manually</p>
 
-                                    <div className={styles['csv-upload']}>
+                                    <div className="csv-upload">
                                         <i className="fas fa-file-csv"></i>
                                         <p>CSV: Email, Organisation, Department, Designation, Expertise, Location</p>
                                         <input
@@ -241,17 +241,17 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             accept=".csv,.txt"
                                             onChange={handleCSVUpload}
                                         />
-                                        <label htmlFor="csvFile" className={styles['csv-upload-btn']}>
+                                        <label htmlFor="csvFile" className="csv-upload-btn">
                                             Upload CSV
                                         </label>
                                     </div>
 
-                                    <div className={styles.divider}>
+                                    <div className="divider">
                                         <span>OR ADD MANUALLY</span>
                                     </div>
 
-                                    <div className={styles['manual-form']}>
-                                        <div className={styles['form-group']}>
+                                    <div className="manual-form">
+                                        <div className="form-group">
                                             <label>Email Address *</label>
                                             <input
                                                 type="email"
@@ -262,8 +262,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             />
                                         </div>
 
-                                        <div className={styles['form-row']}>
-                                            <div className={styles['form-group']}>
+                                        <div className="form-row">
+                                            <div className="form-group">
                                                 <label>Organisation</label>
                                                 <input
                                                     type="text"
@@ -273,7 +273,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                     placeholder="e.g., ZdotApps"
                                                 />
                                             </div>
-                                            <div className={styles['form-group']}>
+                                            <div className="form-group">
                                                 <label>Department</label>
                                                 <input
                                                     type="text"
@@ -285,8 +285,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             </div>
                                         </div>
 
-                                        <div className={styles['form-row']}>
-                                            <div className={styles['form-group']}>
+                                        <div className="form-row">
+                                            <div className="form-group">
                                                 <label>Designation</label>
                                                 <input
                                                     type="text"
@@ -296,7 +296,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                     placeholder="e.g., Coach"
                                                 />
                                             </div>
-                                            <div className={styles['form-group']}>
+                                            <div className="form-group">
                                                 <label>Expertise Subjects</label>
                                                 <input
                                                     type="text"
@@ -308,7 +308,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             </div>
                                         </div>
 
-                                        <div className={styles['form-group']}>
+                                        <div className="form-group">
                                             <label>Location</label>
                                             <input
                                                 type="text"
@@ -319,7 +319,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             />
                                         </div>
 
-                                        <button className={styles['add-btn']} onClick={addParticipant}>
+                                        <button className="add-btn" onClick={addParticipant}>
                                             <i className="fas fa-user-plus"></i>
                                             Add Participant
                                         </button>
@@ -327,15 +327,15 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                 </div>
 
                                 {/* Registry Panel */}
-                                <div className={styles['registry-panel']}>
-                                    <div className={styles['registry-header']}>
+                                <div className="registry-panel">
+                                    <div className="registry-header">
                                         <h4>Registry</h4>
-                                        <span className={styles['participant-count']}>{participants.length} total</span>
+                                        <span className="participant-count">{participants.length} total</span>
                                     </div>
 
-                                    <div className={styles['participants-table']}>
+                                    <div className="participants-table">
                                         {participants.length > 0 ? (
-                                            <div className={styles['table-container']}>
+                                            <div className="table-container">
                                                 <table>
                                                     <thead>
                                                         <tr>
@@ -359,7 +359,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                                 <td>{participant.location || '-'}</td>
                                                                 <td>
                                                                     <button
-                                                                        className={styles['delete-btn']}
+                                                                        className="delete-btn"
                                                                         onClick={() => removeParticipant(index)}
                                                                     >
                                                                         <i className="fas fa-trash"></i>
@@ -371,7 +371,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                 </table>
                                             </div>
                                         ) : (
-                                            <div className={styles['empty-state']}>
+                                            <div className="empty-state">
                                                 <i className="fas fa-users"></i>
                                                 <p>No participants added yet</p>
                                             </div>
@@ -384,12 +384,12 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                 </div>
 
                 {/* Modal Footer */}
-                <div className={styles['modal-footer']}>
-                    <button className={styles['cancel-btn']} onClick={onClose}>
+                <div className="modal-footer">
+                    <button className="cancel-btn" onClick={onClose}>
                         <i className="fas fa-times me-2"></i>
                         Cancel
                     </button>
-                    <button className={styles['save-btn']} onClick={handleSave}>
+                    <button className="save-btn" onClick={handleSave}>
                         <i className="fas fa-check-circle"></i>
                         Save Changes
                     </button>

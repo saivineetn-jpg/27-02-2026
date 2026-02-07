@@ -92,7 +92,7 @@ body {
 
 .text-gradient {
     background: linear-gradient(135deg, #fff 0%, var(--text-dim) 100%);
-    -webkit-background-clip: text;
+    /* -webkit-background-clip: text; */
     -webkit-text-fill-color: transparent;
 }
 

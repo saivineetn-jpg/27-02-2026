@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import styles from '../styles/Home.module.css'
+import '../styles/Home.css'
 import headerLogo from '../assets/image.png'
 
 export default function Home({ onGetStarted, onLogin, onSignup }) {
@@ -16,19 +16,19 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
     ]
 
     return (
-        <div className={`${styles['home-container']} min-vh-100`}>
+        <div className="home-container min-vh-100">
             {/* Nav */}
-            <nav className={`${styles['home-navbar']} sticky-top backdrop-blur z-3`}>
+            <nav className="home-navbar sticky-top backdrop-blur z-3">
                 <div className="container d-flex justify-content-between align-items-center px-4">
-                    <div className={`${styles['navbar-brand']} d-flex align-items-center`} onClick={() => setActiveView('home')} style={{ cursor: 'pointer' }}>
-                        <img src={headerLogo} alt="Logo" className={styles['home-logo']} />
+                    <div className="navbar-brand d-flex align-items-center" onClick={() => setActiveView('home')} style={{ cursor: 'pointer' }}>
+                        <img src={headerLogo} alt="Logo" className="home-logo me-2" />
                     </div>
 
                     <div className="d-none d-md-flex gap-4">
                         {['features', 'stats',].map(view => (
                             <span
                                 key={view}
-                                className={`${styles['nav-link']} small text-uppercase ${styles['ls-wide']} ${activeView === view ? 'text-primary' : 'text-dim'}`}
+                                className={`nav-link small text-uppercase ls-wide ${activeView === view ? 'text-primary' : 'text-dim'}`}
                                 onClick={() => setActiveView(view)}
                             >
                                 {view.replace('-', ' ')}
@@ -40,7 +40,6 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                         <button className="btn btn-primary rounded-pill px-4" onClick={onLogin}>
                             <i className="fas fa-sign-in-alt me-1"></i> Login
                         </button>
-
                     </div>
                 </div>
             </nav>
@@ -60,7 +59,6 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                                     Everything from brackets to live scoring, handled automatically.
                                 </p>
                                 <div className="d-flex flex-column flex-sm-row gap-3 justify-content-center">
-
                                     <button className="btn btn-outline-light btn-lg rounded-pill" onClick={() => setActiveView('features')}>
                                         <i className="fas fa-list-ul me-2"></i> View Features
                                     </button>
@@ -80,7 +78,7 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                         <div className="row g-4">
                             {features.map((f) => (
                                 <div key={f.id} className="col-md-4">
-                                    <div className={`${styles['feature-card']} p-4 h-100`}>
+                                    <div className="feature-card p-4 h-100">
                                         <i className={`${f.icon} fs-2 text-primary mb-4 d-block`}></i>
                                         <h3 className="h5 text-white mb-2">{f.title}</h3>
                                         <p className="text-dim small mb-0">{f.description}</p>
@@ -102,9 +100,9 @@ export default function Home({ onGetStarted, onLogin, onSignup }) {
                                 { l: 'Users', v: '25k' }
                             ].map((s, i) => (
                                 <div key={i} className="col-6 col-md-3">
-                                    <div className={`${styles['stat-box']} p-4`}>
+                                    <div className="stat-box p-4">
                                         <div className="h2 fw-bold text-primary mb-1">{s.v}</div>
-                                        <div className={`small text-uppercase ${styles['ls-wide']} text-dim`}>{s.l}</div>
+                                        <div className="small text-uppercase ls-wide text-dim">{s.l}</div>
                                     </div>
                                 </div>
                             ))}

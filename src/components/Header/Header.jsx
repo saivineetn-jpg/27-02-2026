@@ -1,5 +1,5 @@
 import React from 'react';
-import styles from './Header.module.css';
+import './Header.css';
 
 export default function Header({
     title = "Tournament Dashboard",
@@ -12,21 +12,21 @@ export default function Header({
     userInitials = "AU"
 }) {
     return (
-        <header className={styles['dashboard-header']}>
-            <div className={styles['header-content']}>
-                <div className={styles['header-left']}>
-                    <div className={styles['page-title']}>
+        <header className="dashboard-header">
+            <div className="header-content">
+                <div className="header-left">
+                    <div className="page-title">
                         <h1>{title}</h1>
-                        {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+                        {subtitle && <p className="subtitle">{subtitle}</p>}
                     </div>
                 </div>
-                <div className={styles['header-right']}>
+                <div className="header-right">
                     {showSearch && (
-                        <div className={styles['search-container']}>
-                            <i className={`fas fa-search ${styles['search-icon']}`}></i>
+                        <div className="search-container">
+                            <i className="fas fa-search search-icon"></i>
                             <input
                                 type="text"
-                                className={styles['search-input']}
+                                className="search-input"
                                 placeholder={searchPlaceholder}
                                 onChange={(e) => onSearch && onSearch(e.target.value)}
                             />
@@ -35,14 +35,14 @@ export default function Header({
                     {showNewButton && (
                         <button
                             onClick={onNewTournament}
-                            className={styles['btn-new-tournament']}
+                            className="btn-new-tournament"
                         >
                             <i className="fas fa-plus"></i>
                             New Tournament
                         </button>
                     )}
-                    <button className={styles['btn-user']}>
-                        <div className={styles['user-avatar-small']}>
+                    <button className="btn-user">
+                        <div className="user-avatar-small">
                             <span>{userInitials}</span>
                         </div>
                     </button>

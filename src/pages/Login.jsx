@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import styles from '../styles/Login.module.css'
+import '../styles/Login.css'
 
 export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
     const [email, setEmail] = useState('')
@@ -16,40 +16,40 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
     }
 
     return (
-        <div className={styles['login-page-wrapper']}>
-            <div className={styles['login-card-container']}>
+        <div className="login-page-wrapper">
+            <div className="login-card-container">
                 <div className="row g-0 h-100">
                     {/* Left Side - Branding */}
-                    <div className={`col-lg-5 ${styles['login-branding-side']} p-4 d-none d-lg-flex flex-column justify-content-end text-white`}>
-                        <div className={styles['brand-content']}>
-                            <h2 className={styles['brand-name']}>ZdotApps</h2>
-                            <p className={styles['brand-subtext']}>Quiz Tournament</p>
+                    <div className="col-lg-5 login-branding-side p-4 d-none d-lg-flex flex-column justify-content-end text-white">
+                        <div className="brand-content">
+                            <h2 className="brand-name">ZdotApps</h2>
+                            <p className="brand-subtext">Quiz Tournament</p>
                             <div className="mt-3">
-                                <h3 className={styles['welcome-title']}>Welcome to the Arena</h3>
-                                <p className={styles['welcome-desc']}>Manage, organize, and host engaging quiz tournaments for your organization with ease.</p>
+                                <h3 className="welcome-title">Welcome to the Arena</h3>
+                                <p className="welcome-desc">Manage, organize, and host engaging quiz tournaments for your organization with ease.</p>
                             </div>
                         </div>
                     </div>
 
                     {/* Right Side - Form Section */}
-                    <div className={`col-lg-7 ${styles['login-form-side']} p-4`}>
+                    <div className="col-lg-7 login-form-side p-4">
                         {/* Top Navigation */}
                         <div className="d-flex justify-content-between align-items-center mb-3">
-                            <button onClick={onBackToHome} className={styles['nav-link-btn']}>
+                            <button onClick={onBackToHome} className="nav-link-btn">
                                 <i className="fa-solid fa-chevron-left me-1"></i> Home
                             </button>
-                            <button onClick={onGoToSignup} className={styles['signup-pill-btn']}>
+                            <button onClick={onGoToSignup} className="signup-pill-btn">
                                 <i className="fa-solid fa-user-plus me-1"></i> Signup
                             </button>
                         </div>
 
-                        <div className={styles['form-content-wrapper']}>
-                            <div className={`${styles['form-header']} mb-3`}>
-                                <h2 className={styles['form-title']}>Sign In</h2>
-                                <p className={styles['form-subtitle']}>Access your Super Administrator account</p>
+                        <div className="form-content-wrapper">
+                            <div className="form-header mb-3">
+                                <h2 className="form-title">Sign In</h2>
+                                <p className="form-subtitle">Access your Super Administrator account</p>
                             </div>
 
-                            <form onSubmit={handleSubmit} className={styles['custom-dark-form']}>
+                            <form onSubmit={handleSubmit} className="custom-dark-form">
                                 <div className="form-floating mb-2">
                                     <input
                                         type="email"
@@ -77,10 +77,10 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                 </div>
 
                                 <div className="text-end mb-3">
-                                    <a href="#" className={styles['forgot-link']}>Forgot Access?</a>
+                                    <a href="#" className="forgot-link">Forgot Access?</a>
                                 </div>
 
-                                <button type="submit" className={styles['signin-submit-btn']} disabled={isLoading}>
+                                <button type="submit" className="signin-submit-btn" disabled={isLoading}>
                                     {isLoading ? (
                                         <span className="spinner-border spinner-border-sm" role="status"></span>
                                     ) : (
@@ -89,8 +89,8 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                                 </button>
                             </form>
 
-                            <div className={`${styles['form-footer']} mt-4`}>
-                                <p className={styles.copyright}>© 2026 ZdotApps. Tournament Platform</p>
+                            <div className="form-footer mt-4">
+                                <p className="copyright">© 2026 ZdotApps. Tournament Platform</p>
                             </div>
                         </div>
                     </div>
