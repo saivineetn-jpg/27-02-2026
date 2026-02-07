@@ -109,8 +109,13 @@
     font-size: 0.7rem;
     opacity: 0.5;
 }
+.copyright {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.7rem;
+    opacity: 0.5;
+}
 
-/* Responsive Fix */
 @media (max-width: 991px) {
     .login-card-container { max-width: 450px; }
     .form-content-wrapper { padding: 10px 0; }
