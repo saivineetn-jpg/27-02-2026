@@ -1,173 +1,31 @@
-.results-wrapper {
+.bg-dark-custom {
     min-height: 100vh;
-    background-color: #0b0f1a;
-    /* Darkest Navy */
-    color: white;
 }
-
-.glass-panel {
-    background: rgba(15, 23, 42, 0.9);
-    backdrop-filter: blur(10px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    z-index: 1000;
-}
-
 .glass-card-full {
-    background: rgba(30, 41, 59, 0.4);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-    border-radius: 1.5rem;
-    overflow: hidden;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    background: rgba(255, 255, 255, 0.06);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-radius: 18px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    transition: all 0.3s ease;
 }
-
-.card-inner-header {
-    padding: 1.5rem;
-    background: rgba(255, 255, 255, 0.02);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+.glass-card-full:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    background: rgba(255, 255, 255, 0.08);
+    cursor: pointer;
 }
-
-/* Podium Styles */
-.podium-section {
-    display: flex;
-    justify-content: center;
-    align-items: flex-end;
-    gap: 20px;
-    padding-top: 20px;
-}
-
-.podium-box {
-    text-align: center;
-    padding: 20px;
-    background: rgba(255, 255, 255, 0.03);
-    border-radius: 1rem 1rem 0 0;
-    width: 150px;
-    border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.podium-avatar,
-.table-avatar,
-.round-avatar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(255, 255, 255, 0.1);
-    border-radius: 50%;
-    color: rgba(255, 255, 255, 0.7);
-}
-
-.podium-avatar {
-    width: 60px;
-    height: 60px;
-    font-size: 1.5rem;
-    border: 3px solid rgba(255, 255, 255, 0.2);
-    margin: 0 auto 10px;
-}
-
-.table-avatar {
-    width: 32px;
-    height: 32px;
-    font-size: 0.9rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-}
-
-.round-avatar {
-    width: 40px;
-    height: 40px;
-    font-size: 1.1rem;
-    border: 2px solid rgba(255, 255, 255, 0.1);
-}
-
-.podium-box.gold .podium-avatar {
-    border-color: #fbce4e;
-    color: #fbce4e;
-    background: rgba(251, 206, 78, 0.1);
-}
-
-.podium-box.gold {
-    height: 220px;
-    border-color: #fbce4e;
-    background: rgba(251, 206, 78, 0.05);
-}
-
-.podium-box.gold .rank {
-    background: #fbce4e;
-    color: black;
-}
-
-.podium-box.silver {
-    height: 180px;
-}
-
-.podium-box.bronze {
-    height: 150px;
-}
-
-.podium-box .rank {
-    display: inline-block;
-    padding: 2px 12px;
-    border-radius: 20px;
-    background: #475569;
-    font-size: 0.8rem;
-    font-weight: bold;
-    margin-bottom: 10px;
-}
-
-.podium-box .name {
-    font-weight: bold;
-    font-size: 0.9rem;
-    margin-bottom: 5px;
-}
-
-/* Table Styles */
-.table-modern {
-    border-collapse: separate;
-    border-spacing: 0 10px;
-}
-
-.table-modern th {
-    padding: 10px 15px;
-    color: #64748b;
-    font-size: 0.75rem;
-    text-transform: uppercase;
+.glass-card-full h5 {
     letter-spacing: 1px;
+    text-transform: uppercase;
 }
 
-.table-modern tbody tr {
-    background: rgba(255, 255, 255, 0.02);
-    transition: transform 0.2s;
+.glass-card-full:hover h5 {
+    text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
 }
-
-.table-modern tbody tr:hover {
-    background: rgba(255, 255, 255, 0.05);
-    transform: scale(1.005);
-}
-
-.table-modern td {
-    padding: 15px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.rank-cell {
-    font-weight: 800;
-    font-size: 1.1rem;
-    color: #94a3b8;
-}
-
-/* Round Mini Cards */
-.bg-white-opacity-05 {
-    background: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.btn-back-round {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    border: 1px solid rgba(255, 255, 255, 0.2);
-    background: none;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
+@media (max-width: 768px) {
+    .glass-card-full {
+        padding: 2rem 1.5rem;
+    }
 }

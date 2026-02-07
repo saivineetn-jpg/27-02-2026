@@ -81,12 +81,19 @@ export default function TournamentDashboard({
             status: 'disabled'
         },
         {
+            id: 'play',
+            label: 'Play',
+            icon: 'fas fa-play-circle',
+            action: () => { },
+            status: 'disabled'
+        },
+        {
             id: 'analytics',
             label: 'Results & Analytics',
             icon: 'fas fa-chart-bar',
             action: () => navigate('/dashboard/analytics'),
             status: 'active'
-        }
+        },
     ];
 
     return (
