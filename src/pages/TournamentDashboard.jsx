@@ -23,31 +23,32 @@ export default function TournamentDashboard({
 
         if (child === 'organisation') {
             setActiveMenu('organisation');
-            return;
-        }
-
-        if (child === 'archive') {
+        } else if (child === 'archive') {
             setActiveMenu('archive');
-            return;
-        }
-
-        if (child === 'resources') {
+        } else if (child === 'resources') {
             setActiveMenu('resources');
-            return;
-        }
-
-        if (child === 'round-overview' || child === 'round-setup' || child === 'tournament-setup') {
+        } else if (child === 'tournament-setup') {
             setActiveMenu('tournament');
-            return;
-        }
-
-        if (child === 'analytics') {
+        } else if (child === 'analytics') {
             setActiveMenu('analytics');
-            return;
+        } else if (child === 'play') {
+            setActiveMenu('play');
+        } else {
+            setActiveMenu('analytics');
         }
-
-        setActiveMenu('organisation');
     }, [location.pathname]);
+
+    const getHeaderTitle = () => {
+        switch (activeMenu) {
+            case 'organisation': return 'Organisation Profile';
+            case 'tournament': return 'Tournament Configurations';
+            case 'play': return 'Live Game Arena';
+            case 'analytics': return 'Tournament Analytics';
+            case 'archive': return 'Tournament Archive';
+            case 'resources': return 'Asset Management';
+            default: return 'Tournament Dashboard';
+        }
+    };
 
     const menuItems = [
         {
@@ -107,8 +108,8 @@ export default function TournamentDashboard({
 
             <main className="dashboard-main">
                 <Header
-                    title="Tournament Dashboard"
-                    onNewTournament={() => navigate('/dashboard/organisation')}
+                    title={getHeaderTitle()}
+                    onNewTournament={() => navigate('/dashboard/tournament-setup')}
                     onSearch={(val) => console.log('Searching:', val)}
                 />
 

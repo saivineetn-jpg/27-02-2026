@@ -1,10 +1,6 @@
-/* ====== Wrapper Background ====== */
 .bg-dark-custom {
-    
     min-height: 100vh;
 }
-
-/* ====== Glass Card Base ====== */
 .glass-card-full {
     background: rgba(255, 255, 255, 0.06);
     backdrop-filter: blur(14px);
@@ -14,32 +10,20 @@
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     transition: all 0.3s ease;
 }
-
-/* ====== Card Hover Effect ====== */
 .glass-card-full:hover {
     transform: translateY(-6px);
     box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
     background: rgba(255, 255, 255, 0.08);
     cursor: pointer;
 }
-
-/* ====== Live Tournament Accent ====== */
-.border-live {
-    border-top: 4px solid #ff4d4d !important;
-}
-
-/* ====== Title Styling ====== */
 .glass-card-full h5 {
     letter-spacing: 1px;
     text-transform: uppercase;
 }
 
-/* ====== Optional subtle glow on hover ====== */
 .glass-card-full:hover h5 {
     text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
 }
-
-/* ====== Responsive Padding ====== */
 @media (max-width: 768px) {
     .glass-card-full {
         padding: 2rem 1.5rem;

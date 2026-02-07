@@ -7,7 +7,7 @@ export default function Analytics({ onBack }) {
                 <div className="row g-4">
 
                     {/* LIVE TOURNAMENTS */}
-                    <div className="col-md-4">
+                    <div className="col-12">
                         <section className="glass-card-full border-live text-center p-4">
                             <h5 className="fw-bold text-white mb-0">
                                 LIVE TOURNAMENTS
@@ -16,7 +16,7 @@ export default function Analytics({ onBack }) {
                     </div>
 
                     {/* UPCOMING TOURNAMENTS */}
-                    <div className="col-md-4">
+                    <div className="col-12">
                         <section className="glass-card-full text-center p-4">
                             <h5 className="fw-bold text-info mb-0">
                                 UPCOMING TOURNAMENTS
@@ -25,7 +25,7 @@ export default function Analytics({ onBack }) {
                     </div>
 
                     {/* RECENTLY COMPLETED */}
-                    <div className="col-md-4">
+                    <div className="col-12">
                         <section className="glass-card-full text-center p-4">
                             <h5 className="fw-bold text-warning mb-0">
                                 RECENTLY COMPLETED TOURNAMENTS
