@@ -188,16 +188,16 @@ export default function TournamentSetup() {
                                                 <h3 className={styles.label}><i className="fas fa-gamepad"></i> Game Setup</h3>
                                                 <div className="d-flex gap-3 mb-3">
                                                     <button
-                                                        className={`btn btn-sm ${round.gameSetup.mode === 'existing' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                                                        className={`btn btn-sm ${round.gameSetup.mode === 'existing' ? styles.btnPrimary : styles.btnSecondary}`}
                                                         onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'existing')}
                                                     >
                                                         <i className="fas fa-search me-1"></i> Edit Existing Game
                                                     </button>
                                                     <button
-                                                        className={`btn btn-sm ${round.gameSetup.mode === 'new' ? 'btn-primary' : 'btn-outline-secondary'}`}
+                                                        className={`btn btn-sm ${round.gameSetup.mode === 'new' ? styles.btnPrimary : styles.btnSecondary}`}
                                                         onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'new')}
                                                     >
-                                                        <i className="fas fa-plus-circle me-1"></i> Create a new games
+                                                        <i className="fas fa-plus-circle me-1"></i> Create a new game
                                                     </button>
                                                 </div>
 

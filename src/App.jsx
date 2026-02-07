@@ -1,9 +1,11 @@
 import { useState } from 'react'
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate, Outlet } from 'react-router-dom'
+import Sidebar from './components/Sidebar/Sidebar'
+import Header from './components/Header/Header'
 import Home from './pages/Home'
 import Login from './pages/Login'
 import Registration from './pages/Registration'
-import TournamentDashboard from './pages/TournamentDashboard'
+
 
 import TournamentSetup from './pages/TournamentSetup'
 import Analytics from './pages/Analytics'
@@ -108,15 +110,25 @@ function App() {
       <Route
         path="/dashboard"
         element={
-          <TournamentDashboard
-            organisation={registrationData}
-            configuredRounds={configuredRounds}
-            hasAnyScheduledRound={hasAnyScheduledRound}
-            isOrgSetupComplete={isOrgSetupComplete}
-            isTournamentSetupComplete={isTournamentSetupComplete}
-            onOrganisationUpdate={handleOrganisationUpdate}
-            onBack={handleBackToHome}
-          />
+          <div className="dashboard-container">
+            <Sidebar
+              isOrgSetupComplete={isOrgSetupComplete}
+              isTournamentSetupComplete={isTournamentSetupComplete}
+              onSignOut={handleBackToHome}
+            />
+
+            <main className="dashboard-main">
+              <Header
+                title="Tournament Dashboard"
+                onNewTournament={() => navigate('/dashboard/organisation')}
+                onSearch={(val) => console.log('Searching:', val)}
+              />
+
+              <div className="dashboard-content">
+                <Outlet />
+              </div>
+            </main>
+          </div>
         }
       >
         <Route index element={<Navigate to="analytics" replace />} />
