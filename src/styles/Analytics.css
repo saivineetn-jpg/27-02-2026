@@ -32,4 +32,11 @@
     .glass-card-full {
         padding: 2rem 1.5rem;
     }
+    
+}
+@media (max-width: 425px) {
+    .glass-card-full {
+        padding: 1rem 1.5rem;
+    }
+    
 }
