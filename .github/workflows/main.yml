@@ -1,4 +1,4 @@
-name: Platform Standard Website to EC2
+name: Platform React App to EC2
 
 on:
   push:
@@ -7,52 +7,51 @@ on:
       - test
 
 jobs:
+
   deploy-dev:
     name: Deploy React DEV
     if: github.ref == 'refs/heads/dev'
     runs-on: ubuntu-latest
 
     steps:
-    - name: Checkout Code
-      uses: actions/checkout@v4
+      - name: Checkout Code
+        uses: actions/checkout@v4
 
-    - name: Setup Node.js
-      uses: actions/setup-node@v4
-      with:
-        node-version: 20
-        cache: 'npm'
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
 
-    - name: Clean npm cache
-      run: npm cache clean --force
+      - name: Install Dependencies
+        run: npm ci
 
-    - name: Install Dependencies
-      run: npm ci
+      - name: Build React App
+        run: npm run build
+        env:
+          CI: false
 
-    - name: Build React App
-      run: npm run build
-      env:
-        CI: false
+      - name: Setup SSH Access (DEV)
+        run: |
+          mkdir -p ~/.ssh
+          echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
 
-    - name: Setup SSH Access (DEV)
-      run: |
-        mkdir -p ~/.ssh
-        echo "${{ secrets.EC2_SSH_KEY }}" > ~/.ssh/id_rsa
-        chmod 600 ~/.ssh/id_rsa
-        ssh-keyscan -H ${{ secrets.EC2_HOST }} >> ~/.ssh/known_hosts
+      - name: Deploy to DEV EC2
+        run: |
+          rsync -avz \
+            --delete \
+            --exclude='.git' \
+            --exclude='node_modules' \
+            dist/ \
+            ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:/home/ec2-user/dev/platform-standard/
 
-    - name: Deploy to DEV EC2
-      run: |
-        rsync -avz \
-          --delete \
-          --exclude='.git' \
-          --exclude='node_modules' \
-          ./dist/ \
-          ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }}:/home/ec2-user/dev/platform-standard/
+      - name: Reload Nginx (DEV)
+        run: |
+          ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} "sudo systemctl reload nginx || true"
 
-    - name: Reload Nginx (DEV)
-      run: |
-        ssh ${{ secrets.EC2_USER }}@${{ secrets.EC2_HOST }} "sudo systemctl reload nginx || true"
-        
+
+
   deploy-test:
     name: Deploy React TEST
     if: github.ref == 'refs/heads/test'
@@ -66,14 +65,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: 'npm'
-
-      - name: Clean npm cache
-        run: npm cache clean --force
 
       - name: Install Dependencies
         run: npm ci
 
+      - name: Build React App
+        run: npm run build
+        env:
+          CI: false
 
       - name: Setup SSH (TEST)
         run: |
@@ -88,7 +87,7 @@ jobs:
             --delete \
             --exclude='.git' \
             --exclude='node_modules' \
-            ./dist/ \
+            dist/ \
             ${{ secrets.EC2_USER }}@${{ secrets.TEST_EC2_HOST }}:/home/ec2-user/test-environment/Platform-Standard/
 
       - name: Reload Nginx (TEST)
