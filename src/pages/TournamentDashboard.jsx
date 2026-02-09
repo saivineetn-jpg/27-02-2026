@@ -94,6 +94,13 @@ export default function TournamentDashboard({
             action: () => navigate('/dashboard/analytics'),
             status: 'active'
         },
+        {
+            id: 'notifications',
+            label: 'Notifications',
+            icon: 'fas fa-bell',
+            action: () => navigate('/dashboard/notifications'),
+            status: 'disabled'
+        },
     ];
 
     return (

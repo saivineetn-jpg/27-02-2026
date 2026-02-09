@@ -9,6 +9,7 @@ import TournamentSetup from './pages/TournamentSetup'
 import Analytics from './pages/Analytics'
 import OrganisationSetupModal from './components/OrganisationSetupModal'
 import './App.css'
+import GameConfig from './pages/GameConfig' // Make sure to import it
 
 function App() {
   const navigate = useNavigate()
@@ -146,6 +147,7 @@ function App() {
         <Route path="resources" element={<OrganisationSetupModal embedded organisation={registrationData} onClose={() => { }} onSave={handleOrganisationUpdate} />} />
 
         <Route path="tournament-setup" element={<TournamentSetup />} />
+        <Route path="game-setup" element={<GameConfig />} /> {/* ADD THIS LINE */}
       </Route>
 
       <Route path="/results" element={<Navigate to="/dashboard/analytics" replace />} />
