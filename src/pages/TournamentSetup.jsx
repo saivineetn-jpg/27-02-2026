@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import '../styles/tournament-setup.css';
+import styles from '../styles/tournament-setup.module.css';
 
 export default function TournamentSetup() {
     const navigate = useNavigate();
@@ -94,7 +94,7 @@ export default function TournamentSetup() {
 
     // Render Steps
     const renderStepIndicator = () => (
-        <div className="stepper">
+        <div className={styles.stepper}>
             {[
                 { num: 1, label: 'General Info' },
                 { num: 2, label: 'Round Setup' },
@@ -103,59 +103,59 @@ export default function TournamentSetup() {
             ].map((step) => (
                 <div
                     key={step.num}
-                    className={`step ${currentStep === step.num ? 'stepActive' : currentStep > step.num ? 'stepCompleted' : ''}`}
+                    className={`${styles.step} ${currentStep === step.num ? styles.stepActive : currentStep > step.num ? styles.stepCompleted : ''}`}
                     onClick={() => setCurrentStep(step.num)}
                 >
                     {currentStep > step.num ? <i className="fas fa-check"></i> : step.num}
-                    <span className="stepLabel">{step.label}</span>
+                    <span className={styles.stepLabel}>{step.label}</span>
                 </div>
             ))}
         </div>
     );
 
     return (
-        <div className="container">
-            <div className="setupCard">
-                <div className="header">
-                    <h1 className="title">New Tournament Setup</h1>
-                    <p className="subtitle">Configure your tournament in a few simple steps</p>
+        <div className={styles.container}>
+            <div className={styles.setupCard}>
+                <div className={styles.header}>
+                    <h1 className={styles.title}>New Tournament Setup</h1>
+                    <p className={styles.subtitle}>Configure your tournament in a few simple steps</p>
                 </div>
 
                 {renderStepIndicator()}
 
                 {/* Step 1: Name & Team Formation */}
                 {currentStep === 1 && (
-                    <div className="section">
-                        <h2 className="subSectionTitle">2.1 Tournament Details</h2>
-                        <div className="formGroup">
-                            <label className="label">Name of Tournament</label>
+                    <div className={styles.section}>
+                        <h2 className={styles.subSectionTitle}>2.1 Tournament Details</h2>
+                        <div className={styles.formGroup}>
+                            <label className={styles.label}>Name of Tournament</label>
                             <input
                                 type="text"
-                                className="input"
+                                className={styles.input}
                                 placeholder="e.g. Annual Tech Championship 2025"
                                 value={tournamentName}
                                 onChange={(e) => setTournamentName(e.target.value)}
                             />
                         </div>
 
-                        <div className="subSection" style={{ marginTop: '2rem' }}>
-                            <h2 className="subSectionTitle">2.2 Team Formation</h2>
-                            <div className="optionsGrid">
+                        <div className={styles.subSection} style={{ marginTop: '2rem' }}>
+                            <h2 className={styles.subSectionTitle}>2.2 Team Formation</h2>
+                            <div className={styles.optionsGrid}>
                                 <div
-                                    className={`optionCard ${teamFormation === 'individual' ? 'optionSelected' : ''}`}
+                                    className={`${styles.optionCard} ${teamFormation === 'individual' ? styles.optionSelected : ''}`}
                                     onClick={() => setTeamFormation('individual')}
                                 >
-                                    <i className={`fas fa-user optionIcon`}></i>
-                                    <div className="optionTitle">Individual</div>
-                                    <div className="optionDesc">Participants compete as individuals</div>
+                                    <i className={`fas fa-user ${styles.optionIcon}`}></i>
+                                    <div className={styles.optionTitle}>Individual</div>
+                                    <div className={styles.optionDesc}>Participants compete as individuals</div>
                                 </div>
                                 <div
-                                    className={`optionCard ${teamFormation === 'teams' ? 'optionSelected' : ''}`}
+                                    className={`${styles.optionCard} ${teamFormation === 'teams' ? styles.optionSelected : ''}`}
                                     onClick={() => setTeamFormation('teams')}
                                 >
-                                    <i className={`fas fa-users optionIcon`}></i>
-                                    <div className="optionTitle">Team Based</div>
-                                    <div className="optionDesc">Participants form teams to compete</div>
+                                    <i className={`fas fa-users ${styles.optionIcon}`}></i>
+                                    <div className={styles.optionTitle}>Team Based</div>
+                                    <div className={styles.optionDesc}>Participants form teams to compete</div>
                                 </div>
                             </div>
                         </div>
@@ -164,14 +164,14 @@ export default function TournamentSetup() {
 
                 {/* Step 2: Round Setup */}
                 {currentStep === 2 && (
-                    <div className="section">
-                        <div className="subSectionTitle">2.3 Rounds Configuration</div>
+                    <div className={styles.section}>
+                        <div className={styles.subSectionTitle}>2.3 Rounds Configuration</div>
 
-                        <div className="roundList">
+                        <div className={styles.roundList}>
                             {rounds.map((round) => (
-                                <div key={round.id} className="roundItem">
+                                <div key={round.id} className={styles.roundItem}>
                                     <div
-                                        className="roundHeader"
+                                        className={styles.roundHeader}
                                         onClick={() => setExpandedRound(expandedRound === round.id ? null : round.id)}
                                     >
                                         <span style={{ fontWeight: 'bold' }}>{round.name}</span>
@@ -181,11 +181,11 @@ export default function TournamentSetup() {
                                     </div>
 
                                     {expandedRound === round.id && (
-                                        <div className="roundContent">
+                                        <div className={styles.roundContent}>
 
                                             {/* Game Setup */}
-                                            <div className="subSection">
-                                                <h3 className="label"><i className="fas fa-gamepad"></i> Game Setup</h3>
+                                            <div className={styles.subSection}>
+                                                <h3 className={styles.label}><i className="fas fa-gamepad"></i> Game Setup</h3>
                                                 <div className="d-flex gap-3 mb-3">
                                                     <button
                                                         className={`btn btn-sm ${round.gameSetup.mode === 'existing' ? 'btn-primary' : 'btn-outline-secondary'}`}
@@ -197,16 +197,16 @@ export default function TournamentSetup() {
                                                         className={`btn btn-sm ${round.gameSetup.mode === 'new' ? 'btn-primary' : 'btn-outline-secondary'}`}
                                                         onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'new')}
                                                     >
-                                                        <i className="fas fa-plus-circle me-1"></i> Create a new game
+                                                        <i className="fas fa-plus-circle me-1"></i> Create a new games
                                                     </button>
                                                 </div>
 
                                                 {round.gameSetup.mode === 'new' && (
                                                     <div className="p-3 bg-dark bg-opacity-25 rounded mb-3">
-                                                        <div className="formGroup">
-                                                            <label className="label"><i className="fas fa-layer-group me-2"></i>Choose Game</label>
+                                                        <div className={styles.formGroup}>
+                                                            <label className={styles.label}><i className="fas fa-layer-group me-2"></i>Choose Game</label>
                                                             <select
-                                                                className="input"
+                                                                className={styles.input}
                                                                 value={round.gameSetup.type}
                                                                 onChange={(e) => updateRoundGameType(round.id, e.target.value)}
                                                             >
@@ -218,10 +218,10 @@ export default function TournamentSetup() {
                                                         </div>
 
                                                         {round.gameSetup.type && (
-                                                            <div className="formGroup">
-                                                                <label className="label"><i className="fas fa-list-ul me-2"></i>Choose Type</label>
+                                                            <div className={styles.formGroup}>
+                                                                <label className={styles.label}><i className="fas fa-list-ul me-2"></i>Choose Type</label>
                                                                 <select
-                                                                    className="input"
+                                                                    className={styles.input}
                                                                     value={round.gameSetup.subType}
                                                                     onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'subType', e.target.value)}
                                                                 >
@@ -232,24 +232,24 @@ export default function TournamentSetup() {
                                                             </div>
                                                         )}
 
-                                                        <div className="formGroup">
-                                                            <label className="label"><i className="fas fa-link me-2"></i>Setup Game Resources</label>
+                                                        <div className={styles.formGroup}>
+                                                            <label className={styles.label}><i className="fas fa-link me-2"></i>Setup Game Resources</label>
                                                             <input
                                                                 type="text"
-                                                                className="input"
+                                                                className={styles.input}
                                                                 placeholder="Link to assets or resource ID"
                                                                 value={round.gameSetup.resources}
                                                                 onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'resources', e.target.value)}
                                                             />
                                                         </div>
-                                                        <button className="btnConfig">
+                                                        <button className={styles.btnConfig}>
                                                             <i className="fas fa-tools"></i> Setup Game
                                                         </button>
                                                     </div>
                                                 )}
                                                 {round.gameSetup.mode === 'existing' && (
-                                                    <div className="formGroup">
-                                                        <select className="input">
+                                                    <div className={styles.formGroup}>
+                                                        <select className={styles.input}>
                                                             <option>Select from Library...</option>
                                                             <option>General Knowledge Quiz V1</option>
                                                             <option>Logic Puzzle Set A</option>
@@ -259,10 +259,10 @@ export default function TournamentSetup() {
                                             </div>
 
                                             {/* Participants */}
-                                            <div className="subSection">
-                                                <h3 className="label"><i className="fas fa-users"></i> Choose Participants / Teams</h3>
+                                            <div className={styles.subSection}>
+                                                <h3 className={styles.label}><i className="fas fa-users"></i> Choose Participants / Teams</h3>
                                                 <select
-                                                    className="input"
+                                                    className={styles.input}
                                                     value={round.participants.source}
                                                     onChange={(e) => updateRoundNested(round.id, 'participants', 'source', e.target.value)}
                                                 >
@@ -279,29 +279,29 @@ export default function TournamentSetup() {
                                             </div>
 
                                             {/* Invite Template */}
-                                            <div className="subSection">
-                                                <h3 className="label"><i className="fas fa-envelope"></i> Create Invite Template</h3>
-                                                <div className="optionsGrid" style={{ gridTemplateColumns: '1fr 1fr' }}>
+                                            <div className={styles.subSection}>
+                                                <h3 className={styles.label}><i className="fas fa-envelope"></i> Create Invite Template</h3>
+                                                <div className={styles.optionsGrid} style={{ gridTemplateColumns: '1fr 1fr' }}>
                                                     <div
-                                                        className={`optionCard ${round.inviteTemplate.type === 'suggested' ? 'optionSelected' : ''}`}
+                                                        className={`${styles.optionCard} ${round.inviteTemplate.type === 'suggested' ? styles.optionSelected : ''}`}
                                                         onClick={() => updateRoundNested(round.id, 'inviteTemplate', 'type', 'suggested')}
                                                         style={{ padding: '1rem' }}
                                                     >
-                                                        <div className="optionTitle">Suggested Template</div>
+                                                        <div className={styles.optionTitle}>Suggested Template</div>
                                                         <small>Use our standard invitation format</small>
                                                     </div>
                                                     <div
-                                                        className={`optionCard ${round.inviteTemplate.type === 'custom' ? 'optionSelected' : ''}`}
+                                                        className={`${styles.optionCard} ${round.inviteTemplate.type === 'custom' ? styles.optionSelected : ''}`}
                                                         onClick={() => updateRoundNested(round.id, 'inviteTemplate', 'type', 'custom')}
                                                         style={{ padding: '1rem' }}
                                                     >
-                                                        <div className="optionTitle">Custom Template</div>
+                                                        <div className={styles.optionTitle}>Custom Template</div>
                                                         <small>Write your own message</small>
                                                     </div>
                                                 </div>
                                                 {round.inviteTemplate.type === 'custom' && (
                                                     <textarea
-                                                        className="input mt-3"
+                                                        className={`${styles.input} mt-3`}
                                                         rows="3"
                                                         placeholder="Enter your custom invitation message here..."
                                                         value={round.inviteTemplate.content}
@@ -316,7 +316,7 @@ export default function TournamentSetup() {
                             ))}
                         </div>
 
-                        <button className="btnAdd" onClick={addRound}>
+                        <button className={styles.btnAdd} onClick={addRound}>
                             <i className="fas fa-plus"></i> Add Another Round
                         </button>
                     </div>
@@ -324,26 +324,26 @@ export default function TournamentSetup() {
 
                 {/* Step 3: Schedule */}
                 {currentStep === 3 && (
-                    <div className="section">
-                        <h2 className="subSectionTitle">2.4 Schedule Rounds & Send Invite</h2>
-                        <div className="scheduleGrid">
+                    <div className={styles.section}>
+                        <h2 className={styles.subSectionTitle}>2.4 Schedule Rounds & Send Invite</h2>
+                        <div className={styles.scheduleGrid}>
                             {rounds.map((round) => (
-                                <div key={round.id} className="scheduleCard">
+                                <div key={round.id} className={styles.scheduleCard}>
                                     <h4 style={{ marginBottom: '1rem' }}>{round.name}</h4>
-                                    <div className="formGroup">
-                                        <label className="label">Start Date</label>
+                                    <div className={styles.formGroup}>
+                                        <label className={styles.label}>Start Date</label>
                                         <input
                                             type="date"
-                                            className="input"
+                                            className={styles.input}
                                             value={round.schedule.startDate}
                                             onChange={(e) => updateRoundNested(round.id, 'schedule', 'startDate', e.target.value)}
                                         />
                                     </div>
-                                    <div className="formGroup">
-                                        <label className="label">Start Time</label>
+                                    <div className={styles.formGroup}>
+                                        <label className={styles.label}>Start Time</label>
                                         <input
                                             type="time"
-                                            className="input"
+                                            className={styles.input}
                                             value={round.schedule.startTime}
                                             onChange={(e) => updateRoundNested(round.id, 'schedule', 'startTime', e.target.value)}
                                         />
@@ -362,15 +362,15 @@ export default function TournamentSetup() {
 
                 {/* Step 4: Final Review / Results */}
                 {currentStep === 4 && (
-                    <div className="section text-center">
-                        <h2 className="title">All Set!</h2>
-                        <p className="subtitle" style={{ marginBottom: '2rem' }}>
+                    <div className={`${styles.section} text-center`}>
+                        <h2 className={styles.title}>All Set!</h2>
+                        <p className={styles.subtitle} style={{ marginBottom: '2rem' }}>
                             Your tournament <strong>{tournamentName}</strong> has been configured with {rounds.length} rounds.
                         </p>
 
 
                         <div className="d-flex justify-content-center gap-4">
-                            <div className="optionCard" style={{ width: '300px' }}>
+                            <div className={styles.optionCard} style={{ width: '300px' }}>
                                 <i className="fas fa-play-circle" style={{ fontSize: '5rem', color: '#6366f1', marginBottom: '1rem' }}></i>
                                 <p>Go to the administration panel to manage the live game.</p>
                             </div>
@@ -378,9 +378,9 @@ export default function TournamentSetup() {
                     </div>
                 )}
 
-                <div className="actionButtons">
+                <div className={styles.actionButtons}>
                     <button
-                        className="btn btnSecondary"
+                        className={`${styles.btn} ${styles.btnSecondary}`}
                         onClick={handleBack}
                     >
                         {currentStep === 1 ? (
@@ -391,7 +391,7 @@ export default function TournamentSetup() {
                     </button>
 
                     <button
-                        className="btn btnPrimary"
+                        className={`${styles.btn} ${styles.btnPrimary}`}
                         style={{ marginLeft: 'auto' }}
                         onClick={() => {
                             if (currentStep === 4) {

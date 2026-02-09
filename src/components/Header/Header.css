@@ -41,7 +41,7 @@
 .header-right {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 20px;
 }
 
 .search-container {
@@ -57,9 +57,9 @@
     font-size: 14px;
 }
 
-input.search-input {
+.search-input {
     width: 280px;
-    padding: 10px 16px 10px 34px !important;
+    padding: 10px 16px 10px 40px;
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid #334155;
     border-radius: 8px;

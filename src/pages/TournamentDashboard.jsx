@@ -23,32 +23,31 @@ export default function TournamentDashboard({
 
         if (child === 'organisation') {
             setActiveMenu('organisation');
-        } else if (child === 'archive') {
-            setActiveMenu('archive');
-        } else if (child === 'resources') {
-            setActiveMenu('resources');
-        } else if (child === 'tournament-setup') {
-            setActiveMenu('tournament');
-        } else if (child === 'analytics') {
-            setActiveMenu('analytics');
-        } else if (child === 'play') {
-            setActiveMenu('play');
-        } else {
-            setActiveMenu('analytics');
+            return;
         }
-    }, [location.pathname]);
 
-    const getHeaderTitle = () => {
-        switch (activeMenu) {
-            case 'organisation': return 'Organisation Profile';
-            case 'tournament': return 'Tournament Configurations';
-            case 'play': return 'Live Game Arena';
-            case 'analytics': return 'Tournament Analytics';
-            case 'archive': return 'Tournament Archive';
-            case 'resources': return 'Asset Management';
-            default: return 'Tournament Dashboard';
+        if (child === 'archive') {
+            setActiveMenu('archive');
+            return;
         }
-    };
+
+        if (child === 'resources') {
+            setActiveMenu('resources');
+            return;
+        }
+
+        if (child === 'round-overview' || child === 'round-setup' || child === 'tournament-setup') {
+            setActiveMenu('tournament');
+            return;
+        }
+
+        if (child === 'analytics') {
+            setActiveMenu('analytics');
+            return;
+        }
+
+        setActiveMenu('organisation');
+    }, [location.pathname]);
 
     const menuItems = [
         {
@@ -108,8 +107,8 @@ export default function TournamentDashboard({
 
             <main className="dashboard-main">
                 <Header
-                    title={getHeaderTitle()}
-                    onNewTournament={() => navigate('/dashboard/tournament-setup')}
+                    title="Tournament Dashboard"
+                    onNewTournament={() => navigate('/dashboard/organisation')}
                     onSearch={(val) => console.log('Searching:', val)}
                 />
 
