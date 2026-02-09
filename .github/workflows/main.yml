@@ -1,7 +1,10 @@
 name: Platform Standard Website to EC2
 
 on:
-  workflow_dispatch: 
+  push:
+    branches:
+      - dev
+      - test
 
 jobs:
 
