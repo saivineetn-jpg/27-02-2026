@@ -7,6 +7,7 @@ import TournamentDashboard from './pages/TournamentDashboard'
 
 import TournamentSetup from './pages/TournamentSetup'
 import Analytics from './pages/Analytics'
+import QuestionBank from './pages/QuestionBank'
 import OrganisationSetupModal from './components/OrganisationSetupModal'
 import './App.css'
 import GameConfig from './pages/GameConfig' // Make sure to import it
@@ -148,6 +149,7 @@ function App() {
 
         <Route path="tournament-setup" element={<TournamentSetup />} />
         <Route path="game-setup" element={<GameConfig />} /> {/* ADD THIS LINE */}
+        <Route path="resources/question-bank" element={<QuestionBank />} />
       </Route>
 
       <Route path="/results" element={<Navigate to="/dashboard/analytics" replace />} />

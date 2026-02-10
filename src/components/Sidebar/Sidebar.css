@@ -1,5 +1,4 @@
 /* Sidebar Component Styles */
-
 .dashboard-sidebar {
     width: 260px;
     min-width: 260px;
@@ -82,9 +81,18 @@
     text-align: left;
 }
 
+/* Hover state only for enabled items */
 .nav-item:hover:not(:disabled) {
     background: rgba(255, 255, 255, 0.05);
     color: #f1f5f9;
+}
+
+/* Disabled State */
+.nav-item:disabled, 
+.submenu-item:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    filter: grayscale(1);
 }
 
 .nav-item.active {
@@ -98,20 +106,17 @@
     text-align: center;
 }
 
-.nav-text {
-    flex: 1;
+.dropdown-icon {
+    font-size: 10px;
+    transition: transform 0.3s ease;
 }
 
-.nav-status {
-    width: 18px;
-    height: 18px;
-    background: #10b981;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 10px;
+.dropdown-icon.rotate {
+    transform: rotate(180deg);
+}
+
+.nav-text {
+    flex: 1;
 }
 
 .sidebar-footer {
@@ -190,6 +195,42 @@
 
 .btn-signout:hover {
     background: rgba(239, 68, 68, 0.2);
+}
+
+/* ===== Game Resource Dropdown ===== */
+.submenu {
+    margin-left: 32px;
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.submenu-item {
+    background: transparent;
+    border: none;
+    padding: 8px 12px;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #94a3b8;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.submenu-item:hover:not(:disabled) {
+    background: rgba(255, 255, 255, 0.06);
+    color: #f1f5f9;
+}
+
+.submenu-item i {
+    width: 18px;
+    text-align: center;
+    opacity: 0.85;
 }
 
 @media (max-width: 768px) {
