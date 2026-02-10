@@ -99,3 +99,21 @@
     cursor: pointer; font-weight: 600;
 }
 .btnGhost:hover { color: #fff; }
+.btnSecondary {
+    background: #334155;
+    color: #fff;
+    border: 1px solid #475569;
+    padding: 1rem 2rem;
+    border-radius: 6px;
+    font-weight: 700;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btnSecondary:hover {
+    background: #475569;
+    border-color: #64748b;
+}
