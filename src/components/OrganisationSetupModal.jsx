@@ -5,8 +5,16 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
     const [activeTab, setActiveTab] = useState('details')
     const [orgDetails, setOrgDetails] = useState({
         name: organisation?.organisationName || '',
+        website: organisation?.website || '',
         logo: organisation?.organisationLogo || null,
         logoPreview: organisation?.logoPreview || null,
+        type: organisation?.type || 'Enterprise',
+        plan: organisation?.plan || 'Trial',
+        backupAdminEmail: organisation?.backupAdminEmail || '',
+        backupAdminName: organisation?.backupAdminName || '',
+        backupAdminDesignation: organisation?.backupAdminDesignation || '',
+        creditsConsumed: organisation?.creditsConsumed || 0,
+        creditsAvailable: organisation?.creditsAvailable || 0,
         template: organisation?.template || 'Professional'
     })
     const [participants, setParticipants] = useState(organisation?.participants || [])
@@ -111,8 +119,16 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
         const savedData = {
             organisationName: orgDetails.name,
+            website: orgDetails.website,
             organisationLogo: orgDetails.logo,
             logoPreview: orgDetails.logoPreview,
+            type: orgDetails.type,
+            plan: orgDetails.plan,
+            backupAdminEmail: orgDetails.backupAdminEmail,
+            backupAdminName: orgDetails.backupAdminName,
+            backupAdminDesignation: orgDetails.backupAdminDesignation,
+            creditsConsumed: orgDetails.creditsConsumed,
+            creditsAvailable: orgDetails.creditsAvailable,
             template: orgDetails.template,
             participants: participants
         }
@@ -179,6 +195,84 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                 </div>
 
                                 <div className="form-group">
+                                    <label>Organisation Website</label>
+                                    <input
+                                        type="url"
+                                        name="website"
+                                        value={orgDetails.website}
+                                        onChange={handleOrgDetailsChange}
+                                        placeholder="https://example.com"
+                                    />
+                                </div>
+                            </div>
+
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Type of Organisation</label>
+                                    <select
+                                        name="type"
+                                        value={orgDetails.type}
+                                        onChange={handleOrgDetailsChange}
+                                    >
+                                        <option value="Enterprise">Enterprise</option>
+                                        <option value="Not-For-Profit">Not-For-Profit</option>
+                                        <option value="Educational Institute">Educational Institute</option>
+                                        <option value="Individual">Individual</option>
+                                        <option value="Family">Family</option>
+                                        <option value="Game Organisor">Game Organisor</option>
+                                    </select>
+                                </div>
+
+                                <div className="form-group">
+                                    <label>Subscription Plan</label>
+                                    <select
+                                        name="plan"
+                                        value={orgDetails.plan}
+                                        onChange={handleOrgDetailsChange}
+                                    >
+                                        <option value="Trial">Trial</option>
+                                        <option value="Lite">Lite</option>
+                                        <option value="Business">Business</option>
+                                        <option value="Enterprise">Enterprise</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <h4>Backup Organisation Admin</h4>
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Name</label>
+                                    <input
+                                        type="text"
+                                        name="backupAdminName"
+                                        value={orgDetails.backupAdminName}
+                                        onChange={handleOrgDetailsChange}
+                                        placeholder="Admin Name"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Email</label>
+                                    <input
+                                        type="email"
+                                        name="backupAdminEmail"
+                                        value={orgDetails.backupAdminEmail}
+                                        onChange={handleOrgDetailsChange}
+                                        placeholder="admin@example.com"
+                                    />
+                                </div>
+                            </div>
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Designation</label>
+                                    <input
+                                        type="text"
+                                        name="backupAdminDesignation"
+                                        value={orgDetails.backupAdminDesignation}
+                                        onChange={handleOrgDetailsChange}
+                                        placeholder="Designation"
+                                    />
+                                </div>
+                                <div className="form-group">
                                     <label>Branding Theme</label>
                                     <select
                                         name="template"
@@ -190,6 +284,30 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                         <option value="Creative">Creative</option>
                                         <option value="Corporate">Corporate</option>
                                     </select>
+                                </div>
+                            </div>
+
+                            <h4>Credit Points</h4>
+                            <div className="form-row">
+                                <div className="form-group">
+                                    <label>Consumed Credits</label>
+                                    <input
+                                        type="number"
+                                        name="creditsConsumed"
+                                        value={orgDetails.creditsConsumed}
+                                        onChange={handleOrgDetailsChange}
+                                        placeholder="0"
+                                    />
+                                </div>
+                                <div className="form-group">
+                                    <label>Available Credits</label>
+                                    <input
+                                        type="number"
+                                        name="creditsAvailable"
+                                        value={orgDetails.creditsAvailable}
+                                        onChange={handleOrgDetailsChange}
+                                        placeholder="0"
+                                    />
                                 </div>
                             </div>
 
