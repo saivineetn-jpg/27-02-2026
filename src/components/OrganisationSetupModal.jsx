@@ -3,6 +3,10 @@ import '../styles/OrganisationSetupModal.css'
 
 export default function OrganisationSetupModal({ organisation, onClose, onSave, embedded = false }) {
     const [activeTab, setActiveTab] = useState('details')
+    const [blacklistedDomains, setBlacklistedDomains] = useState(organisation?.blacklistedDomains || [])
+    const [domainInput, setDomainInput] = useState('')
+    const [editingDomainIndex, setEditingDomainIndex] = useState(null)
+
     const [orgDetails, setOrgDetails] = useState({
         name: organisation?.organisationName || '',
         website: organisation?.website || '',
@@ -19,13 +23,21 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
     })
     const [participants, setParticipants] = useState(organisation?.participants || [])
     const [newParticipant, setNewParticipant] = useState({
+        name: '',
         email: '',
+        phone: '',
         organisation: '',
         department: '',
         designation: '',
-        expertiseSubjects: '',
+        expertiseSubjects: [],
         location: '',
+        status: 'Active'
     })
+    const [searchTerm, setSearchTerm] = useState('')
+    const [showApproval, setShowApproval] = useState(false)
+    const [pendingParticipant, setPendingParticipant] = useState(null)
+    const [isEditingParticipant, setIsEditingParticipant] = useState(false)
+    const [editingParticipantIndex, setEditingParticipantIndex] = useState(null)
 
     const handleOrgDetailsChange = (e) => {
         const { name, value } = e.target
@@ -52,54 +64,153 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         setNewParticipant(prev => ({ ...prev, [name]: value }))
     }
 
+    const handleExpertiseChange = (e) => {
+        const value = e.target.value
+        setNewParticipant(prev => ({
+            ...prev,
+            expertiseSubjects: typeof value === 'string' ? value.split(',').map(s => s.trim()) : value
+        }))
+    }
+
+    const addDomain = () => {
+        if (domainInput && !blacklistedDomains.includes(domainInput)) {
+            if (editingDomainIndex !== null) {
+                const updated = [...blacklistedDomains]
+                updated[editingDomainIndex] = domainInput
+                setBlacklistedDomains(updated)
+                setEditingDomainIndex(null)
+            } else {
+                setBlacklistedDomains(prev => [...prev, domainInput])
+            }
+            setDomainInput('')
+        }
+    }
+
+    const deleteDomain = (index) => {
+        setBlacklistedDomains(prev => prev.filter((_, i) => i !== index))
+    }
+
+    const editDomain = (index) => {
+        setDomainInput(blacklistedDomains[index])
+        setEditingDomainIndex(index)
+    }
+
+    const checkDomainAndAdd = (participant, isBulk = false) => {
+        const emailDomain = participant.email.split('@')[1]
+        if (blacklistedDomains.includes(emailDomain)) {
+            if (isBulk) return { ...participant, needsApproval: true }
+            setPendingParticipant(participant)
+            setShowApproval(true)
+            return false
+        }
+        return true
+    }
+
     const handleCSVUpload = (e) => {
         const file = e.target.files[0]
         if (file) {
             const reader = new FileReader()
             reader.onload = (event) => {
                 const lines = event.target.result.split('\n').filter(line => line.trim())
-                const uploadedParticipants = lines.map(line => {
+                const headers = lines[0].split(',').map(h => h.trim().toLowerCase())
+
+                const uploadedParticipants = lines.slice(1).map(line => {
                     const parts = line.split(',').map(v => v.trim())
-                    const [email, orgOrDept, deptOrDesig, desigOrLoc, maybeExpertise, maybeLocation] = parts
-
-                    if (parts.length >= 6) {
-                        return {
-                            email: email || '',
-                            organisation: orgOrDept || '',
-                            department: deptOrDesig || '',
-                            designation: desigOrLoc || '',
-                            expertiseSubjects: maybeExpertise || '',
-                            location: maybeLocation || ''
-                        }
+                    let participant = {
+                        name: parts[0] || '',
+                        email: parts[1] || '',
+                        phone: parts[2] || '',
+                        organisation: parts[3] || '',
+                        department: parts[4] || '',
+                        location: parts[5] || '',
+                        designation: parts[6] || '',
+                        expertiseSubjects: parts[7] ? parts[7].split(';').map(s => s.trim()) : [],
+                        status: parts[8] || 'Active'
                     }
 
-                    return {
-                        email: email || '',
-                        organisation: '',
-                        department: orgOrDept || '',
-                        designation: deptOrDesig || '',
-                        expertiseSubjects: '',
-                        location: desigOrLoc || ''
-                    }
+                    const check = checkDomainAndAdd(participant, true)
+                    return check.needsApproval ? check : participant
                 })
-                setParticipants(prev => [...prev, ...uploadedParticipants])
+
+                setParticipants(prev => {
+                    const updated = [...prev]
+                    uploadedParticipants.forEach(newP => {
+                        const existingIndex = updated.findIndex(p => p.email === newP.email)
+                        if (existingIndex > -1) {
+                            updated[existingIndex] = newP
+                        } else {
+                            updated.push(newP)
+                        }
+                    })
+                    return updated
+                })
             }
             reader.readAsText(file)
         }
     }
 
     const addParticipant = () => {
-        if (newParticipant.email) {
+        if (!newParticipant.name || !newParticipant.email) {
+            alert('Please enter both name and email')
+            return
+        }
+
+        if (isEditingParticipant) {
+            const updated = [...participants]
+            updated[editingParticipantIndex] = newParticipant
+            setParticipants(updated)
+            setIsEditingParticipant(false)
+            setEditingParticipantIndex(null)
+            setNewParticipant({
+                name: '', email: '', phone: '', organisation: '', department: '', designation: '',
+                expertiseSubjects: [], location: '', status: 'Active'
+            })
+            return
+        }
+
+        const shouldAdd = checkDomainAndAdd(newParticipant)
+        if (shouldAdd) {
             setParticipants(prev => [...prev, newParticipant])
             setNewParticipant({
-                email: '',
-                organisation: '',
-                department: '',
-                designation: '',
-                expertiseSubjects: '',
-                location: '',
+                name: '', email: '', phone: '', organisation: '', department: '', designation: '',
+                expertiseSubjects: [], location: '', status: 'Active'
             })
         }
+    }
+
+    const approveParticipant = () => {
+        setParticipants(prev => [...prev, pendingParticipant])
+        setShowApproval(false)
+        setPendingParticipant(null)
+        setNewParticipant({
+            name: '', email: '', phone: '', organisation: '', department: '', designation: '',
+            expertiseSubjects: [], location: '', status: 'Active'
+        })
+    }
+
+    const downloadSampleCSV = () => {
+        const csvContent = "data:text/csv;charset=utf-8,Name,Email,Phone,Organisation,Department,Location,Designation,ExpertiseSubjects,Status\nJohn Doe,user@example.com,1234567890,ZdotApps,Engineering,Hyderabad,Developer,React;NodeJS,Active";
+        const encodedUri = encodeURI(csvContent);
+        const link = document.createElement("a");
+        link.setAttribute("href", encodedUri);
+        link.setAttribute("download", "participant_template.csv");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    const filteredParticipants = participants.filter(p =>
+        p.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.organisation?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        p.department?.toLowerCase().includes(searchTerm.toLowerCase())
+    )
+
+    const handleEditParticipant = (index) => {
+        setNewParticipant(participants[index])
+        setIsEditingParticipant(true)
+        setEditingParticipantIndex(index)
+        setActiveTab('participants')
     }
 
     const removeParticipant = (index) => {
@@ -130,7 +241,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
             creditsConsumed: orgDetails.creditsConsumed,
             creditsAvailable: orgDetails.creditsAvailable,
             template: orgDetails.template,
-            participants: participants
+            participants: participants,
+            blacklistedDomains: blacklistedDomains
         }
 
         onSave(savedData)
@@ -157,14 +269,14 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                     )}
                 </div>
 
-                {/* Tabs */}
+                {/* Tabs - Responsive Design */}
                 <div className="modal-tabs">
                     <button
                         className={`tab-btn ${activeTab === 'details' ? 'active' : ''}`}
                         onClick={() => setActiveTab('details')}
                     >
                         <i className="fas fa-info-circle"></i>
-                        <span>Details</span>
+                        <span>Organisation Details</span>
                     </button>
                     <button
                         className={`tab-btn ${activeTab === 'participants' ? 'active' : ''}`}
@@ -172,147 +284,137 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                     >
                         <i className="fas fa-users"></i>
                         <span>Participants</span>
-                        <span className="tab-badge">{participants.length}</span>
+                        {participants.length > 0 && (
+                            <span className="tab-badge">{participants.length}</span>
+                        )}
                     </button>
                 </div>
 
                 {/* Modal Body */}
                 <div className="modal-body">
-                    {activeTab === 'details' ? (
-                        <div className="org-details">
-                            <h3>Organisation Information</h3>
+                    {activeTab === 'details' && (
+                        <div className="details-section">
+                            <div className="section-card">
+                                <h3>Organisation Information</h3>
+                                <div className="form-grid">
+                                    <div className="form-group full-width">
+                                        <label>Organisation Name <span className="required">*</span></label>
+                                        <input
+                                            type="text"
+                                            name="name"
+                                            value={orgDetails.name}
+                                            onChange={handleOrgDetailsChange}
+                                            placeholder="e.g., Tech Division"
+                                        />
+                                    </div>
 
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Organisation Name *</label>
-                                    <input
-                                        type="text"
-                                        name="name"
-                                        value={orgDetails.name}
-                                        onChange={handleOrgDetailsChange}
-                                        placeholder="e.g., Tech Division"
-                                    />
-                                </div>
+                                    <div className="form-group full-width">
+                                        <label>Organisation Website</label>
+                                        <input
+                                            type="url"
+                                            name="website"
+                                            value={orgDetails.website}
+                                            onChange={handleOrgDetailsChange}
+                                            placeholder="https://example.com"
+                                        />
+                                    </div>
 
-                                <div className="form-group">
-                                    <label>Organisation Website</label>
-                                    <input
-                                        type="url"
-                                        name="website"
-                                        value={orgDetails.website}
-                                        onChange={handleOrgDetailsChange}
-                                        placeholder="https://example.com"
-                                    />
+                                    <div className="form-group">
+                                        <label>Type of Organisation</label>
+                                        <select
+                                            name="type"
+                                            value={orgDetails.type}
+                                            onChange={handleOrgDetailsChange}
+                                        >
+                                            <option value="Enterprise">Enterprise</option>
+                                            <option value="Not-For-Profit">Not-For-Profit</option>
+                                            <option value="Educational Institute">Educational Institute</option>
+                                            <option value="Individual">Individual</option>
+                                            <option value="Family">Family</option>
+                                            <option value="Game Organisor">Game Organisor</option>
+                                        </select>
+                                    </div>
+
+                                    <div className="form-group">
+                                        <label>Subscription Plan</label>
+                                        <select
+                                            name="plan"
+                                            value={orgDetails.plan}
+                                            onChange={handleOrgDetailsChange}
+                                        >
+                                            <option value="Trial">Trial</option>
+                                            <option value="Lite">Lite</option>
+                                            <option value="Business">Business</option>
+                                            <option value="Enterprise">Enterprise</option>
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Type of Organisation</label>
-                                    <select
-                                        name="type"
-                                        value={orgDetails.type}
-                                        onChange={handleOrgDetailsChange}
-                                    >
-                                        <option value="Enterprise">Enterprise</option>
-                                        <option value="Not-For-Profit">Not-For-Profit</option>
-                                        <option value="Educational Institute">Educational Institute</option>
-                                        <option value="Individual">Individual</option>
-                                        <option value="Family">Family</option>
-                                        <option value="Game Organisor">Game Organisor</option>
-                                    </select>
-                                </div>
-
-                                <div className="form-group">
-                                    <label>Subscription Plan</label>
-                                    <select
-                                        name="plan"
-                                        value={orgDetails.plan}
-                                        onChange={handleOrgDetailsChange}
-                                    >
-                                        <option value="Trial">Trial</option>
-                                        <option value="Lite">Lite</option>
-                                        <option value="Business">Business</option>
-                                        <option value="Enterprise">Enterprise</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <h4>Backup Organisation Admin</h4>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Name</label>
-                                    <input
-                                        type="text"
-                                        name="backupAdminName"
-                                        value={orgDetails.backupAdminName}
-                                        onChange={handleOrgDetailsChange}
-                                        placeholder="Admin Name"
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Email</label>
-                                    <input
-                                        type="email"
-                                        name="backupAdminEmail"
-                                        value={orgDetails.backupAdminEmail}
-                                        onChange={handleOrgDetailsChange}
-                                        placeholder="admin@example.com"
-                                    />
-                                </div>
-                            </div>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Designation</label>
-                                    <input
-                                        type="text"
-                                        name="backupAdminDesignation"
-                                        value={orgDetails.backupAdminDesignation}
-                                        onChange={handleOrgDetailsChange}
-                                        placeholder="Designation"
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Branding Theme</label>
-                                    <select
-                                        name="template"
-                                        value={orgDetails.template}
-                                        onChange={handleOrgDetailsChange}
-                                    >
-                                        <option value="Professional">Professional</option>
-                                        <option value="Modern">Modern</option>
-                                        <option value="Creative">Creative</option>
-                                        <option value="Corporate">Corporate</option>
-                                    </select>
+                            <div className="section-card">
+                                <h3>Backup Organisation Admin</h3>
+                                <div className="form-grid">
+                                    <div className="form-group">
+                                        <label>Name</label>
+                                        <input
+                                            type="text"
+                                            name="backupAdminName"
+                                            value={orgDetails.backupAdminName}
+                                            onChange={handleOrgDetailsChange}
+                                            placeholder="Admin Name"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Email</label>
+                                        <input
+                                            type="email"
+                                            name="backupAdminEmail"
+                                            value={orgDetails.backupAdminEmail}
+                                            onChange={handleOrgDetailsChange}
+                                            placeholder="admin@example.com"
+                                        />
+                                    </div>
+                                    <div className="form-group full-width">
+                                        <label>Designation</label>
+                                        <input
+                                            type="text"
+                                            name="backupAdminDesignation"
+                                            value={orgDetails.backupAdminDesignation}
+                                            onChange={handleOrgDetailsChange}
+                                            placeholder="Designation"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
-                            <h4>Credit Points</h4>
-                            <div className="form-row">
-                                <div className="form-group">
-                                    <label>Consumed Credits</label>
-                                    <input
-                                        type="number"
-                                        name="creditsConsumed"
-                                        value={orgDetails.creditsConsumed}
-                                        onChange={handleOrgDetailsChange}
-                                        placeholder="0"
-                                    />
-                                </div>
-                                <div className="form-group">
-                                    <label>Available Credits</label>
-                                    <input
-                                        type="number"
-                                        name="creditsAvailable"
-                                        value={orgDetails.creditsAvailable}
-                                        onChange={handleOrgDetailsChange}
-                                        placeholder="0"
-                                    />
+                            <div className="section-card">
+                                <h3>Credit Points</h3>
+                                <div className="form-grid">
+                                    <div className="form-group">
+                                        <label>Consumed Credits</label>
+                                        <input
+                                            type="number"
+                                            name="creditsConsumed"
+                                            value={orgDetails.creditsConsumed}
+                                            onChange={handleOrgDetailsChange}
+                                            placeholder="0"
+                                        />
+                                    </div>
+                                    <div className="form-group">
+                                        <label>Available Credits</label>
+                                        <input
+                                            type="number"
+                                            name="creditsAvailable"
+                                            value={orgDetails.creditsAvailable}
+                                            onChange={handleOrgDetailsChange}
+                                            placeholder="0"
+                                        />
+                                    </div>
                                 </div>
                             </div>
 
-                            <div className="form-group">
-                                <label>Organisation Logo</label>
+                            <div className="section-card">
+                                <h3>Organisation Logo</h3>
                                 <div className="logo-upload">
                                     {orgDetails.logoPreview ? (
                                         <div className="logo-preview">
@@ -342,88 +444,170 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                 </div>
                             </div>
                         </div>
-                    ) : (
-                        <div className="participants-section">
-                            <div className="participants-layout">
-                                {/* Side Panel */}
-                                <div className="side-panel">
-                                    <h4>Quick Import</h4>
-                                    <p>Upload CSV or add manually</p>
+                    )}
 
-                                    <div className="csv-upload">
+                    {activeTab === 'participants' && (
+                        <div className="participants-section">
+                            {/* Domain Blacklist - Integrated */}
+                            <div className="domain-section">
+                                <div className="domain-header">
+                                    <div className="domain-title">
+                                        <i className="fas fa-shield-alt"></i>
+                                        <h4>Domain Blacklist</h4>
+                                    </div>
+                                    <span className="domain-count">{blacklistedDomains.length} domain{blacklistedDomains.length !== 1 ? 's' : ''}</span>
+                                </div>
+                                <div className="domain-controls">
+                                    <div className="domain-input-group">
+                                        <input
+                                            type="text"
+                                            placeholder="Enter domain (e.g., gmail.com)"
+                                            value={domainInput}
+                                            onChange={(e) => setDomainInput(e.target.value)}
+                                            onKeyPress={(e) => e.key === 'Enter' && addDomain()}
+                                        />
+                                        <button className="add-domain-btn" onClick={addDomain}>
+                                            <i className={`fas ${editingDomainIndex !== null ? 'fa-save' : 'fa-plus'}`}></i>
+                                            {editingDomainIndex !== null ? 'Update' : 'Add'}
+                                        </button>
+                                    </div>
+                                    <div className="domain-list">
+                                        {blacklistedDomains.length > 0 ? (
+                                            blacklistedDomains.map((domain, index) => (
+                                                <div key={index} className="domain-tag">
+                                                    <span>{domain}</span>
+                                                    <div className="tag-actions">
+                                                        <button onClick={() => editDomain(index)} title="Edit">
+                                                            <i className="fas fa-pencil-alt"></i>
+                                                        </button>
+                                                        <button onClick={() => deleteDomain(index)} title="Delete">
+                                                            <i className="fas fa-times"></i>
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        ) : (
+                                            <div className="domain-empty">
+                                                <i className="fas fa-shield-alt"></i>
+                                                <p>No domains blacklisted</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Add Participant Form */}
+                            <div className="add-participant-section">
+                                <div className="section-header">
+                                    <h4>
+                                        <i className={`fas ${isEditingParticipant ? 'fa-edit' : 'fa-user-plus'}`}></i>
+                                        {isEditingParticipant ? 'Edit Participant' : 'Add New Participant'}
+                                    </h4>
+                                    <button className="sample-csv-btn" onClick={downloadSampleCSV}>
+                                        <i className="fas fa-download"></i> Download CSV Template
+                                    </button>
+                                </div>
+
+                                <div className="csv-upload">
+                                    <div className="csv-upload-content">
                                         <i className="fas fa-file-csv"></i>
-                                        <p>CSV: Email, Organisation, Department, Designation, Expertise, Location</p>
+                                        <p>Bulk upload participants via CSV file</p>
                                         <input
                                             type="file"
                                             id="csvFile"
-                                            accept=".csv,.txt"
+                                            accept=".csv"
                                             onChange={handleCSVUpload}
                                         />
                                         <label htmlFor="csvFile" className="csv-upload-btn">
-                                            Upload CSV
+                                            Choose CSV File
                                         </label>
                                     </div>
+                                </div>
 
-                                    <div className="divider">
-                                        <span>OR ADD MANUALLY</span>
-                                    </div>
+                                <div className="divider">
+                                    <span>OR ADD MANUALLY</span>
+                                </div>
 
-                                    <div className="manual-form">
+                                <div className="participant-form">
+                                    <div className="form-grid">
+                                        {/* Name and Email in one row */}
                                         <div className="form-group">
-                                            <label>Email Address *</label>
+                                            <label>Full Name <span className="required">*</span></label>
+                                            <input
+                                                type="text"
+                                                name="name"
+                                                disabled={isEditingParticipant}
+                                                value={newParticipant.name}
+                                                onChange={handleParticipantChange}
+                                                placeholder="John Doe"
+                                            />
+                                        </div>
+                                        <div className="form-group">
+                                            <label>Email Address <span className="required">*</span></label>
                                             <input
                                                 type="email"
                                                 name="email"
+                                                disabled={isEditingParticipant}
                                                 value={newParticipant.email}
                                                 onChange={handleParticipantChange}
                                                 placeholder="user@company.com"
                                             />
                                         </div>
 
-                                        <div className="form-row">
-                                            <div className="form-group">
-                                                <label>Organisation</label>
-                                                <input
-                                                    type="text"
-                                                    name="organisation"
-                                                    value={newParticipant.organisation}
-                                                    onChange={handleParticipantChange}
-                                                    placeholder="e.g., ZdotApps"
-                                                />
-                                            </div>
-                                            <div className="form-group">
-                                                <label>Department</label>
-                                                <input
-                                                    type="text"
-                                                    name="department"
-                                                    value={newParticipant.department}
-                                                    onChange={handleParticipantChange}
-                                                    placeholder="e.g., Engineering"
-                                                />
-                                            </div>
+                                        <div className="form-group">
+                                            <label>Phone</label>
+                                            <input
+                                                type="tel"
+                                                name="phone"
+                                                value={newParticipant.phone}
+                                                onChange={handleParticipantChange}
+                                                placeholder="+91 98765 43210"
+                                            />
                                         </div>
 
-                                        <div className="form-row">
-                                            <div className="form-group">
-                                                <label>Designation</label>
-                                                <input
-                                                    type="text"
-                                                    name="designation"
-                                                    value={newParticipant.designation}
-                                                    onChange={handleParticipantChange}
-                                                    placeholder="e.g., Coach"
-                                                />
-                                            </div>
-                                            <div className="form-group">
-                                                <label>Expertise Subjects</label>
-                                                <input
-                                                    type="text"
-                                                    name="expertiseSubjects"
-                                                    value={newParticipant.expertiseSubjects}
-                                                    onChange={handleParticipantChange}
-                                                    placeholder="e.g., Math, Physics"
-                                                />
-                                            </div>
+                                        <div className="form-group">
+                                            <label>Status</label>
+                                            <select
+                                                name="status"
+                                                value={newParticipant.status}
+                                                onChange={handleParticipantChange}
+                                            >
+                                                <option value="Active">Active</option>
+                                                <option value="Inactive">Inactive</option>
+                                            </select>
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label>Organisation</label>
+                                            <input
+                                                type="text"
+                                                name="organisation"
+                                                value={newParticipant.organisation}
+                                                onChange={handleParticipantChange}
+                                                placeholder="e.g., ZdotApps"
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label>Department</label>
+                                            <input
+                                                type="text"
+                                                name="department"
+                                                value={newParticipant.department}
+                                                onChange={handleParticipantChange}
+                                                placeholder="e.g., Engineering"
+                                            />
+                                        </div>
+
+                                        <div className="form-group">
+                                            <label>Designation</label>
+                                            <input
+                                                type="text"
+                                                name="designation"
+                                                value={newParticipant.designation}
+                                                onChange={handleParticipantChange}
+                                                placeholder="e.g., Architect"
+                                            />
                                         </div>
 
                                         <div className="form-group">
@@ -437,74 +621,169 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             />
                                         </div>
 
+                                        <div className="form-group full-width">
+                                            <label>Expertise Subjects</label>
+                                            <input
+                                                type="text"
+                                                name="expertiseSubjects"
+                                                value={Array.isArray(newParticipant.expertiseSubjects) ? newParticipant.expertiseSubjects.join(', ') : ''}
+                                                onChange={handleExpertiseChange}
+                                                placeholder="React, Node.js, Python, SQL"
+                                            />
+                                            <span className="field-hint">Separate multiple subjects with commas</span>
+                                        </div>
+                                    </div>
+
+                                    <div className="form-actions">
                                         <button className="add-btn" onClick={addParticipant}>
-                                            <i className="fas fa-user-plus"></i>
-                                            Add Participant
+                                            <i className={`fas ${isEditingParticipant ? 'fa-save' : 'fa-user-plus'}`}></i>
+                                            {isEditingParticipant ? 'Update Participant' : 'Add Participant'}
                                         </button>
+                                        {isEditingParticipant && (
+                                            <button className="cancel-edit-btn" onClick={() => {
+                                                setIsEditingParticipant(false);
+                                                setEditingParticipantIndex(null);
+                                                setNewParticipant({
+                                                    name: '', email: '', phone: '', organisation: '', department: '', designation: '',
+                                                    expertiseSubjects: [], location: '', status: 'Active'
+                                                });
+                                            }}>
+                                                Cancel Edit
+                                            </button>
+                                        )}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Participants Registry */}
+                            <div className="registry-section">
+                                <div className="registry-header">
+                                    <div className="registry-title">
+                                        <i className="fas fa-users"></i>
+                                        <h4>Participants Registry</h4>
+                                        <span className="participant-count">{participants.length} total</span>
+                                    </div>
+                                    <div className="registry-search">
+                                        <i className="fas fa-search"></i>
+                                        <input
+                                            type="text"
+                                            placeholder="Search by name, email, organisation or department..."
+                                            value={searchTerm}
+                                            onChange={(e) => setSearchTerm(e.target.value)}
+                                        />
                                     </div>
                                 </div>
 
-                                {/* Registry Panel */}
-                                <div className="registry-panel">
-                                    <div className="registry-header">
-                                        <h4>Registry</h4>
-                                        <span className="participant-count">{participants.length} total</span>
-                                    </div>
-
-                                    <div className="participants-table">
-                                        {participants.length > 0 ? (
-                                            <div className="table-container">
-                                                <table>
-                                                    <thead>
-                                                        <tr>
-                                                            <th>Email</th>
-                                                            <th>Org</th>
-                                                            <th>Dept</th>
-                                                            <th>Desig</th>
-                                                            <th>Expertise</th>
-                                                            <th>Location</th>
-                                                            <th>Action</th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        {participants.map((participant, index) => (
-                                                            <tr key={index}>
-                                                                <td>{participant.email}</td>
-                                                                <td>{participant.organisation || '-'}</td>
-                                                                <td>{participant.department || '-'}</td>
-                                                                <td>{participant.designation || '-'}</td>
-                                                                <td>{participant.expertiseSubjects || '-'}</td>
-                                                                <td>{participant.location || '-'}</td>
-                                                                <td>
+                                <div className="participants-table">
+                                    {filteredParticipants.length > 0 ? (
+                                        <div className="table-responsive">
+                                            <table>
+                                                <thead>
+                                                    <tr>
+                                                        <th>Name</th>
+                                                        <th>Email</th>
+                                                        <th>Contact</th>
+                                                        <th>Organisation</th>
+                                                        <th>Department</th>
+                                                        <th>Designation</th>
+                                                        <th>Status</th>
+                                                        <th>Actions</th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {filteredParticipants.map((participant, index) => (
+                                                        <tr key={index} className={participant.needsApproval ? 'needs-approval' : ''}>
+                                                            <td>
+                                                                <div className="name-cell">
+                                                                    <span className="participant-name">{participant.name || '-'}</span>
+                                                                </div>
+                                                            </td>
+                                                            <td>
+                                                                <div className="email-cell">
+                                                                    <span>{participant.email}</span>
+                                                                    {participant.needsApproval && (
+                                                                        <span className="warning-badge" title="Blacklisted Domain - Approved">
+                                                                            <i className="fas fa-exclamation-triangle"></i>
+                                                                        </span>
+                                                                    )}
+                                                                </div>
+                                                            </td>
+                                                            <td>{participant.phone || '-'}</td>
+                                                            <td>{participant.organisation || '-'}</td>
+                                                            <td>{participant.department || '-'}</td>
+                                                            <td>{participant.designation || '-'}</td>
+                                                            <td>
+                                                                <span className={`status-pill ${participant.status?.toLowerCase() || 'active'}`}>
+                                                                    {participant.status || 'Active'}
+                                                                </span>
+                                                            </td>
+                                                            <td>
+                                                                <div className="action-btns">
+                                                                    <button
+                                                                        className="edit-btn"
+                                                                        onClick={() => handleEditParticipant(index)}
+                                                                        title="Edit Participant"
+                                                                    >
+                                                                        <i className="fas fa-edit"></i>
+                                                                    </button>
                                                                     <button
                                                                         className="delete-btn"
                                                                         onClick={() => removeParticipant(index)}
+                                                                        title="Delete Participant"
                                                                     >
                                                                         <i className="fas fa-trash"></i>
                                                                     </button>
-                                                                </td>
-                                                            </tr>
-                                                        ))}
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        ) : (
-                                            <div className="empty-state">
-                                                <i className="fas fa-users"></i>
-                                                <p>No participants added yet</p>
-                                            </div>
-                                        )}
-                                    </div>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                    ))}
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    ) : (
+                                        <div className="empty-state">
+                                            <i className="fas fa-users"></i>
+                                            <h5>No Participants Added</h5>
+                                            <p>Add your first participant using the form above or bulk upload via CSV</p>
+                                        </div>
+                                    )}
                                 </div>
                             </div>
                         </div>
                     )}
                 </div>
 
+                {/* Domain Approval Modal */}
+                {showApproval && (
+                    <div className="approval-overlay">
+                        <div className="approval-modal">
+                            <div className="approval-header">
+                                <i className="fas fa-shield-alt"></i>
+                                <h4>Domain Approval Required</h4>
+                            </div>
+                            <div className="approval-body">
+                                <p><strong>{pendingParticipant?.email}</strong></p>
+                                <p>This email belongs to a blacklisted domain.</p>
+                                <p className="approval-question">Do you want to add this participant with explicit approval?</p>
+                            </div>
+                            <div className="approval-footer">
+                                <button className="reject-btn" onClick={() => { 
+                                    setShowApproval(false); 
+                                    setPendingParticipant(null); 
+                                }}>
+                                    Reject
+                                </button>
+                                <button className="approve-btn" onClick={approveParticipant}>
+                                    Approve & Add
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {/* Modal Footer */}
                 <div className="modal-footer">
                     <button className="cancel-btn" onClick={onClose}>
-                        <i className="fas fa-times me-2"></i>
                         Cancel
                     </button>
                     <button className="save-btn" onClick={handleSave}>

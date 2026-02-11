@@ -11,15 +11,17 @@ export default function TournamentSetup() {
 
     // General Tournament Data
     const [tournamentName, setTournamentName] = useState('');
+    const [tournamentBanner, setTournamentBanner] = useState(null);
+    const [bannerPreview, setBannerPreview] = useState(null);
     const [teamFormation, setTeamFormation] = useState('individual'); // 'individual' or 'team'
-    
+
     // Modal State for Deletion
     const [showDeleteModal, setShowDeleteModal] = useState(false);
     const [roundToDelete, setRoundToDelete] = useState(null);
     const addReminder = () => setReminders([...reminders, { id: Date.now(), value: '30', unit: 'minutes' }]);
-    
+
     const removeReminder = (id) => setReminders(reminders.filter(r => r.id !== id));
-    
+
     const updateReminder = (id, field, value) => {
         setReminders(prev => prev.map(rem => rem.id === id ? { ...rem, [field]: value } : rem));
     };
@@ -50,8 +52,11 @@ export default function TournamentSetup() {
                 startTime: '',
                 endDate: '',
                 endTime: '',
-                autoInvite: true
-            }
+                autoInvite: true,
+                location: ''
+            },
+            media: null,
+            mediaPreview: null
         }
     ]);
 
@@ -90,21 +95,24 @@ export default function TournamentSetup() {
                 gameSetup: { mode: 'existing', type: '', subType: '', resources: '', config: {} },
                 participants: { source: 'previous', selected: [] },
                 inviteTemplate: { type: 'suggested', content: '' },
-                schedule: { 
+                schedule: {
                     type: 'fixed',
-                    startDate: '', 
-                    startTime: '', 
+                    startDate: '',
+                    startTime: '',
                     endDate: '',
                     endTime: '',
-                    autoInvite: true
-                }
+                    autoInvite: true,
+                    location: ''
+                },
+                media: null,
+                mediaPreview: null
             }
         ]);
         setExpandedRound(newId);
     };
 
     const openDeleteModal = (e, round) => {
-        e.stopPropagation(); 
+        e.stopPropagation();
         setRoundToDelete(round);
         setShowDeleteModal(true);
     };
@@ -136,6 +144,33 @@ export default function TournamentSetup() {
                 ? { ...r, gameSetup: { ...r.gameSetup, type: type, subType: '' } }
                 : r
         ));
+    };
+
+    const handleBannerUpload = (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            setTournamentBanner(file);
+            const reader = new FileReader();
+            reader.onload = (event) => setBannerPreview(event.target.result);
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const handleRoundMediaUpload = (id, e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = (event) => {
+                setRounds(prev => prev.map(r =>
+                    r.id === id ? { ...r, media: file, mediaPreview: event.target.result } : r
+                ));
+            };
+            reader.readAsDataURL(file);
+        }
+    };
+
+    const updateRoundName = (id, name) => {
+        setRounds(prev => prev.map(r => r.id === id ? { ...r, name } : r));
     };
 
     // UI Renderers
@@ -192,6 +227,32 @@ export default function TournamentSetup() {
                                     />
                                 </div>
 
+                                <div className={styles.formGroup}>
+                                    <label className={styles.label}>Tournament Banner</label>
+                                    <div className={styles.mediaUploadBox}>
+                                        {bannerPreview ? (
+                                            <div className={styles.previewContainer}>
+                                                <img src={bannerPreview} alt="Banner Preview" className={styles.mediaPreview} />
+                                                <button className={styles.removeMediaBtn} onClick={() => { setTournamentBanner(null); setBannerPreview(null); }}>
+                                                    <i className="fas fa-times"></i>
+                                                </button>
+                                            </div>
+                                        ) : (
+                                            <div className={styles.uploadPlaceholder} onClick={() => document.getElementById('bannerUpload').click()}>
+                                                <i className="fas fa-image"></i>
+                                                <span>Upload Tournament Banner</span>
+                                                <input
+                                                    id="bannerUpload"
+                                                    type="file"
+                                                    hidden
+                                                    accept="image/*"
+                                                    onChange={handleBannerUpload}
+                                                />
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+
                                 <div className={styles.subSection} style={{ marginTop: '2rem' }}>
                                     <h2 className={styles.subSectionTitle}>2.2 Team Formation</h2>
                                     <div className={styles.optionsGrid}>
@@ -229,10 +290,10 @@ export default function TournamentSetup() {
                                                 onClick={() => setExpandedRound(expandedRound === round.id ? null : round.id)}
                                             >
                                                 <span style={{ fontWeight: 'bold' }}>{round.name}</span>
-                                                
+
                                                 <div className="d-flex align-items-center gap-3">
                                                     {index !== 0 && (
-                                                        <button 
+                                                        <button
                                                             className={styles.btnDeleteIcon}
                                                             onClick={(e) => openDeleteModal(e, round)}
                                                             title="Remove Round"
@@ -240,7 +301,7 @@ export default function TournamentSetup() {
                                                             <i className="fas fa-trash-alt"></i>
                                                         </button>
                                                     )}
-                                                    
+
                                                     <span>
                                                         {expandedRound === round.id ? <i className="fas fa-chevron-up"></i> : <i className="fas fa-chevron-down"></i>}
                                                     </span>
@@ -257,14 +318,57 @@ export default function TournamentSetup() {
                                                                 className={`btn btn-sm ${round.gameSetup.mode === 'existing' ? 'btn-primary' : 'btn-outline-secondary'}`}
                                                                 onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'existing')}
                                                             >
-                                                                <i className="fas fa-search me-1"></i> Edit Existing Game
+                                                                <i className="fas fa-search me-1"></i> Edit Existing Game Setup
                                                             </button>
                                                             <button
                                                                 className={`btn btn-sm ${round.gameSetup.mode === 'new' ? 'btn-primary' : 'btn-outline-secondary'}`}
                                                                 onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'new')}
                                                             >
-                                                                <i className="fas fa-plus-circle me-1"></i> Create a new games
+                                                                <i className="fas fa-plus-circle me-1"></i> Create a new game Setup
                                                             </button>
+                                                        </div>
+
+                                                        <div className={styles.formGroup}>
+                                                            <label className={styles.label}>Round Name</label>
+                                                            <input
+                                                                type="text"
+                                                                className={styles.input}
+                                                                value={round.name}
+                                                                onChange={(e) => updateRoundName(round.id, e.target.value)}
+                                                                placeholder="e.g. Preliminary Round"
+                                                            />
+                                                        </div>
+
+                                                        <div className={styles.formGroup}>
+                                                            <label className={styles.label}>Round Media (Image/Video)</label>
+                                                            <div className={styles.mediaUploadBox}>
+                                                                {round.mediaPreview ? (
+                                                                    <div className={styles.previewContainer}>
+                                                                        {round.media?.type.startsWith('video') ? (
+                                                                            <video src={round.mediaPreview} className={styles.mediaPreview} controls />
+                                                                        ) : (
+                                                                            <img src={round.mediaPreview} alt="Round Media" className={styles.mediaPreview} />
+                                                                        )}
+                                                                        <button className={styles.removeMediaBtn} onClick={() => {
+                                                                            setRounds(prev => prev.map(r => r.id === round.id ? { ...r, media: null, mediaPreview: null } : r));
+                                                                        }}>
+                                                                            <i className="fas fa-times"></i>
+                                                                        </button>
+                                                                    </div>
+                                                                ) : (
+                                                                    <div className={styles.uploadPlaceholder} onClick={() => document.getElementById(`roundMedia-${round.id}`).click()}>
+                                                                        <i className="fas fa-clapperboard"></i>
+                                                                        <span>Upload Round Media</span>
+                                                                        <input
+                                                                            id={`roundMedia-${round.id}`}
+                                                                            type="file"
+                                                                            hidden
+                                                                            accept="image/*,video/*"
+                                                                            onChange={(e) => handleRoundMediaUpload(round.id, e)}
+                                                                        />
+                                                                    </div>
+                                                                )}
+                                                            </div>
                                                         </div>
 
                                                         {round.gameSetup.mode === 'new' && (
@@ -285,7 +389,7 @@ export default function TournamentSetup() {
 
                                                                 {round.gameSetup.type && (
                                                                     <div className={styles.formGroup}>
-                                                                        <label className={styles.label}><i className="fas fa-list-ul me-2"></i>Choose Type</label>
+                                                                        <label className={styles.label}><i className="fas fa-list-ul me-2"></i>Choose Game Type</label>
                                                                         <select
                                                                             className={styles.input}
                                                                             value={round.gameSetup.subType}
@@ -308,7 +412,7 @@ export default function TournamentSetup() {
                                                                         onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'resources', e.target.value)}
                                                                     />
                                                                 </div>
-                                                                <button 
+                                                                <button
                                                                     className={styles.btnConfig}
                                                                     onClick={() => handleSetupGame(round)}
                                                                 >
@@ -385,13 +489,13 @@ export default function TournamentSetup() {
                                 {rounds.map((round) => (
                                     <div key={round.id} className={styles.roundScheduleCard}>
                                         <div className={styles.roundScheduleHeader}>
-                                            <h3 style={{margin: 0}}>{round.name} Schedule & Invite</h3>
+                                            <h3 style={{ margin: 0 }}>{round.name} Schedule & Invite</h3>
                                             <div className="form-check form-switch d-flex align-items-center gap-2">
-                                                <input 
-                                                    className="form-check-input" 
-                                                    type="checkbox" 
-                                                    checked={round.schedule.autoInvite} 
-                                                    onChange={(e) => updateRoundNested(round.id, 'schedule', 'autoInvite', e.target.checked)} 
+                                                <input
+                                                    className="form-check-input"
+                                                    type="checkbox"
+                                                    checked={round.schedule.autoInvite}
+                                                    onChange={(e) => updateRoundNested(round.id, 'schedule', 'autoInvite', e.target.checked)}
                                                 />
                                                 <label className="small text-light">Auto-send Invite</label>
                                             </div>
@@ -399,14 +503,14 @@ export default function TournamentSetup() {
 
                                         {/* Schedule Type Selection */}
                                         <div className={styles.typeSelector}>
-                                            <div 
+                                            <div
                                                 className={`${styles.typeOption} ${round.schedule.type === 'fixed' ? styles.typeActive : ''}`}
                                                 onClick={() => updateRoundNested(round.id, 'schedule', 'type', 'fixed')}
                                             >
                                                 <i className="fas fa-stopwatch mb-1"></i>
                                                 <div>Play at fixed time</div>
                                             </div>
-                                            <div 
+                                            <div
                                                 className={`${styles.typeOption} ${round.schedule.type === 'anytime' ? styles.typeActive : ''}`}
                                                 onClick={() => updateRoundNested(round.id, 'schedule', 'type', 'anytime')}
                                             >
@@ -438,6 +542,17 @@ export default function TournamentSetup() {
                                                     </div>
                                                 </>
                                             )}
+
+                                            <div className={styles.formGroup} style={{ gridColumn: 'span 2' }}>
+                                                <label className={styles.label}>Location</label>
+                                                <input
+                                                    type="text"
+                                                    className={styles.input}
+                                                    placeholder="e.g. Conference Hall, Virtual Link, or Room 302"
+                                                    value={round.schedule.location}
+                                                    onChange={(e) => updateRoundNested(round.id, 'schedule', 'location', e.target.value)}
+                                                />
+                                            </div>
                                         </div>
                                     </div>
                                 ))}
@@ -445,7 +560,7 @@ export default function TournamentSetup() {
                                 {/* Global Reminders Section */}
                                 <div className={styles.reminderSection}>
                                     <div className="d-flex justify-content-between align-items-center mb-3">
-                                        <h3 className={styles.subSectionTitle} style={{margin: 0}}>Reminder Schedule</h3>
+                                        <h3 className={styles.subSectionTitle} style={{ margin: 0 }}>Reminder Schedule</h3>
                                         <button className="btn btn-sm btn-outline-primary" onClick={addReminder}>+ Add Reminder</button>
                                     </div>
                                     {reminders.map((rem) => (
@@ -458,7 +573,7 @@ export default function TournamentSetup() {
                                                 <option value="days">Days</option>
                                             </select>
                                             <span>before round starts</span>
-                                            <button className={styles.btnDeleteIcon} style={{marginLeft: 'auto'}} onClick={() => removeReminder(rem.id)}><i className="fas fa-times"></i></button>
+                                            <button className={styles.btnDeleteIcon} style={{ marginLeft: 'auto' }} onClick={() => removeReminder(rem.id)}><i className="fas fa-times"></i></button>
                                         </div>
                                     ))}
                                 </div>
@@ -505,19 +620,19 @@ export default function TournamentSetup() {
                         <div className={styles.modalOverlay}>
                             <div className={styles.modalCard}>
                                 <div className={styles.modalHeader}>
-                                    <i className="fas fa-exclamation-circle" style={{color: '#ef4444', fontSize: '2rem'}}></i>
+                                    <i className="fas fa-exclamation-circle" style={{ color: '#ef4444', fontSize: '2rem' }}></i>
                                     <h3>Delete {roundToDelete?.name}?</h3>
                                 </div>
                                 <p>Are you sure you want to remove this round? This action cannot be undone.</p>
                                 <div className={styles.modalActions}>
-                                    <button 
-                                        className={styles.btnSecondary} 
+                                    <button
+                                        className={styles.btnSecondary}
                                         onClick={() => setShowDeleteModal(false)}
                                     >
                                         Cancel
                                     </button>
-                                    <button 
-                                        className={styles.btnDanger} 
+                                    <button
+                                        className={styles.btnDanger}
                                         onClick={confirmDelete}
                                     >
                                         Yes, Delete
@@ -528,7 +643,7 @@ export default function TournamentSetup() {
                     )}
                 </div>
             ) : (
-                <GameConfig 
+                <GameConfig
                     roundData={activeRound}
                     onBack={() => setIsConfiguringGame(false)}
                     onSave={(configData) => {

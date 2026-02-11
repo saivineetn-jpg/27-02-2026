@@ -113,6 +113,7 @@
         opacity: 0;
         transform: translateY(10px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -296,8 +297,10 @@
 .btnAdd {
     width: 100%;
     padding: 1.2rem;
-    margin-top: 2.5rem; /* Space above button (the circle you drew) */
-    margin-bottom: 1.5rem; /* Space below button before footer */
+    margin-top: 2.5rem;
+    /* Space above button (the circle you drew) */
+    margin-bottom: 1.5rem;
+    /* Space below button before footer */
     background: rgba(255, 255, 255, 0.05);
     border: 2px dashed rgba(255, 255, 255, 0.2);
     border-radius: 15px;
@@ -339,7 +342,7 @@
     background: rgba(0, 0, 0, 0.2);
     padding: 1.5rem;
     border-radius: 12px;
-  
+
 }
 
 /* Delete Icon */
@@ -385,7 +388,7 @@
     max-width: 400px;
     width: 90%;
     text-align: center;
-    box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
 }
 
 .modalHeader {
@@ -422,7 +425,9 @@
 
 .btnDanger:hover {
     background: #dc2626;
-}/* --- Step 3: Schedule Rounds & Invite Styles --- */
+}
+
+/* --- Step 3: Schedule Rounds & Invite Styles --- */
 
 .roundScheduleCard {
     background: rgba(255, 255, 255, 0.03);
@@ -548,8 +553,15 @@ select.inputSmall {
 
 /* Animations */
 @keyframes fadeIn {
-    from { opacity: 0; transform: translateY(5px); }
-    to { opacity: 1; transform: translateY(0); }
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 /* Mobile Responsive Adjustments */
@@ -557,9 +569,79 @@ select.inputSmall {
     .dateTimeGrid {
         grid-template-columns: 1fr;
     }
-    
+
     .reminderItem {
         flex-wrap: wrap;
         font-size: 0.85rem;
     }
+}
+
+/* Media Upload Styles */
+.mediaUploadBox {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.mediaUploadBox:hover {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.uploadPlaceholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.uploadPlaceholder i {
+    font-size: 2rem;
+    color: #6366f1;
+}
+
+.previewContainer {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.mediaPreview {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.removeMediaBtn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 5;
+}
+
+.removeMediaBtn:hover {
+    background: #ef4444;
+    transform: scale(1.1);
 }

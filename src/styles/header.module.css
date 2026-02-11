@@ -1,0 +1,57 @@
+
+
+.header {
+  width: 100%;
+  background-color: #0E5F3A;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  position: fixed;
+  top: 0;
+  z-index: 2000;
+}
+
+.container {
+  max-width: 1400px; /* Increased Width */
+  margin: 0 auto;
+  padding: 22px 40px; /* Increased Height */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logoImage {
+  height: 45px; /* Bigger Logo */
+  width: auto;
+  cursor: pointer;
+}
+
+.nav {
+  display: flex;
+  gap: 40px;
+}
+
+.link {
+  text-decoration: none;
+  font-size: 18px; /* Bigger font */
+  font-weight: 600;
+  color: white;
+  transition: all 0.3s ease;
+}
+
+.link:hover {
+  color: white;
+}
+
+.headerScrolled {
+  background-color: white;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.linkScrolled {
+  color: #0E5F3A;
+}
+
+.linkScrolled:hover {
+  color: #0E5F3A;
+  opacity: 0.8;
+}
