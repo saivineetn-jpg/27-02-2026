@@ -38,7 +38,7 @@ const Contact = () => {
 
             <form className={styles.form}>
 
-              {/* with icon */}
+              {/* Name with icon */}
               <div className={styles.inputWithIcon}>
                 <FiUser className={styles.inputIcon} />
                 <input
