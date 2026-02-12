@@ -8,10 +8,12 @@ export default function Sidebar({
     menuItems,
     onMenuClick,
     onSignOut,
+    appRole,
     userName = "Admin User",
     userRole = "Tournament Director",
     userInitials = "AU"
 }) {
+
     const [openDropdown, setOpenDropdown] = useState(null);
     const navigate = useNavigate();
 
@@ -21,7 +23,7 @@ export default function Sidebar({
         <div className="sidebar-header">
     <div
         className="sidebar-brand"
-        onClick={() => navigate("/dashboard/analytics")}
+        onClick={() => navigate(appRole === 'player' ? "/dashboard/play" : "/dashboard/analytics")}
         style={{ cursor: "pointer" }}
     >
         <img src={logo} alt="Logo" className="logo-img" />

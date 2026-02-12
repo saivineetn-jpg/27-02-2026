@@ -1,0 +1,232 @@
+.categoriesContainer {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding: 2rem;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 4rem;
+}
+
+.categoriesWrapper {
+  max-width: 1200px;
+  width: 100%;
+  margin: 9rem auto;
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  gap: 2rem;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  min-height: 600px;
+}
+
+/* Left Panel Styles */
+.leftPanel {
+  background: #f8f9fa;
+  border-radius: 15px;
+  padding: 1.5rem;
+  border: 1px solid #e9ecef;
+}
+
+.panelTitle {
+  font-size: 1.8rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 2rem;
+  text-align: left;
+  padding-left: 0;
+}
+
+.categoryPills {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.categoryPill {
+  padding: 1.2rem 1.8rem;
+  border: none;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #495057;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  text-align: left;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.categoryPill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  background: #f8f9fa;
+}
+
+.categoryPill.active {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  font-weight: 600;
+}
+
+
+/* Right Panel Styles */
+.rightPanel {
+  background: #ffffff;
+  border-radius: 15px;
+  padding: 1.5rem;
+  border: 1px solid #e9ecef;
+}
+
+.optionsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.2rem;
+  margin-top: 1rem;
+}
+
+.optionCard {
+  padding: 1.5rem 1.8rem;
+  border: 2px solid #e9ecef;
+  border-radius: 20px;
+  background: #ffffff;
+  color: #495057;
+  font-size: 1.05rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-align: center;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 80px;
+}
+
+.optionCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  border-color: #667eea;
+  background: #f8f9ff;
+}
+
+.optionCard.clickable {
+  background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
+  border-color: #667eea;
+}
+
+.optionCard.clickable:hover {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+}
+
+.externalLinkIcon {
+  font-size: 1.2rem;
+  opacity: 0.7;
+  transition: all 0.3s ease;
+}
+
+.optionCard.clickable:hover .externalLinkIcon {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+/* Coming Soon Toast */
+.comingSoonToast {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  padding: 1.5rem 3rem;
+  border-radius: 50px;
+  box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+  z-index: 1000;
+  animation: slideInScale 0.3s ease-out;
+  backdrop-filter: blur(10px);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+}
+
+.comingSoonText {
+  font-size: 1.2rem;
+  font-weight: 600;
+  text-align: center;
+  letter-spacing: 0.5px;
+}
+
+@keyframes slideInScale {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.8);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .categoriesWrapper {
+    grid-template-columns: 1fr;
+    padding: 1rem;
+    gap: 1rem;
+  }
+
+  .leftPanel {
+    order: 2;
+  }
+
+  .rightPanel {
+    order: 1;
+  }
+
+  .categoryPills {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .categoryPill {
+    flex: 1 1 calc(50% - 0.5rem);
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .optionsGrid {
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  }
+
+  .panelTitle {
+    font-size: 1.25rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .categoriesContainer {
+    padding: 1rem;
+  }
+
+  .categoryPill {
+    flex: 1 1 100%;
+    min-width: auto;
+  }
+
+  .optionsGrid {
+    grid-template-columns: 1fr;
+  }
+}

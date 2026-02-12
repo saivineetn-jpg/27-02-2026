@@ -44,6 +44,7 @@ const EngagementSection = () => (
     </section>
 );
 
+
 const DigitalSection = () => (
     <section className={styles.digitalSection}>
         <div className={styles.digitalContainer}>
@@ -66,9 +67,11 @@ const DigitalSection = () => (
     </section>
 );
 
+
+
 export default function Home() {
     const navigate = useNavigate();
-    const handleStart = () => navigate("/games");
+    const handleStart = () => navigate("/categories");
 
     return (
         <div className={styles.pageWrapper}>

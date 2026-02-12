@@ -10,7 +10,8 @@ export default function TournamentDashboard({
     hasAnyScheduledRound,
     isOrgSetupComplete,
     isTournamentSetupComplete,
-    onBack
+    onBack,
+    userRole
 }) {
     const [activeMenu, setActiveMenu] = useState('organisation');
     const navigate = useNavigate();
@@ -54,9 +55,25 @@ export default function TournamentDashboard({
             return;
         }
 
+        if (child === 'play' || child === 'play-admin') {
+            setActiveMenu('play');
+            return;
+        }
+
         // Default fallback
-        setActiveMenu('organisation');
+        setActiveMenu(userRole === 'player' ? 'play' : 'organisation');
     }, [location.pathname]);
+
+    useEffect(() => {
+        if (userRole !== 'player') return;
+        const path = location.pathname || '';
+        const seg = path.split('/dashboard/')[1] || '';
+        const child = seg.split('/')[0] || '';
+
+        if (child && child !== 'play') {
+            navigate('/dashboard/play', { replace: true });
+        }
+    }, [location.pathname, navigate, userRole]);
 
     const menuItems = [
         {
@@ -95,7 +112,7 @@ export default function TournamentDashboard({
                 },
                 {
                     id: 'question-bank',
-                    label: 'Question Bank',
+                  label: 'Question Bank',
                     icon: 'fas fa-question-circle',
                     action: () => navigate('/dashboard/resources/question-bank'),
                     status: 'active' 
@@ -106,8 +123,8 @@ export default function TournamentDashboard({
                     id: 'play',
                     label: 'Play',
                     icon: 'fas fa-play-circle',
-                    action: () => {},
-                    status: 'disabled'
+                    action: () => navigate(userRole === 'player' ? '/dashboard/play' : '/dashboard/play-admin'),
+                    status: 'active'
                 },
                 {
                     id: 'analytics',
@@ -125,17 +142,22 @@ export default function TournamentDashboard({
                 }
             ];
 
+    const effectiveMenuItems = userRole === 'player'
+        ? menuItems.filter((i) => i.id === 'play')
+        : menuItems;
+
     return (
         <div className="dashboard-container">
             <Sidebar
                 activeMenu={activeMenu}
-                menuItems={menuItems}
+                menuItems={effectiveMenuItems}
                 onMenuClick={(item) => {
                     if (item.status !== 'disabled') {
                         item.action();
                     }
                 }}
                 onSignOut={onBack}
+                appRole={userRole}
             />
 
             <main className="dashboard-main">

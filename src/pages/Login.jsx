@@ -1,17 +1,39 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useLocation } from 'react-router-dom'
 import '../styles/Login.css'
 
 export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
     const [isLoading, setIsLoading] = useState(false)
+    const location = useLocation()
+
+    useEffect(() => {
+        const params = new URLSearchParams(location.search || '')
+        const type = (params.get('type') || '').toLowerCase()
+        if (type === 'admin') setEmail('jay@gmail.com')
+        if (type === 'player') setEmail('hasini@gmail.com')
+    }, [location.search])
+
+    const resolveRoleFromEmail = (rawEmail) => {
+        const normalized = (rawEmail || '').trim().toLowerCase()
+        if (normalized === 'jay@gmail.com') return 'admin'
+        if (normalized === 'hasini@gmail.com') return 'player'
+        return 'admin'
+    }
 
     const handleSubmit = (e) => {
         e.preventDefault()
         setIsLoading(true)
         setTimeout(() => {
             setIsLoading(false)
-            onLoginSuccess({ email, role: 'superadmin' })
+            const role = resolveRoleFromEmail(email)
+            try {
+                localStorage.setItem('userRole', role)
+                localStorage.setItem('userEmail', (email || '').trim())
+            } catch {
+            }
+            onLoginSuccess({ email, role })
         }, 800)
     }
 
@@ -90,7 +112,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                             </form>
 
                             <div className="form-footer mt-4">
-                                <p className="copyright">© 2026 ZdotApps. Tournament Platform</p>
+                                <p className="copyright"> 2026 ZdotApps. Tournament Platform</p>
                             </div>
                         </div>
                     </div>
