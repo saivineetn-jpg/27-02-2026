@@ -50,7 +50,7 @@ const Contact = () => {
               </div>
 
 
-              {/* Email with icon */}
+              {/*  with icon */}
               <div className={styles.inputWithIcon}>
                 <FiMail className={styles.inputIcon} />
                 <input
