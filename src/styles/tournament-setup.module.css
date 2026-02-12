@@ -25,7 +25,7 @@
 .title {
     font-size: 2.5rem;
     font-weight: 700;
-    background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
@@ -75,16 +75,16 @@
 }
 
 .stepActive {
-    border-color: var(--accent-primary);
-    background: var(--accent-primary);
+    border-color: #6366f1;
+    background: #6366f1;
     color: #000;
     box-shadow: 0 0 15px rgba(59, 130, 246, 0.5);
 }
 
 .stepCompleted {
-    border-color: var(--accent-primary);
+    border-color: #6366f1;
     background: #1a1a2e;
-    color: var(--accent-primary);
+    color: #6366f1;
 }
 
 .stepLabel {
@@ -149,13 +149,9 @@
     opacity: 0.8;
 }
 
-.input::-webkit-calendar-picker-indicator:hover {
-    opacity: 1;
-}
-
 .input:focus {
     outline: none;
-    border-color: var(--accent-primary);
+    border-color: #6366f1;
     box-shadow: 0 0 10px rgba(59, 130, 246, 0.1);
 }
 
@@ -184,7 +180,7 @@
 }
 
 .optionSelected {
-    border-color: var(--accent-primary);
+    border-color: #6366f1;
     background: rgba(59, 130, 246, 0.1);
     box-shadow: 0 0 20px rgba(59, 130, 246, 0.15);
 }
@@ -192,7 +188,7 @@
 .optionIcon {
     font-size: 2rem;
     margin-bottom: 1rem;
-    color: var(--accent-primary);
+    color: #6366f1;
 }
 
 .optionTitle {
@@ -226,6 +222,11 @@
     justify-content: space-between;
     align-items: center;
     cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.roundHeader:hover {
+    background: rgba(255, 255, 255, 0.08);
 }
 
 .roundContent {
@@ -242,9 +243,10 @@
 .subSectionTitle {
     font-size: 1.1rem;
     margin-bottom: 1rem;
-    color: var(--accent-primary);
+    color: #6366f1;
 }
 
+/* Buttons */
 .actionButtons {
     display: flex;
     gap: 1rem;
@@ -264,7 +266,7 @@
 }
 
 .btnPrimary {
-    background: linear-gradient(135deg, var(--accent-primary), #8b5cf6);
+    background: linear-gradient(135deg, #3b82f6, #8b5cf6);
     color: #fff;
 }
 
@@ -277,33 +279,47 @@
 .btnSecondary {
     background: rgba(255, 255, 255, 0.1);
     color: #fff;
+    border-radius: 15px;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
 }
 
 .btnSecondary:hover {
     background: rgba(255, 255, 255, 0.2);
 }
 
+/* SPACE FIX: Add Another Round Button */
 .btnAdd {
     width: 100%;
-    padding: 1rem;
+    padding: 1.2rem;
+    margin-top: 2.5rem;
+    /* Space above button (the circle you drew) */
+    margin-bottom: 1.5rem;
+    /* Space below button before footer */
     background: rgba(255, 255, 255, 0.05);
     border: 2px dashed rgba(255, 255, 255, 0.2);
     border-radius: 15px;
     color: rgba(255, 255, 255, 0.6);
     cursor: pointer;
     transition: all 0.3s ease;
+    font-weight: 600;
 }
 
 .btnAdd:hover {
-    border-color: var(--accent-primary);
-    color: var(--accent-primary);
+    border-color: #6366f1;
+    color: #3b82f6;
     background: rgba(59, 130, 246, 0.05);
 }
 
 .btnConfig {
     background: rgba(59, 130, 246, 0.1);
-    border: 1px solid var(--accent-primary);
-    color: var(--accent-primary);
+    border: 1px solid #6366f1;
+    color: #6366f1;
     width: 100%;
     padding: 0.8rem;
     border-radius: 10px;
@@ -315,11 +331,7 @@
     gap: 0.5rem;
 }
 
-.btnConfig:hover {
-    background: rgba(59, 130, 246, 0.2);
-    box-shadow: 0 0 15px rgba(59, 130, 246, 0.1);
-}
-
+/* Schedule */
 .scheduleGrid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -330,5 +342,306 @@
     background: rgba(0, 0, 0, 0.2);
     padding: 1.5rem;
     border-radius: 12px;
-    border-left: 4px solid var(--accent-primary);
+
+}
+
+/* Delete Icon */
+.btnDeleteIcon {
+    background: transparent;
+    border: none;
+    color: rgba(255, 255, 255, 0.3);
+    cursor: pointer;
+    padding: 5px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.btnDeleteIcon:hover {
+    color: #ef4444;
+    transform: scale(1.1);
+}
+
+/* Modal Overlay */
+.modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+/* Modal Card */
+.modalCard {
+    background: #1e1e2f;
+    padding: 2rem;
+    border-radius: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    max-width: 400px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.modalHeader {
+    margin-bottom: 1rem;
+}
+
+.modalHeader h3 {
+    margin-top: 0.5rem;
+    color: #fff;
+}
+
+.modalCard p {
+    color: rgba(255, 255, 255, 0.6);
+    margin-bottom: 1.5rem;
+}
+
+.modalActions {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+/* Danger Button (Inside Modal) */
+.btnDanger {
+    background: #ef4444;
+    color: white;
+    border: none;
+    padding: 0.7rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.btnDanger:hover {
+    background: #dc2626;
+}
+
+/* --- Step 3: Schedule Rounds & Invite Styles --- */
+
+.roundScheduleCard {
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 15px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    transition: transform 0.3s ease;
+}
+
+.roundScheduleCard:hover {
+    border-color: rgba(99, 102, 241, 0.4);
+}
+
+.roundScheduleHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+/* Schedule Type Tabs (Fixed vs Anytime) */
+.typeSelector {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.typeOption {
+    flex: 1;
+    padding: 1rem;
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.typeOption i {
+    font-size: 1.2rem;
+}
+
+.typeActive {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.1);
+    color: #fff;
+    box-shadow: 0 0 15px rgba(99, 102, 241, 0.2);
+}
+
+/* Date & Time Grid */
+.dateTimeGrid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    animation: fadeIn 0.4s ease;
+}
+
+/* Reminder Section */
+.reminderSection {
+    margin-top: 3rem;
+    padding: 2rem;
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.reminderItem {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    padding: 0.8rem 1.2rem;
+    border-radius: 10px;
+    margin-bottom: 0.8rem;
+    border: 1px solid transparent;
+    transition: 0.3s;
+}
+
+.reminderItem:hover {
+    border-color: rgba(255, 255, 255, 0.1);
+}
+
+.inputSmall {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 0.4rem 0.6rem;
+    border-radius: 6px;
+    width: 80px;
+    outline: none;
+}
+
+.inputSmall:focus {
+    border-color: #6366f1;
+}
+
+select.inputSmall {
+    width: 110px;
+    cursor: pointer;
+}
+
+/* Form Switch (Toggle) Customization */
+.form-check-input {
+    cursor: pointer;
+    width: 2.5em;
+    height: 1.25em;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-color: rgba(255, 255, 255, 0.3);
+}
+
+.form-check-input:checked {
+    background-color: #6366f1;
+    border-color: #6366f1;
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(5px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Mobile Responsive Adjustments */
+@media (max-width: 768px) {
+    .dateTimeGrid {
+        grid-template-columns: 1fr;
+    }
+
+    .reminderItem {
+        flex-wrap: wrap;
+        font-size: 0.85rem;
+    }
+}
+
+/* Media Upload Styles */
+.mediaUploadBox {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px dashed rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.mediaUploadBox:hover {
+    border-color: #6366f1;
+    background: rgba(99, 102, 241, 0.05);
+}
+
+.uploadPlaceholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.uploadPlaceholder i {
+    font-size: 2rem;
+    color: #6366f1;
+}
+
+.previewContainer {
+    position: relative;
+    width: 100%;
+    max-width: 400px;
+    margin: 0 auto;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.mediaPreview {
+    width: 100%;
+    height: auto;
+    display: block;
+    max-height: 200px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.removeMediaBtn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    background: rgba(239, 68, 68, 0.9);
+    color: white;
+    border: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    z-index: 5;
+}
+
+.removeMediaBtn:hover {
+    background: #ef4444;
+    transform: scale(1.1);
 }

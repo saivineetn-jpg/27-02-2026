@@ -1,0 +1,208 @@
+
+.contactSection {
+  min-height: 100vh;
+  background-color: #F6F6F6;
+  display: flex;
+  align-items: center;
+  padding: 120px 60px;
+}
+
+.container { max-width: 1400px; margin: 0 auto; width: 100%; }
+
+.contactGrid {
+  display: grid;
+  grid-template-columns: 1fr 520px;
+  gap: 60px;
+  align-items: center;
+}
+
+.contactLeft h2 { 
+  font-size: 58px; 
+  font-weight: 900; 
+  color: #0E5F3A; 
+  line-height: 1; 
+  margin-bottom: 25px; 
+}
+
+.highlight { color: #009688; }
+
+.contactLeft p { 
+  font-size: 20px; 
+  color: #636e72; 
+  margin-bottom: 50px; 
+  line-height: 1.6; 
+}
+
+.contactLeft { padding-right: 40px; }
+
+.badge { 
+  background: rgba(0, 166, 63, 0.08); 
+  color: #0E5F3A; 
+  padding: 10px 20px; 
+  border-radius: 100px; 
+  font-weight: 700; 
+  margin-bottom: 20px; 
+  display: inline-block; 
+}
+
+/* Logos */
+.logoRow {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.logoBox {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 70px;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+}
+
+.logoText {
+  font-size: 20px;
+  font-weight: 600;
+  color: #111;
+  letter-spacing: 0.5px;
+}
+
+/* Right Form Card */
+.contactRight {
+  background: #ffffff;
+  padding: 48px 40px;
+  border-radius: 28px;
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.08);
+  max-width: 520px;
+  margin-left: auto;
+}
+
+.contactRight h3 {
+  font-size: 34px;
+  font-weight: 800;
+  /* margin-bottom: 10px; */
+  color: #111;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ========================= */
+/* INPUTS WITH ICON INSIDE */
+/* ========================= */
+
+.inputWithIcon {
+  position: relative;   /* KEY FIX */
+  width: 100%;
+}
+
+/* Icon inside input */
+.inputIcon {
+  position: absolute;
+  left: 18px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  color: #009688;
+  pointer-events: none;
+}
+
+/* Inputs */
+.inputWithIcon input,
+.form textarea {
+  width: 100%;
+  padding: 18px 20px 18px 52px; /* LEFT space for icon */
+  border-radius: 14px;
+  border: 1.5px solid #ddd;
+  font-size: 16px;
+  outline: none;
+  transition: 0.25s;
+  background: #fff;
+}
+
+.inputWithIcon input::placeholder,
+.form textarea::placeholder {
+  color: #aaa;
+}
+
+.inputWithIcon input:focus,
+.form textarea:focus {
+  border-color: rgba(0,166,63,0.23);
+  box-shadow: 0 0 0 3px rgba(0,166,63,0.12);
+}
+
+.form textarea {
+  resize: none;
+  padding-left: 20px; /* textarea has NO icon */
+}
+
+/* Attachment */
+.attachmentBox {
+  border: 2px dashed #ddd;
+  border-radius: 14px;
+  padding: 18px;
+  font-size: 15px;
+  color: #555;
+  cursor: pointer;
+  transition: 0.25s;
+  background: #fafafa;
+  width: 100%;
+  box-sizing: border-box;
+
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.attachmentIcon {
+  font-size: 18px;
+  color: #009688;
+}
+
+.attachmentBox:hover {
+  border-color: rgba(0,166,63,0.28);
+  background: rgba(230, 244, 238, 0.6);
+}
+
+/* Submit Button */
+.submitBtnYellow {
+  margin-top: 10px;
+  background: #009688;
+  color: white;
+  padding: 18px 20px;
+  border: none;
+  border-radius: 12px;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: 0.25s;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.submitBtnYellow:hover {
+  background: #0E5F3A;
+  transform: translateY(-2px);
+}
+
+/* Responsive */
+@media (max-width: 900px) {
+  .contactSection { padding: 60px 20px; }
+  .contactGrid { grid-template-columns: 1fr; gap: 40px; }
+  .contactLeft { padding-right: 0; }
+  .contactRight { margin-left: 0; padding: 28px; border-radius: 20px; }
+}
+
+/* Prevent inputs from overflowing card */
+.inputWithIcon input,
+.inputWithIcon,
+.form textarea,
+.attachmentBox,
+.submitBtnYellow {
+  box-sizing: border-box;
+}

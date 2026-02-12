@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './Sidebar.css';
+const logo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/cykul-logo.png";
+import { useNavigate } from "react-router-dom";
 
 export default function Sidebar({
     activeMenu,
@@ -10,41 +12,75 @@ export default function Sidebar({
     userRole = "Tournament Director",
     userInitials = "AU"
 }) {
+    const [openDropdown, setOpenDropdown] = useState(null);
+    const navigate = useNavigate();
+
+
     return (
         <aside className="dashboard-sidebar">
-            <div className="sidebar-header">
-                <div className="sidebar-brand">
-                    <div className="brand-icon">
-                        <i className="fas fa-trophy"></i>
-                    </div>
-                    <div className="brand-text">
-                        <h2>TourneyPro</h2>
-                        <p>Tournament System</p>
-                    </div>
-                </div>
-            </div>
+        <div className="sidebar-header">
+    <div
+        className="sidebar-brand"
+        onClick={() => navigate("/dashboard/analytics")}
+        style={{ cursor: "pointer" }}
+    >
+        <img src={logo} alt="Logo" className="logo-img" />
+    </div>
+</div>
+
+
 
             <nav className="sidebar-nav">
                 <div className="nav-group">
-                    {menuItems.map((item) => (
-                        <button
-                            key={item.id}
-                            onClick={item.status === 'disabled' ? undefined : () => onMenuClick(item)}
-                            disabled={item.status === 'disabled'}
-                            className={`nav-item ${activeMenu === item.id ? 'active' : ''} ${item.status === 'disabled' ? 'opacity-50' : ''}`}
-                            style={item.status === 'disabled' ? { cursor: 'not-allowed', opacity: 0.5 } : {}}
-                        >
-                            <div className="nav-icon">
-                                <i className={item.icon}></i>
+                    {menuItems.map((item) => {
+                        const isDisabled = item.status === 'disabled';
+                        
+                        return (
+                            <div key={item.id}>
+                                <button
+                                    className={`nav-item ${activeMenu === item.id ? 'active' : ''}`}
+                                    disabled={isDisabled}
+                                    onClick={() => {
+                                        if (isDisabled) return;
+                                        if (item.children) {
+                                            setOpenDropdown(openDropdown === item.id ? null : item.id);
+                                        } else {
+                                            onMenuClick(item);
+                                        }
+                                    }}
+                                    type="button"
+                                >
+                                    <i className={item.icon}></i>
+                                    <span className="nav-text">{item.label}</span>
+
+                                    {item.children && (
+                                        <i className={`fas fa-chevron-down dropdown-icon ${openDropdown === item.id ? 'rotate' : ''}`} />
+                                    )}
+                                </button>
+
+                                {/* Dropdown Submenu */}
+                                {item.children && openDropdown === item.id && (
+                                    <div className="submenu">
+                                        {item.children.map((child) => {
+                                            const isChildDisabled = child.status === 'disabled';
+                                            return (
+                                                <button
+                                                    key={child.id}
+                                                    className={`submenu-item ${isChildDisabled ? 'disabled' : ''}`}
+                                                    disabled={isChildDisabled}
+                                                    onClick={() => !isChildDisabled && child.action()}
+                                                    type="button"
+                                                >
+                                                    <i className={child.icon}></i>
+                                                    <span>{child.label}</span>
+                                                </button>
+                                            );
+                                        })}
+                                    </div>
+                                )}
                             </div>
-                            <span className="nav-text">{item.label}</span>
-                            {item.status === 'completed' && (
-                                <span className="nav-status">
-                                    <i className="fas fa-check"></i>
-                                </span>
-                            )}
-                        </button>
-                    ))}
+                        );
+                    })}
                 </div>
             </nav>
 
@@ -59,10 +95,7 @@ export default function Sidebar({
                         <p className="user-role">{userRole}</p>
                     </div>
                 </div>
-                <button
-                    onClick={onSignOut}
-                    className="btn-signout"
-                >
+                <button onClick={onSignOut} className="btn-signout">
                     <i className="fas fa-sign-out-alt"></i>
                     Sign Out
                 </button>

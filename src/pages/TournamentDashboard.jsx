@@ -12,14 +12,22 @@ export default function TournamentDashboard({
     isTournamentSetupComplete,
     onBack
 }) {
-    const [activeMenu, setActiveMenu] = useState('analytics');
+    const [activeMenu, setActiveMenu] = useState('organisation');
     const navigate = useNavigate();
     const location = useLocation();
 
     useEffect(() => {
         const path = location.pathname || '';
+        
+        // Extract the sub-path after /dashboard/
         const seg = path.split('/dashboard/')[1] || '';
         const child = seg.split('/')[0] || '';
+
+        // Logic to set active state based on URL
+        if (child === 'resources') {
+            setActiveMenu('resources');
+            return;
+        }
 
         if (child === 'organisation') {
             setActiveMenu('organisation');
@@ -28,11 +36,6 @@ export default function TournamentDashboard({
 
         if (child === 'archive') {
             setActiveMenu('archive');
-            return;
-        }
-
-        if (child === 'resources') {
-            setActiveMenu('resources');
             return;
         }
 
@@ -46,17 +49,21 @@ export default function TournamentDashboard({
             return;
         }
 
+        if (child === 'notifications') {
+            setActiveMenu('notifications');
+            return;
+        }
+
+        // Default fallback
         setActiveMenu('organisation');
     }, [location.pathname]);
 
     const menuItems = [
         {
             id: 'organisation',
-            label: 'Organisation',
+            label: 'Organization',
             icon: 'fas fa-building',
-            action: () => {
-                navigate('/dashboard/organisation');
-            },
+            action: () => navigate('/dashboard/organisation'),
             status: isOrgSetupComplete ? 'completed' : 'active'
         },
         {
@@ -70,38 +77,64 @@ export default function TournamentDashboard({
             id: 'archive',
             label: 'Tournament Archive',
             icon: 'fas fa-archive',
-            action: () => { },
-            status: 'disabled'
+            action: () => {},
+            status: 'disabled' 
         },
         {
             id: 'resources',
             label: 'Game Resource',
             icon: 'fas fa-book',
-            action: () => { },
-            status: 'disabled'
-        },
-        {
-            id: 'play',
-            label: 'Play',
-            icon: 'fas fa-play-circle',
-            action: () => { },
-            status: 'disabled'
-        },
-        {
-            id: 'analytics',
-            label: 'Results & Analytics',
-            icon: 'fas fa-chart-bar',
-            action: () => navigate('/dashboard/analytics'),
-            status: 'active'
-        },
-    ];
+            status: 'active',
+            children: [
+                {
+                    id: 'word-bank',
+                    label: 'Word Bank',
+                    icon: 'fas fa-font',
+                    action: () => navigate('/dashboard/resources/word-bank'),
+                    status: 'disabled'
+                },
+                {
+                    id: 'question-bank',
+                    label: 'Question Bank',
+                    icon: 'fas fa-question-circle',
+                    action: () => navigate('/dashboard/resources/question-bank'),
+                    status: 'active' 
+                }
+            ]
+                }, 
+                {
+                    id: 'play',
+                    label: 'Play',
+                    icon: 'fas fa-play-circle',
+                    action: () => {},
+                    status: 'disabled'
+                },
+                {
+                    id: 'analytics',
+                    label: 'Results & Analytics',
+                    icon: 'fas fa-chart-bar',
+                    action: () => navigate('/dashboard/analytics'),
+                    status: 'active'
+                },
+                {
+                    id: 'notifications',
+                    label: 'Notifications',
+                    icon: 'fas fa-bell',
+                    action: () => {},
+                    status: 'disabled'
+                }
+            ];
 
     return (
         <div className="dashboard-container">
             <Sidebar
                 activeMenu={activeMenu}
                 menuItems={menuItems}
-                onMenuClick={(item) => item.action()}
+                onMenuClick={(item) => {
+                    if (item.status !== 'disabled') {
+                        item.action();
+                    }
+                }}
                 onSignOut={onBack}
             />
 
