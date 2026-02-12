@@ -219,7 +219,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     const handleSave = () => {
         if (!orgDetails.name) {
-            alert('Please enter organisation name')
+            alert('Please enter Organization  Name')
             return
         }
 
@@ -295,10 +295,10 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                     {activeTab === 'details' && (
                         <div className="details-section">
                             <div className="section-card">
-                                <h3>Organisation Information</h3>
+                                <h3>Organization  Information</h3>
                                 <div className="form-grid">
                                     <div className="form-group full-width">
-                                        <label>Organisation Name <span className="required">*</span></label>
+                                        <label>Organization  Name <span className="required">*</span></label>
                                         <input
                                             type="text"
                                             name="name"
@@ -309,7 +309,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                     </div>
 
                                     <div className="form-group full-width">
-                                        <label>Organisation Website</label>
+                                        <label>Organization  Website</label>
                                         <input
                                             type="url"
                                             name="website"
@@ -320,7 +320,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                     </div>
 
                                     <div className="form-group">
-                                        <label>Type of Organisation</label>
+                                        <label>Type of Organization  </label>
                                         <select
                                             name="type"
                                             value={orgDetails.type}
@@ -352,7 +352,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                             </div>
 
                             <div className="section-card">
-                                <h3>Backup Organisation Admin</h3>
+                                <h3>Backup Organization  Admin</h3>
                                 <div className="form-grid">
                                     <div className="form-group">
                                         <label>Name</label>
@@ -414,7 +414,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                             </div>
 
                             <div className="section-card">
-                                <h3>Organisation Logo</h3>
+                                <h3>Organization  Logo</h3>
                                 <div className="logo-upload">
                                     {orgDetails.logoPreview ? (
                                         <div className="logo-preview">

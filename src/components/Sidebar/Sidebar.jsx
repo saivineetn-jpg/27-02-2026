@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import './Sidebar.css';
+const logo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/cykul-logo.png";
+import { useNavigate } from "react-router-dom";
 
 export default function Sidebar({
     activeMenu,
@@ -11,20 +13,22 @@ export default function Sidebar({
     userInitials = "AU"
 }) {
     const [openDropdown, setOpenDropdown] = useState(null);
+    const navigate = useNavigate();
+
 
     return (
         <aside className="dashboard-sidebar">
-            <div className="sidebar-header">
-                <div className="sidebar-brand">
-                    <div className="brand-icon">
-                        <i className="fas fa-trophy"></i>
-                    </div>
-                    <div className="brand-text">
-                        <h2>TourneyPro</h2>
-                        <p>Tournament System</p>
-                    </div>
-                </div>
-            </div>
+        <div className="sidebar-header">
+    <div
+        className="sidebar-brand"
+        onClick={() => navigate("/dashboard/analytics")}
+        style={{ cursor: "pointer" }}
+    >
+        <img src={logo} alt="Logo" className="logo-img" />
+    </div>
+</div>
+
+
 
             <nav className="sidebar-nav">
                 <div className="nav-group">

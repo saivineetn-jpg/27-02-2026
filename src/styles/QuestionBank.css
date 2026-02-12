@@ -66,13 +66,14 @@
 .search-group input {
     width: 100%;
     height: var(--input-h);
-    padding-left: 908184px;
+    padding-left: 40px;   /* space for search icon */
     background: var(--surface-dark);
     border: 1px solid var(--border-dark);
     border-radius: 8px;
     color: white;
     outline: none;
 }
+
 
 .btn-secondary-dark {
     height: var(--input-h);

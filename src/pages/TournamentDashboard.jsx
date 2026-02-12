@@ -61,7 +61,7 @@ export default function TournamentDashboard({
     const menuItems = [
         {
             id: 'organisation',
-            label: 'Organisation',
+            label: 'Organization',
             icon: 'fas fa-building',
             action: () => navigate('/dashboard/organisation'),
             status: isOrgSetupComplete ? 'completed' : 'active'

@@ -14,27 +14,25 @@
 }
 
 .sidebar-header {
-    padding: 24px;
+    padding: 10px;
     border-bottom: 1px solid #334155;
+    margin-top: 10px;
 }
 
 .sidebar-brand {
     display: flex;
+    justify-content: center;
     align-items: center;
-    gap: 12px;
+    cursor: pointer;
 }
 
-.brand-icon {
-    width: 40px;
-    height: 40px;
-    background: linear-gradient(135deg, #6366f1, #8b5cf6);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-size: 18px;
+
+.logo-img {
+    width: 120px;   /* increase if you want bigger */
+    height: auto;
+    object-fit: contain;
 }
+
 
 .brand-text h2 {
     font-size: 18px;
@@ -241,3 +239,4 @@
         height: auto;
     }
 }
+
