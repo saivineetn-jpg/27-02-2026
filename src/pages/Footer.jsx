@@ -9,7 +9,7 @@ export default function Footer() {
         <div className={styles.brandCol}>
           <img src={logo} alt="LifeCykul Logo" className={styles.logo} />
           <p className={styles.description}>
-            Building the world's most engaging 360° platform for employees, students, and families.
+            Building the world's most engaging 360° platform for employees and families.
           </p>
           <div className={styles.socials}>
             <a href="#"><FaFacebookF /></a>
@@ -36,8 +36,8 @@ export default function Footer() {
         <div className={styles.bottomContainer}>
           <span>© {new Date().getFullYear()} LifeCykul. Premium Engagement.</span>
           <div className={styles.legal}>
-            <a href="#">Privacy</a>
-            <a href="#">Terms</a>
+            <a href="#">Privacy Policy</a>
+            <a href="#">Terms & Conditions</a>
           </div>
         </div>
       </div>

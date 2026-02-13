@@ -1,6 +1,7 @@
 .categoriesContainer {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: linear-gradient(135deg, #E6F4EE 0%, #9CA3AF
+ 100%);
   padding: 2rem;
   display: flex;
   justify-content: center;
@@ -15,26 +16,25 @@
   display: grid;
   grid-template-columns: 280px 1fr;
   gap: 2rem;
-  background: rgba(255, 255, 255, 0.95);
+  background: #FFFFFF;
   border-radius: 20px;
   padding: 2.5rem;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 20px 40px rgba(132, 94, 194, 0.08);
   backdrop-filter: blur(10px);
   min-height: 600px;
 }
 
 /* Left Panel Styles */
 .leftPanel {
-  background: #f8f9fa;
+  background: #9ca3af2a;
   border-radius: 15px;
   padding: 1.5rem;
-  border: 1px solid #e9ecef;
 }
 
 .panelTitle {
   font-size: 1.8rem;
   font-weight: 600;
-  color: #2c3e50;
+  color: #0E5F3A;
   margin-bottom: 2rem;
   text-align: left;
   padding-left: 0;
@@ -50,13 +50,13 @@
   padding: 1.2rem 1.8rem;
   border: none;
   border-radius: 30px;
-  background: #ffffff;
-  color: #495057;
+  background: #FFFFFF;
+  color: #6B5A7C;
   font-size: 1rem;
   font-weight: 500;
   cursor: pointer;
   transition: all 0.3s ease;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 3px 10px rgba(94, 60, 126, 0.03);
   text-align: left;
   position: relative;
   overflow: hidden;
@@ -67,25 +67,26 @@
 
 .categoryPill:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-  background: #f8f9fa;
+  box-shadow: 0 6px 20px rgba(20, 82, 31, 0.15);
+  background: #F6F6F6;
+  color: #0E5F3A;
 }
 
 .categoryPill.active {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, #0E5F3A 0%, #009688 100%);
+  color: #FFFFFF;
   transform: translateY(-2px);
-  box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 8px 25px rgba(12, 53, 19, 0.3);
   font-weight: 600;
 }
 
 
 /* Right Panel Styles */
 .rightPanel {
-  background: #ffffff;
+  background: #FFFFFF;
   border-radius: 15px;
   padding: 1.5rem;
-  border: 1px solid #e9ecef;
+  border: 1px solid #F6F6F6;
 }
 
 .optionsGrid {
@@ -97,10 +98,10 @@
 
 .optionCard {
   padding: 1.5rem 1.8rem;
-  border: 2px solid #e9ecef;
+  border: 1px solid #0e5f3b49;
   border-radius: 20px;
-  background: #ffffff;
-  color: #495057;
+  background: #FFFFFF;
+  color: #53565A;
   font-size: 1.05rem;
   font-weight: 500;
   cursor: pointer;
@@ -116,21 +117,22 @@
 
 .optionCard:hover {
   transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
-  border-color: #667eea;
-  background: #f8f9ff;
+  box-shadow: 0 10px 30px rgba(158, 119, 237, 0.08);
+  border-color: #0e5f3b49;
+  background: #E6F4EE;
+  color: #53565A;
 }
 
-.optionCard.clickable {
-  background: linear-gradient(135deg, #f8f9ff 0%, #e8ecff 100%);
-  border-color: #667eea;
-}
+/* .optionCard.clickable {
+  background: linear-gradient(135deg, #73ff00 0%, #FFFFFF 100%);
+  border-color: #9E77ED;
+} */
 
 .optionCard.clickable:hover {
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: #E6F4EE;
+  color: #53565A;
   transform: translateY(-3px);
-  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+  box-shadow: 0 10px 30px rgba(5, 43, 8, 0.144);
 }
 
 .externalLinkIcon {
@@ -142,6 +144,7 @@
 .optionCard.clickable:hover .externalLinkIcon {
   opacity: 1;
   transform: scale(1.2);
+  color: #53565A;
 }
 
 /* Coming Soon Toast */
@@ -150,22 +153,24 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  background: linear-gradient(135deg, #9E77ED 0%, #7B4FCC 100%);
+  color: #FFFFFF;
   padding: 1.5rem 3rem;
   border-radius: 50px;
-  box-shadow: 0 15px 35px rgba(102, 126, 234, 0.4);
+  box-shadow: 0 15px 35px rgba(158, 119, 237, 0.25);
   z-index: 1000;
   animation: slideInScale 0.3s ease-out;
   backdrop-filter: blur(10px);
   border: 2px solid rgba(255, 255, 255, 0.2);
 }
 
+
 .comingSoonText {
   font-size: 1.2rem;
   font-weight: 600;
   text-align: center;
   letter-spacing: 0.5px;
+  color: #FFFFFF;
 }
 
 @keyframes slideInScale {
