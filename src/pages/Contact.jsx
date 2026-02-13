@@ -27,14 +27,14 @@ const Contact = () => {
             <div className={styles.logoRow}>
               {Array.from({ length: 6 }).map((_, i) => (
                 <div key={i} className={styles.logoBox}>
-                  <span className={styles.logoText}>LifeCykul</span>
+                  <span className={styles.logoText}>Client Logo</span>
                 </div>
               ))}
             </div>
           </div>
 
           <div className={styles.contactRight}>
-            <h3>Start Your Project With Us</h3>
+            <h3>Engage With Us</h3>
 
             <form className={styles.form}>
 
