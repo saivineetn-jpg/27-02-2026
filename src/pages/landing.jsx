@@ -8,7 +8,7 @@ const HeroSection = ({ onStart }) => (
             <p className={styles.heroSubtitle}>
                 360° Digital Engagement Platform
                 <br /><br />
-                Employees | Students | Families | Individuals
+                Employees | Families 
                 <br /><br />
                 100+ Activities, 30+ Categories
             </p>
