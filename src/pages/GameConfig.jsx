@@ -16,8 +16,6 @@ export default function GameConfig({ roundData, onBack, onSave }) {
         responses: { mcq: '', trueFalse: '' },
         topics: [],
         diffQuestions: 'no',
-        totalTime: '',
-        timePerQuestion: '',
         diffOrder: 'no',
         scoring: { right: '', partial: '', wrong: '' },
         pauseTime: '',
@@ -165,19 +163,6 @@ export default function GameConfig({ roundData, onBack, onSave }) {
                                     <span>No</span>
                                 </label>
                             </div>
-                        </div>
-                    </div>
-
-                    <div className={styles.grid2}>
-                        {/* 7. Total Time */}
-                        <div className={styles.field}>
-                            <label className={styles.label}>7. Total Time to complete Quiz (Mins)</label>
-                            <input type="number" className={styles.input} value={config.totalTime} onChange={(e) => setConfig({ ...config, totalTime: e.target.value })} />
-                        </div>
-                        {/* 8. Time per Q */}
-                        <div className={styles.field}>
-                            <label className={styles.label}>8. Time for each Question (Optional Secs)</label>
-                            <input type="number" className={styles.input} value={config.timePerQuestion} onChange={(e) => setConfig({ ...config, timePerQuestion: e.target.value })} />
                         </div>
                     </div>
 

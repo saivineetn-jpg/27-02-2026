@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/tournament-setup.module.css';
 import GameConfig from './GameConfig';
@@ -8,10 +8,6 @@ export default function TournamentSetup() {
     const [currentStep, setCurrentStep] = useState(1);
     const [isConfiguringGame, setIsConfiguringGame] = useState(false);
     const [activeRound, setActiveRound] = useState(null);
-
-    const [registrationCloseAt, setRegistrationCloseAt] = useState('');
-    const [isRegistrationManuallyClosed, setIsRegistrationManuallyClosed] = useState(false);
-    const [registeredParticipantIds, setRegisteredParticipantIds] = useState([]);
 
     // General Tournament Data
     const [tournamentName, setTournamentName] = useState('');
@@ -69,56 +65,6 @@ export default function TournamentSetup() {
     ]);
 
     const [expandedRound, setExpandedRound] = useState(rounds[0].id);
-
-    // Mock Data
-    const mockParticipants = [
-        { id: 1, name: 'John Doe', email: 'john@example.com' },
-        { id: 2, name: 'Jane Smith', email: 'jane@example.com' },
-        { id: 3, name: 'Team Alpha', email: 'alpha@team.com' },
-    ];
-
-    const closeAtDate = registrationCloseAt ? new Date(registrationCloseAt) : null;
-    const isRegistrationAutoClosed = !!(closeAtDate && !Number.isNaN(closeAtDate.getTime()) && new Date() > closeAtDate);
-    const isRegistrationClosed = isRegistrationManuallyClosed || isRegistrationAutoClosed;
-
-    const totalExpected = mockParticipants.length;
-    const totalRegistered = registeredParticipantIds.length;
-    const unregisteredParticipants = mockParticipants.filter(p => !registeredParticipantIds.includes(p.id));
-    const registeredParticipants = mockParticipants.filter(p => registeredParticipantIds.includes(p.id));
-
-    const toggleRegistered = (participantId) => {
-        setRegisteredParticipantIds(prev => (
-            prev.includes(participantId)
-                ? prev.filter(id => id !== participantId)
-                : [...prev, participantId]
-        ));
-    };
-
-    const sendReminderEmail = (participants) => {
-        const list = Array.isArray(participants) ? participants : [participants];
-        if (list.length === 0) {
-            alert('No unregistered participants to remind');
-            return;
-        }
-
-        const emails = list.map(p => p.email).filter(Boolean);
-        const subject = encodeURIComponent(`${tournamentName || 'Tournament'} registration reminder`);
-        const body = encodeURIComponent(
-            `Hi,\n\nThis is a reminder to complete your registration for ${tournamentName || 'the tournament'}.\n\nThanks.`
-        );
-
-        const mailto = `mailto:${emails[0] || ''}?subject=${subject}&body=${body}`;
-        window.location.href = mailto;
-    };
-
-    const extendRegistrationsByDays = (days) => {
-        const base = closeAtDate && !Number.isNaN(closeAtDate.getTime()) ? closeAtDate : new Date();
-        const next = new Date(base.getTime() + days * 24 * 60 * 60 * 1000);
-        const pad = (n) => String(n).padStart(2, '0');
-        const local = `${next.getFullYear()}-${pad(next.getMonth() + 1)}-${pad(next.getDate())}T${pad(next.getHours())}:${pad(next.getMinutes())}`;
-        setRegistrationCloseAt(local);
-        setIsRegistrationManuallyClosed(false);
-    };
 
     // Navigation Helpers
     const handleNext = () => {
@@ -386,6 +332,27 @@ export default function TournamentSetup() {
                                                             />
                                                         </div>
 
+                                                        <div className={styles.optionsGrid} style={{ gridTemplateColumns: '1fr 1fr' }}>
+                                                            <div className={styles.formGroup}>
+                                                                <label className={styles.label}>Total Time to complete Quiz (Mins)</label>
+                                                                <input
+                                                                    type="number"
+                                                                    className={styles.input}
+                                                                    value={round.gameSetup?.config?.totalTime || ''}
+                                                                    onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'config', { ...(round.gameSetup?.config || {}), totalTime: e.target.value })}
+                                                                />
+                                                            </div>
+                                                            <div className={styles.formGroup}>
+                                                                <label className={styles.label}>Time for each Question (Optional Secs)</label>
+                                                                <input
+                                                                    type="number"
+                                                                    className={styles.input}
+                                                                    value={round.gameSetup?.config?.timePerQuestion || ''}
+                                                                    onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'config', { ...(round.gameSetup?.config || {}), timePerQuestion: e.target.value })}
+                                                                />
+                                                            </div>
+                                                        </div>
+
                                                         <div className={styles.formGroup}>
                                                             <label className={styles.label}>Round Media (Image/Video)</label>
                                                             <div className={styles.mediaUploadBox}>
@@ -542,10 +509,9 @@ export default function TournamentSetup() {
                                                     className="form-check-input"
                                                     type="checkbox"
                                                     checked={round.schedule.autoInvite}
-                                                    disabled={isRegistrationClosed}
                                                     onChange={(e) => updateRoundNested(round.id, 'schedule', 'autoInvite', e.target.checked)}
                                                 />
-                                                <label className="small text-light">Auto-send Invite{isRegistrationClosed ? ' (Disabled - registrations closed)' : ''}</label>
+                                                <label className="small text-light">Auto-send Invite</label>
                                             </div>
                                         </div>
 
@@ -624,126 +590,6 @@ export default function TournamentSetup() {
                                             <button className={styles.btnDeleteIcon} style={{ marginLeft: 'auto' }} onClick={() => removeReminder(rem.id)}><i className="fas fa-times"></i></button>
                                         </div>
                                     ))}
-                                </div>
-
-                                <h2 className={styles.subSectionTitle} style={{ marginTop: '2rem' }}>2.5 Track Registrations</h2>
-
-                                <div className={styles.subSection} style={{ marginTop: '1rem' }}>
-                                    <h3 className={styles.label}><i className="fas fa-chart-bar"></i> Registration Analytics</h3>
-                                    <div className={styles.optionsGrid} style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-                                        <div className={styles.optionCard} style={{ padding: '1rem' }}>
-                                            <div className={styles.optionTitle}>Total Expected</div>
-                                            <div style={{ fontSize: '1.75rem', fontWeight: 700 }}>{totalExpected}</div>
-                                        </div>
-                                        <div className={styles.optionCard} style={{ padding: '1rem' }}>
-                                            <div className={styles.optionTitle}>Total Registered</div>
-                                            <div style={{ fontSize: '1.75rem', fontWeight: 700 }}>{totalRegistered}</div>
-                                        </div>
-                                        <div className={styles.optionCard} style={{ padding: '1rem' }}>
-                                            <div className={styles.optionTitle}>Total Unregistered</div>
-                                            <div style={{ fontSize: '1.75rem', fontWeight: 700 }}>{unregisteredParticipants.length}</div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className={styles.subSection} style={{ marginTop: '1.25rem' }}>
-                                    <h3 className={styles.label}><i className="fas fa-lock"></i> Registration Closure</h3>
-                                    <div className={styles.optionsGrid} style={{ gridTemplateColumns: '1fr 1fr' }}>
-                                        <div className={styles.formGroup}>
-                                            <label className={styles.label}>Auto-close registrations at</label>
-                                            <input
-                                                type="datetime-local"
-                                                className={styles.input}
-                                                value={registrationCloseAt}
-                                                onChange={(e) => setRegistrationCloseAt(e.target.value)}
-                                            />
-                                            <div className="small" style={{ opacity: 0.85, marginTop: '0.25rem' }}>
-                                                Status: {isRegistrationClosed ? 'Closed' : 'Open'}{isRegistrationAutoClosed ? ' (Auto)' : isRegistrationManuallyClosed ? ' (Manual)' : ''}
-                                            </div>
-                                        </div>
-                                        <div className={styles.formGroup}>
-                                            <label className={styles.label}>Actions</label>
-                                            <div className="d-flex flex-wrap gap-2">
-                                                <button
-                                                    className="btn btn-sm btn-outline-primary"
-                                                    onClick={() => extendRegistrationsByDays(1)}
-                                                >
-                                                    Extend +1 day
-                                                </button>
-                                                <button
-                                                    className={`btn btn-sm ${isRegistrationClosed ? 'btn-warning' : 'btn-outline-warning'}`}
-                                                    onClick={() => setIsRegistrationManuallyClosed(prev => !prev)}
-                                                >
-                                                    {isRegistrationManuallyClosed ? 'Re-open' : 'Close Now'}
-                                                </button>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div className={styles.subSection} style={{ marginTop: '1.25rem' }}>
-                                    <div className="d-flex justify-content-between align-items-center">
-                                        <h3 className={styles.label} style={{ margin: 0 }}><i className="fas fa-user-clock"></i> Unregistered List</h3>
-                                        <button
-                                            className="btn btn-sm btn-outline-primary"
-                                            disabled={unregisteredParticipants.length === 0}
-                                            onClick={() => sendReminderEmail(unregisteredParticipants)}
-                                        >
-                                            Send Reminder to All
-                                        </button>
-                                    </div>
-
-                                    <div className={styles.roundList} style={{ marginTop: '0.75rem' }}>
-                                        {unregisteredParticipants.length > 0 ? (
-                                            unregisteredParticipants.map(p => (
-                                                <div key={p.id} className={styles.roundItem} style={{ padding: '0.75rem 1rem' }}>
-                                                    <div className="d-flex justify-content-between align-items-center gap-3">
-                                                        <div>
-                                                            <div style={{ fontWeight: 700 }}>{p.name}</div>
-                                                            <div className="small" style={{ opacity: 0.85 }}>{p.email}</div>
-                                                        </div>
-                                                        <div className="d-flex gap-2 align-items-center">
-                                                            <button className="btn btn-sm btn-outline-primary" onClick={() => sendReminderEmail(p)}>
-                                                                Remind
-                                                            </button>
-                                                            <button className="btn btn-sm btn-outline-success" onClick={() => toggleRegistered(p.id)}>
-                                                                Mark Registered
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <div className={styles.optionCard} style={{ padding: '1rem' }}>
-                                                Everyone is registered.
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-
-                                <div className={styles.subSection} style={{ marginTop: '1.25rem' }}>
-                                    <h3 className={styles.label}><i className="fas fa-user-check"></i> Registered</h3>
-                                    <div className={styles.roundList} style={{ marginTop: '0.75rem' }}>
-                                        {registeredParticipants.length > 0 ? (
-                                            registeredParticipants.map(p => (
-                                                <div key={p.id} className={styles.roundItem} style={{ padding: '0.75rem 1rem' }}>
-                                                    <div className="d-flex justify-content-between align-items-center gap-3">
-                                                        <div>
-                                                            <div style={{ fontWeight: 700 }}>{p.name}</div>
-                                                            <div className="small" style={{ opacity: 0.85 }}>{p.email}</div>
-                                                        </div>
-                                                        <button className="btn btn-sm btn-outline-secondary" onClick={() => toggleRegistered(p.id)}>
-                                                            Mark Unregistered
-                                                        </button>
-                                                    </div>
-                                                </div>
-                                            ))
-                                        ) : (
-                                            <div className={styles.optionCard} style={{ padding: '1rem' }}>
-                                                No registrations yet.
-                                            </div>
-                                        )}
-                                    </div>
                                 </div>
                             </div>
                         )}
