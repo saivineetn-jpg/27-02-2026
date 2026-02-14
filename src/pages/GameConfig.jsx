@@ -11,6 +11,8 @@ export default function GameConfig({ roundData, onBack, onSave }) {
     const [config, setConfig] = useState({
         source: 'fresh',
         totalQuestions: 10,
+        totalTime: '',
+        timePerQuestion: '',
         contentTypes: { text: true, video: false, audio: false },
         difficulty: { easy: '', medium: '', hard: '' },
         responses: { mcq: '', trueFalse: '' },
@@ -207,20 +209,44 @@ export default function GameConfig({ roundData, onBack, onSave }) {
                             </div>
                         </div>
                     </div>
+
+                    {/* Timing Fields - Last */}
+                    <div className={styles.grid2}>
+                        <div className={styles.field}>
+                            <label className={styles.label}>11. Total Time to complete Quiz (Mins)</label>
+                            <input
+                                type="number"
+                                className={styles.input}
+                                value={config.totalTime}
+                                onChange={(e) => setConfig({ ...config, totalTime: e.target.value })}
+                                placeholder="e.g. 30"
+                            />
+                        </div>
+                        <div className={styles.field}>
+                            <label className={styles.label}>12. Time for each Question (Optional Secs)</label>
+                            <input
+                                type="number"
+                                className={styles.input}
+                                value={config.timePerQuestion}
+                                onChange={(e) => setConfig({ ...config, timePerQuestion: e.target.value })}
+                                placeholder="e.g. 60"
+                            />
+                        </div>
+                    </div>
                 </div>
 
-                {/* Townhall Specifics (11-13) */}
+                {/* Townhall Specifics (13-15) */}
                 {isTownhall && (
                     <div className={styles.formSection} style={{ borderTop: '1px solid #334155', paddingTop: '3rem' }}>
                         <div className={styles.field}>
                             <label className={styles.label}>Townhall Specific Parameters</label>
                             <div className={styles.grid2}>
                                 <div className={styles.field}>
-                                    <label className={styles.labelSmall}>11. Time for pause between questions (Secs)</label>
+                                    <label className={styles.labelSmall}>13. Time for pause between questions (Secs)</label>
                                     <input type="number" className={styles.input} value={config.pauseTime} onChange={(e) => setConfig({ ...config, pauseTime: e.target.value })} />
                                 </div>
                                 <div className={styles.field}>
-                                    <label className={styles.labelSmall}>12. Bonus Points</label>
+                                    <label className={styles.labelSmall}>14. Bonus Points</label>
                                     <div className={styles.radioGroup}>
                                         <label className={styles.radioLabel}>
                                             <input type="radio" name="bonus" checked={config.bonusPoints === 'yes'} onChange={() => setConfig({ ...config, bonusPoints: 'yes' })} />
@@ -233,7 +259,7 @@ export default function GameConfig({ roundData, onBack, onSave }) {
                                     </div>
                                 </div>
                                 <div className={styles.field}>
-                                    <label className={styles.labelSmall}>13. Trigger next question</label>
+                                    <label className={styles.labelSmall}>15. Trigger next question</label>
                                     <div className={styles.radioGroup}>
                                         <label className={styles.radioLabel}>
                                             <input type="radio" name="trigger" checked={config.triggerMode === 'automatic'} onChange={() => setConfig({ ...config, triggerMode: 'automatic' })} />

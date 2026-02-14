@@ -352,27 +352,6 @@ export default function TournamentSetup() {
                                                             />
                                                         </div>
 
-                                                        <div className={styles.optionsGrid} style={{ gridTemplateColumns: '1fr 1fr' }}>
-                                                            <div className={styles.formGroup}>
-                                                                <label className={styles.label}>Total Time to complete Quiz (Mins)</label>
-                                                                <input
-                                                                    type="number"
-                                                                    className={styles.input}
-                                                                    value={round.gameSetup?.config?.totalTime || ''}
-                                                                    onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'config', { ...(round.gameSetup?.config || {}), totalTime: e.target.value })}
-                                                                />
-                                                            </div>
-                                                            <div className={styles.formGroup}>
-                                                                <label className={styles.label}>Time for each Question (Optional Secs)</label>
-                                                                <input
-                                                                    type="number"
-                                                                    className={styles.input}
-                                                                    value={round.gameSetup?.config?.timePerQuestion || ''}
-                                                                    onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'config', { ...(round.gameSetup?.config || {}), timePerQuestion: e.target.value })}
-                                                                />
-                                                            </div>
-                                                        </div>
-
                                                         <div className={styles.formGroup}>
                                                             <label className={styles.label}>Round Media (Image/Video)</label>
                                                             <div className={styles.mediaUploadBox}>
