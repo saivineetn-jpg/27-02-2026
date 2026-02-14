@@ -1,13 +1,25 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect, useLayoutEffect } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import styles from '../styles/tournament-setup.module.css';
 import GameConfig from './GameConfig';
 
 export default function TournamentSetup() {
     const navigate = useNavigate();
+    const location = useLocation();
     const [currentStep, setCurrentStep] = useState(1);
     const [isConfiguringGame, setIsConfiguringGame] = useState(false);
     const [activeRound, setActiveRound] = useState(null);
+
+    // Handle navigation state from individual/team pages - useLayoutEffect for synchronous update
+    useLayoutEffect(() => {
+        const navState = location.state;
+        if (navState?.step) {
+            setCurrentStep(navState.step);
+        }
+        if (navState?.roundId && navState?.expandRound) {
+            setExpandedRound(navState.roundId);
+        }
+    }, [location.state]);
 
     // General Tournament Data
     const [tournamentName, setTournamentName] = useState('');
@@ -39,6 +51,7 @@ export default function TournamentSetup() {
                 config: {}
             },
             participants: {
+                type: 'individual',
                 source: 'list',
                 selected: []
             },
@@ -64,7 +77,14 @@ export default function TournamentSetup() {
         { id: 1, value: '1', unit: 'hours' }
     ]);
 
-    const [expandedRound, setExpandedRound] = useState(rounds[0].id);
+    const [expandedRound, setExpandedRound] = useState(() => {
+        // Check if we have navigation state to expand a specific round
+        const navState = location.state;
+        if (navState?.roundId && navState?.expandRound) {
+            return navState.roundId;
+        }
+        return rounds[0].id;
+    });
 
     // Navigation Helpers
     const handleNext = () => {
@@ -86,7 +106,7 @@ export default function TournamentSetup() {
                 id: newId,
                 name: `Round ${roundNumber}`,
                 gameSetup: { mode: 'existing', type: '', subType: '', resources: '', config: {} },
-                participants: { source: 'previous', selected: [] },
+                participants: { type: 'individual', source: 'previous', selected: [] },
                 inviteTemplate: { type: 'suggested', content: '' },
                 schedule: {
                     type: 'fixed',
@@ -439,15 +459,29 @@ export default function TournamentSetup() {
                                                     {/* Participants */}
                                                     <div className={styles.subSection}>
                                                         <h3 className={styles.label}><i className="fas fa-users"></i> Choose Participants / Teams</h3>
-                                                        <select
-                                                            className={styles.input}
-                                                            value={round.participants.source}
-                                                            onChange={(e) => updateRoundNested(round.id, 'participants', 'source', e.target.value)}
-                                                        >
-                                                            <option value="list">Choose from Participant List</option>
-                                                            {index > 0 && <option value="previous">Choose from Previous Round</option>}
-                                                            {index > 0 && <option value="auto">Auto Pick (Winners) from Previous Round</option>}
-                                                        </select>
+                                                        <div className={styles.formGroup}>
+                                                            <label className={styles.label}>Choose Type</label>
+                                                            <select
+                                                                className={styles.input}
+                                                                value=""
+                                                                onChange={(e) => {
+                                                                    const type = e.target.value;
+                                                                    if (type === 'individual') {
+                                                                        updateRoundNested(round.id, 'participants', 'type', 'individual');
+                                                                        navigate('/dashboard/individual', { state: { roundId: round.id } });
+                                                                    } else if (type === 'team') {
+                                                                        updateRoundNested(round.id, 'participants', 'type', 'team');
+                                                                        navigate('/dashboard/team', { state: { roundId: round.id } });
+                                                                    }
+                                                                    // Reset dropdown to placeholder
+                                                                    e.target.value = '';
+                                                                }}
+                                                            >
+                                                                <option value="" disabled>Choose Type</option>
+                                                                <option value="individual">Individual</option>
+                                                                <option value="team">Team</option>
+                                                            </select>
+                                                        </div>
                                                     </div>
 
                                                     {/* Invite Template */}

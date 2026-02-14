@@ -592,6 +592,9 @@ function RoundDetailsPanel({ round, nowMs, onUpdate }) {
   const isUpcoming = status === 'upcoming'
   const isCompleted = status === 'completed'
 
+  const [adminOpen, setAdminOpen] = useState(false)
+  const [liveMode, setLiveMode] = useState(false)
+
   const untilStart = (round.quizStartAtMs || 0) - nowMs
   const untilEnd = (round.quizEndAtMs || 0) - nowMs
 
@@ -599,8 +602,6 @@ function RoundDetailsPanel({ round, nowMs, onUpdate }) {
 
   const reg = round.registration || {}
   const regStatus = reg.open ? 'open' : 'closed'
-
-  const [adminOpen, setAdminOpen] = useState(false)
 
   const onChangeRegStatus = (open) => {
     onUpdate((r) => ({
@@ -625,6 +626,96 @@ function RoundDetailsPanel({ round, nowMs, onUpdate }) {
     }))
   }
 
+  // Mock question data for live mode
+  const mockQuestion = {
+    text: "What is the capital of France?",
+    options: [
+      { id: 'A', text: "London" },
+      { id: 'B', text: "Berlin" },
+      { id: 'C', text: "Paris", isCorrect: true },
+      { id: 'D', text: "Madrid" }
+    ],
+    hint: "Known as the City of Light"
+  }
+
+  const mockLeaderboard = [
+    { id: 1, name: "Team Alpha", score: 450 },
+    { id: 2, name: "Quiz Masters", score: 420 },
+    { id: 3, name: "Brain Busters", score: 390 },
+  ]
+
+  if (liveMode) {
+    return (
+      <div className="round-details-panel live-mode">
+        <div className="live-header">
+          <button className="exit-live-btn" onClick={() => setLiveMode(false)}>
+            <i className="fas fa-arrow-left"></i> Exit Live Mode
+          </button>
+          <div className="live-title-section">
+            <div className="live-title">{round.name} - Live</div>
+            <div className="live-subtitle">Moderator Control Panel</div>
+          </div>
+          <div className="live-badge">
+            <span className="live-dot"></span>
+            LIVE
+          </div>
+        </div>
+
+        <div className="live-content">
+          <div className="question-area">
+            <div className="current-question-badge">Current Question</div>
+            <h2 className="question-text">{mockQuestion.text}</h2>
+            
+            <div className="options-grid">
+              {mockQuestion.options.map((option) => (
+                <button key={option.id} className="option-btn">
+                  <span className="option-letter">{option.id}</span>
+                  <span className="option-text">{option.text}</span>
+                </button>
+              ))}
+            </div>
+
+            <div className="hint-box">
+              <div className="hint-header">
+                <i className="fas fa-lightbulb"></i>
+                <span>Hint Available</span>
+              </div>
+              <p>{mockQuestion.hint}</p>
+            </div>
+          </div>
+
+          <div className="controls-area">
+            <div className="control-buttons">
+              <button className="ctrl-btn orange"><i className="fas fa-lightbulb"></i> Show Clue</button>
+              <button className="ctrl-btn blue"><i className="fas fa-plus"></i> Bonus Points</button>
+              <button className="ctrl-btn red"><i className="fas fa-forward"></i> Pass Question</button>
+              <button className="ctrl-btn green"><i className="fas fa-eye"></i> Show Answer</button>
+              <button className="ctrl-btn purple"><i className="fas fa-chart-bar"></i> Show Responses</button>
+              <button className="ctrl-btn pink"><i className="fas fa-smile"></i> Result Emojis</button>
+            </div>
+
+            <div className="quick-leaderboard">
+              <h3><i className="fas fa-trophy"></i> Quick Leaderboard</h3>
+              {mockLeaderboard.map((team, idx) => (
+                <div key={team.id} className="leaderboard-row">
+                  <span className="rank">{idx + 1}</span>
+                  <span className="team">{team.name}</span>
+                  <span className="score">{team.score}</span>
+                </div>
+              ))}
+              <button className="full-lb-btn">Full Leaderboard</button>
+            </div>
+          </div>
+        </div>
+
+        <div className="live-timer-bar">
+          <div className="timer-progress"></div>
+          <span>Time Left: 30s</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="round-details-panel">
       <div className="round-details-head">
@@ -636,9 +727,16 @@ function RoundDetailsPanel({ round, nowMs, onUpdate }) {
           </div>
         </div>
 
-        <button type="button" className="admin-toggle" onClick={() => setAdminOpen((v) => !v)}>
-          {adminOpen ? 'Hide actions' : 'Admin actions'}
-        </button>
+        <div className="head-actions">
+          {(isLive || isUpcoming) && (
+            <button type="button" className="live-mode-btn" onClick={() => setLiveMode(true)}>
+              <i className="fas fa-play-circle"></i> Live Mode
+            </button>
+          )}
+          <button type="button" className="admin-toggle" onClick={() => setAdminOpen((v) => !v)}>
+            {adminOpen ? 'Hide actions' : 'Admin actions'}
+          </button>
+        </div>
       </div>
 
       <div className="round-details-grid">

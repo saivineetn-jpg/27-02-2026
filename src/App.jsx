@@ -16,6 +16,8 @@ import Contact from './pages/Contact';
 import Header from './pages/header';
 import Footer from './pages/Footer';
 import Categories from './pages/Categories';
+import Individual from './pages/individual';
+import Team from './pages/team';
 
 // Components
 import OrganisationSetupModal from './components/OrganisationSetupModal';
@@ -171,6 +173,8 @@ function App() {
         <Route path="analytics" element={<Analytics organisation={registrationData} />} />
         <Route path="archive" element={<Analytics organisation={registrationData} />} />
         <Route path="tournament-setup" element={<TournamentSetup />} />
+        <Route path="individual" element={<Individual />} />
+        <Route path="team" element={<Team />} />
         <Route path="game-setup" element={<GameConfig />} />
         <Route path="play" element={<Play />} />
         <Route path="play-admin" element={<PlayerAdmin />} />
