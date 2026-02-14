@@ -1,5 +1,6 @@
-.categoriesContainer {
+.categoryPageContainer {
   min-height: 100vh;
+<<<<<<< HEAD
   background: linear-gradient(180deg, #F5F5F5 0%, #EFEFEF 100%);
   padding: 13rem 3rem;
   display: flex;
@@ -204,11 +205,61 @@
 .comingSoonText {
   font-size: 1.3rem;
   font-weight: 600;
-  text-align: center;
-  letter-spacing: 0.5px;
-  color: #FFFFFF;
+=======
+  padding: 12rem;
+  background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
 }
 
+.header {
+  text-align: center;
+  margin-bottom: 3rem;
+  color: #0E5F3A;
+}
+
+.title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+  color: #0E5F3A;
+}
+
+.subtitle {
+  font-size: 1.2rem;
+  opacity: 0.9;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.gamesGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  max-width: 1100px;
+  margin: 0 auto;
+}
+
+
+
+.gameCard {
+  background: white;
+  border-radius: 16px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 280px;
+>>>>>>> 5ef31c4 (categories page changes)
+  text-align: center;
+  border: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+<<<<<<< HEAD
 @keyframes slideInScale {
   0% {
     opacity: 0;
@@ -218,10 +269,67 @@
     opacity: 1;
     transform: translate(-50%, -50%) scale(1);
   }
+=======
+.gameCard:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+}
+
+.gameImage {
+  width: 80px;
+  height: 80px;
+  object-fit: contain;
+  margin-bottom: 1rem;
+  border-radius: 12px;
+  background: #f5f6fa;
+  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+}
+
+.gameButton {
+  background: linear-gradient(135deg, #6d6d6d, #818181);
+  color: white;
+  border: none;
+  padding: 0.9rem 2.2rem;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: auto;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 15px rgba(14, 95, 58, 0.2);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.gameButton:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 25px rgba(14, 95, 58, 0.3);
+  background: linear-gradient(135deg, #53565A, #0E5F3A);
+}
+
+.gameTitle {
+  font-size: 1.6rem;
+  font-weight: 700;
+  margin-bottom: 0.8rem;
+  color: #2d3748;
+  text-align: center;
+  line-height: 1.2;
+}
+
+.gameDescription {
+  font-size: 1rem;
+  color: #4a5568;
+  line-height: 1.6;
+  margin-bottom: 1.8rem;
+  text-align: center;
+  max-width: 85%;
+  font-weight: 400;
+>>>>>>> 5ef31c4 (categories page changes)
 }
 
 /* Responsive Design */
 @media (max-width: 1024px) {
+<<<<<<< HEAD
   .categoryRow {
     gap: 1.5rem;
     padding: 1.5rem;
@@ -377,3 +485,31 @@
     transform: scale(1);
   }
 }
+=======
+  .gamesGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .categoryPageContainer {
+    padding: 1rem;
+  }
+  .title {
+    font-size: 2rem;
+  }
+  .subtitle {
+    font-size: 1rem;
+  }
+  .gamesGrid {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  .gameCard {
+    padding: 1.5rem;
+  }
+}
+
+
+>>>>>>> 5ef31c4 (categories page changes)

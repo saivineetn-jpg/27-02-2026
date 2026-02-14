@@ -4,7 +4,7 @@ import styles from "../styles/landing.module.css";
 const HeroSection = ({ onStart }) => (
     <section className={styles.heroSection}>
         <div className={styles.heroContainer}>
-            <h1 className={styles.heroTitle}>LifeCykul</h1>
+            {/* <h1 className={styles.heroTitle}>LifeCykul</h1> */}
             <p className={styles.heroSubtitle}>
                 360° Digital Engagement Platform
                 <br /><br />

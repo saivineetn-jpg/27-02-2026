@@ -18,6 +18,12 @@ import Footer from './pages/Footer';
 import Categories from './pages/Categories';
 import Individual from './pages/individual';
 import Team from './pages/team';
+import GamifiedLearning from './pages/GamifiedLearning';
+import ProcessGames from './pages/ProcessGames';
+import Engagement from './pages/Engagement';
+import Communication from './pages/Communication';
+import Rewards from './pages/Rewards';
+import ComingSoon from './pages/ComingSoon';
 
 // Components
 import OrganisationSetupModal from './components/OrganisationSetupModal';
@@ -135,6 +141,72 @@ function App() {
           <>
             <Header />
             <Categories />
+            <Footer />
+          </>
+        }
+      />
+
+      <Route
+        path="/gamified-learning"
+        element={
+          <>
+            <Header />
+            <GamifiedLearning />
+            <Footer />
+          </>
+        }
+      />
+
+      <Route
+        path="/process-games"
+        element={
+          <>
+            <Header />
+            <ProcessGames />
+            <Footer />
+          </>
+        }
+      />
+
+      <Route
+        path="/engagement"
+        element={
+          <>
+            <Header />
+            <Engagement />
+            <Footer />
+          </>
+        }
+      />
+
+      <Route
+        path="/communication"
+        element={
+          <>
+            <Header />
+            <Communication />
+            <Footer />
+          </>
+        }
+      />
+
+      <Route
+        path="/rewards"
+        element={
+          <>
+            <Header />
+            <Rewards />
+            <Footer />
+          </>
+        }
+      />
+
+      <Route
+        path="/coming-soon/:featureName"
+        element={
+          <>
+            <Header />
+            <ComingSoon />
             <Footer />
           </>
         }
