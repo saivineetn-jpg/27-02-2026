@@ -211,6 +211,11 @@ export default function TournamentSetup() {
     const handleSetupGame = (round) => {
         setActiveRound(round);
         setIsConfiguringGame(true);
+        // Scroll to top of dashboard content
+        const dashboardContent = document.querySelector('.dashboard-content');
+        if (dashboardContent) {
+            dashboardContent.scrollTop = 0;
+        }
     };
 
     return (
@@ -265,35 +270,13 @@ export default function TournamentSetup() {
                                         )}
                                     </div>
                                 </div>
-
-                                <div className={styles.subSection} style={{ marginTop: '2rem' }}>
-                                    <h2 className={styles.subSectionTitle}>2.2 Team Formation</h2>
-                                    <div className={styles.optionsGrid}>
-                                        <div
-                                            className={`${styles.optionCard} ${teamFormation === 'individual' ? styles.optionSelected : ''}`}
-                                            onClick={() => setTeamFormation('individual')}
-                                        >
-                                            <i className={`fas fa-user ${styles.optionIcon}`}></i>
-                                            <div className={styles.optionTitle}>Individual</div>
-                                            <div className={styles.optionDesc}>Participants compete as individuals</div>
-                                        </div>
-                                        <div
-                                            className={`${styles.optionCard} ${teamFormation === 'teams' ? styles.optionSelected : ''}`}
-                                            onClick={() => setTeamFormation('teams')}
-                                        >
-                                            <i className={`fas fa-users ${styles.optionIcon}`}></i>
-                                            <div className={styles.optionTitle}>Team Based</div>
-                                            <div className={styles.optionDesc}>Participants form teams to compete</div>
-                                        </div>
-                                    </div>
-                                </div>
                             </div>
                         )}
 
                         {/* Step 2: Round Configuration */}
                         {currentStep === 2 && (
                             <div className={styles.section}>
-                                <div className={styles.subSectionTitle}>2.3 Rounds Configuration</div>
+                                <div className={styles.subSectionTitle}>2.2 Rounds Configuration</div>
 
                                 <div className={styles.roundList}>
                                     {rounds.map((round, index) => (
@@ -384,6 +367,40 @@ export default function TournamentSetup() {
                                                             </div>
                                                         </div>
 
+                                                        {/* Choose Participants */}
+                                                        <div className={styles.subSection}>
+                                                            <h3 className={styles.label}><i className="fas fa-users"></i> Choose Participants / Teams</h3>
+                                                            <div className={styles.formGroup}>
+                                                                <label className={styles.label}>Choose Type</label>
+                                                                <select
+                                                                    className={styles.input}
+                                                                    value=""
+                                                                    onChange={(e) => {
+                                                                        const type = e.target.value;
+                                                                        if (type === 'individual') {
+                                                                            updateRoundNested(round.id, 'participants', 'type', 'individual');
+                                                                            // Scroll to top before navigation
+                                                                            const dashboardContent = document.querySelector('.dashboard-content');
+                                                                            if (dashboardContent) dashboardContent.scrollTop = 0;
+                                                                            navigate('/dashboard/individual', { state: { roundId: round.id } });
+                                                                        } else if (type === 'team') {
+                                                                            updateRoundNested(round.id, 'participants', 'type', 'team');
+                                                                            // Scroll to top before navigation
+                                                                            const dashboardContent = document.querySelector('.dashboard-content');
+                                                                            if (dashboardContent) dashboardContent.scrollTop = 0;
+                                                                            navigate('/dashboard/team', { state: { roundId: round.id } });
+                                                                        }
+                                                                        // Reset dropdown to placeholder
+                                                                        e.target.value = '';
+                                                                    }}
+                                                                >
+                                                                    <option value="" disabled>Choose Type</option>
+                                                                    <option value="individual">Individual</option>
+                                                                    <option value="team">Team</option>
+                                                                </select>
+                                                            </div>
+                                                        </div>
+
                                                         {round.gameSetup.mode === 'new' && (
                                                             <div className="p-3 bg-dark bg-opacity-25 rounded mb-3">
                                                                 <div className={styles.formGroup}>
@@ -435,34 +452,6 @@ export default function TournamentSetup() {
                                                         )}
                                                     </div>
 
-                                                    {/* Participants */}
-                                                    <div className={styles.subSection}>
-                                                        <h3 className={styles.label}><i className="fas fa-users"></i> Choose Participants / Teams</h3>
-                                                        <div className={styles.formGroup}>
-                                                            <label className={styles.label}>Choose Type</label>
-                                                            <select
-                                                                className={styles.input}
-                                                                value=""
-                                                                onChange={(e) => {
-                                                                    const type = e.target.value;
-                                                                    if (type === 'individual') {
-                                                                        updateRoundNested(round.id, 'participants', 'type', 'individual');
-                                                                        navigate('/dashboard/individual', { state: { roundId: round.id } });
-                                                                    } else if (type === 'team') {
-                                                                        updateRoundNested(round.id, 'participants', 'type', 'team');
-                                                                        navigate('/dashboard/team', { state: { roundId: round.id } });
-                                                                    }
-                                                                    // Reset dropdown to placeholder
-                                                                    e.target.value = '';
-                                                                }}
-                                                            >
-                                                                <option value="" disabled>Choose Type</option>
-                                                                <option value="individual">Individual</option>
-                                                                <option value="team">Team</option>
-                                                            </select>
-                                                        </div>
-                                                    </div>
-
                                                     {/* Invite Template */}
                                                     <div className={styles.subSection}>
                                                         <h3 className={styles.label}><i className="fas fa-envelope"></i> Create Invite Template</h3>
@@ -511,7 +500,7 @@ export default function TournamentSetup() {
                         {/* Step 3: Schedule */}
                         {currentStep === 3 && (
                             <div className={styles.section}>
-                                <h2 className={styles.subSectionTitle}>2.4 Schedule Rounds & Send Invite</h2>
+                                <h2 className={styles.subSectionTitle}>2.3 Schedule Rounds & Send Invite</h2>
 
                                 {rounds.map((round) => (
                                     <div key={round.id} className={styles.roundScheduleCard}>

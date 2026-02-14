@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 
-// Pages - matching your lowercase/uppercase file names from the screenshot
+// Pages
 import Home from './pages/landing';
 import Login from './pages/Login';
 import TournamentDashboard from './pages/TournamentDashboard';
@@ -27,15 +27,18 @@ import ComingSoon from './pages/ComingSoon';
 
 // Components
 import OrganisationSetupModal from './components/OrganisationSetupModal';
+import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
 
 // Styles
 import './App.css';
 
 function App() {
   const navigate = useNavigate();
+
   const [registrationData, setRegistrationData] = useState(null);
   const [configuredRounds, setConfiguredRounds] = useState([]);
   const [hasAnyScheduledRound, setHasAnyScheduledRound] = useState(false);
+
   const [userRole, setUserRole] = useState(() => {
     try {
       return localStorage.getItem('userRole') || '';
@@ -48,13 +51,13 @@ function App() {
     return userRole === 'player' ? 'play' : 'analytics';
   }, [userRole]);
 
-  // Navigation Handlers
+  // Navigation handlers
   const handleGetStarted = () => navigate('/login');
   const handleLogin = () => navigate('/login');
   const handleSignup = () => navigate('/login');
-  const handleBackToHome = () => navigate('/'); // Renamed from handleBackToLanding for consistency
+  const handleBackToHome = () => navigate('/');
 
-  // Logic Handlers
+  // Logic handlers
   const handleOrganisationUpdate = (updatedOrg) => {
     setRegistrationData(prev => ({
       ...(prev || {}),
@@ -63,12 +66,15 @@ function App() {
   };
 
   const handleRoundConfigured = (roundId) => {
-    setConfiguredRounds(prev => (prev.includes(roundId) ? prev : [...prev, roundId]));
+    setConfiguredRounds(prev =>
+      prev.includes(roundId) ? prev : [...prev, roundId]
+    );
   };
 
   const handleLoginSuccess = (user) => {
     const nextRole = user?.role || '';
     setUserRole(nextRole);
+
     setRegistrationData({
       admin: {
         name: user?.name || user?.email?.split('@')?.[0] || 'Admin',
@@ -78,187 +84,195 @@ function App() {
       organisationLogo: null,
       participants: []
     });
+
     navigate(nextRole === 'player' ? '/dashboard/play' : '/dashboard');
   };
 
-  const isOrgSetupComplete = !!registrationData?.organisationName && (registrationData?.participants?.length || 0) > 0;
-  const isTournamentSetupComplete = configuredRounds.includes(1) && configuredRounds.includes(2);
+  const isOrgSetupComplete =
+    !!registrationData?.organisationName &&
+    (registrationData?.participants?.length || 0) > 0;
+
+  const isTournamentSetupComplete =
+    configuredRounds.includes(1) && configuredRounds.includes(2);
 
   return (
-    <Routes>
-      {/* Root Route: This is what shows when the server starts */}
-      <Route
-        path="/"
-        element={
-          <>
-            <Header />
-            <Home
-              onGetStarted={handleGetStarted}
-              onLogin={handleLogin}
-              onSignup={handleSignup}
-            />
-            <Footer />
-          </>
-        }
-      />
+    <>
+      {/* Scroll to top on every route change */}
+      <ScrollToTop />
 
-      <Route
-        path="/contact"
-        element={
-          <>
-            <Header />
-            <Contact />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/games"
-        element={
-          <>
-            <Header />
-            <Games />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/login"
-        element={
-          <Login
-            onLoginSuccess={handleLoginSuccess}
-            onBackToHome={handleBackToHome}
-            onGoToSignup={handleSignup}
-          />
-        }
-      />
-
-      <Route
-        path="/categories"
-        element={
-          <>
-            <Header />
-            <Categories />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/gamified-learning"
-        element={
-          <>
-            <Header />
-            <GamifiedLearning />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/process-games"
-        element={
-          <>
-            <Header />
-            <ProcessGames />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/engagement"
-        element={
-          <>
-            <Header />
-            <Engagement />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/communication"
-        element={
-          <>
-            <Header />
-            <Communication />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/rewards"
-        element={
-          <>
-            <Header />
-            <Rewards />
-            <Footer />
-          </>
-        }
-      />
-
-      <Route
-        path="/coming-soon/:featureName"
-        element={
-          <>
-            <Header />
-            <ComingSoon />
-            <Footer />
-          </>
-        }
-      />
-
-      {/* Protected/Dashboard Routes */}
-      <Route
-        path="/dashboard"
-        element={
-          <TournamentDashboard
-            organisation={registrationData}
-            configuredRounds={configuredRounds}
-            hasAnyScheduledRound={hasAnyScheduledRound}
-            isOrgSetupComplete={isOrgSetupComplete}
-            isTournamentSetupComplete={isTournamentSetupComplete}
-            onOrganisationUpdate={handleOrganisationUpdate}
-            onBack={handleBackToHome}
-            userRole={userRole}
-          />
-        }
-      >
-        {/* Redirect /dashboard to role-based landing page */}
-        <Route index element={<Navigate to={dashboardIndexRedirect} replace />} />
+      <Routes>
+        {/* Public Routes */}
+        <Route
+          path="/"
+          element={
+            <>
+              <Header />
+              <Home
+                onGetStarted={handleGetStarted}
+                onLogin={handleLogin}
+                onSignup={handleSignup}
+              />
+              <Footer />
+            </>
+          }
+        />
 
         <Route
-          path="organisation"
+          path="/contact"
           element={
-            <OrganisationSetupModal
-              embedded
-              organisation={registrationData}
-              onClose={() => { }}
-              onSave={handleOrganisationUpdate}
+            <>
+              <Header />
+              <Contact />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/games"
+          element={
+            <>
+              <Header />
+              <Games />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/categories"
+          element={
+            <>
+              <Header />
+              <Categories />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/gamified-learning"
+          element={
+            <>
+              <Header />
+              <GamifiedLearning />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/process-games"
+          element={
+            <>
+              <Header />
+              <ProcessGames />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/engagement"
+          element={
+            <>
+              <Header />
+              <Engagement />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/communication"
+          element={
+            <>
+              <Header />
+              <Communication />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/rewards"
+          element={
+            <>
+              <Header />
+              <Rewards />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/coming-soon/:featureName"
+          element={
+            <>
+              <Header />
+              <ComingSoon />
+              <Footer />
+            </>
+          }
+        />
+
+        <Route
+          path="/login"
+          element={
+            <Login
+              onLoginSuccess={handleLoginSuccess}
+              onBackToHome={handleBackToHome}
+              onGoToSignup={handleSignup}
             />
           }
         />
-        <Route path="analytics" element={<Analytics organisation={registrationData} />} />
-        <Route path="archive" element={<Analytics organisation={registrationData} />} />
-        <Route path="tournament-setup" element={<TournamentSetup />} />
-        <Route path="individual" element={<Individual />} />
-        <Route path="team" element={<Team />} />
-        <Route path="game-setup" element={<GameConfig />} />
-        <Route path="play" element={<Play />} />
-        <Route path="play-admin" element={<PlayerAdmin />} />
-        <Route path="resources/question-bank" element={<QuestionBank />} />
-      </Route>
 
-      {/* Fallback Redirects */}
-      <Route path="/results" element={<Navigate to="/dashboard/analytics" replace />} />
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
-    
-    
+        {/* Dashboard Routes */}
+        <Route
+          path="/dashboard"
+          element={
+            <TournamentDashboard
+              organisation={registrationData}
+              configuredRounds={configuredRounds}
+              hasAnyScheduledRound={hasAnyScheduledRound}
+              isOrgSetupComplete={isOrgSetupComplete}
+              isTournamentSetupComplete={isTournamentSetupComplete}
+              onOrganisationUpdate={handleOrganisationUpdate}
+              onBack={handleBackToHome}
+              userRole={userRole}
+            />
+          }
+        >
+          <Route index element={<Navigate to={dashboardIndexRedirect} replace />} />
+
+          <Route
+            path="organisation"
+            element={
+              <OrganisationSetupModal
+                embedded
+                organisation={registrationData}
+                onClose={() => {}}
+                onSave={handleOrganisationUpdate}
+              />
+            }
+          />
+
+          <Route path="analytics" element={<Analytics organisation={registrationData} />} />
+          <Route path="archive" element={<Analytics organisation={registrationData} />} />
+          <Route path="tournament-setup" element={<TournamentSetup />} />
+          <Route path="individual" element={<Individual />} />
+          <Route path="team" element={<Team />} />
+          <Route path="game-setup" element={<GameConfig />} />
+          <Route path="play" element={<Play />} />
+          <Route path="play-admin" element={<PlayerAdmin />} />
+          <Route path="resources/question-bank" element={<QuestionBank />} />
+        </Route>
+
+        {/* Fallback Routes */}
+        <Route path="/results" element={<Navigate to="/dashboard/analytics" replace />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
 

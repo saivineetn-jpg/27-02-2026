@@ -76,6 +76,13 @@ export default function TournamentDashboard({
     }, [location.pathname, navigate, userRole]);
 
     const menuItems = [
+            {
+                    id: 'analytics',
+                    label: 'Dashboard',
+                    icon: 'fas fa-chart-line',
+                    action: () => navigate('/dashboard/analytics'),
+                    status: 'active'
+         },
         {
             id: 'organisation',
             label: 'Organization',
@@ -126,12 +133,13 @@ export default function TournamentDashboard({
                     action: () => navigate(userRole === 'player' ? '/dashboard/play' : '/dashboard/play-admin'),
                     status: 'active'
                 },
-                {
-                    id: 'analytics',
+            
+                 {
+                    id: 'Dashboard',
                     label: 'Results & Analytics',
-                    icon: 'fas fa-chart-bar',
+                    icon: 'fas fa-chart-line',
                     action: () => navigate('/dashboard/analytics'),
-                    status: 'active'
+                    status: 'disabled'
                 },
                 {
                     id: 'notifications',

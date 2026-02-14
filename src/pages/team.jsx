@@ -184,9 +184,16 @@ export default function Team() {
 
     return (
         <div className={styles.container}>
-            <div className={styles.header}>
-                <h1 className={styles.title}>Form Teams</h1>
-                <p className={styles.subtitle}>Filter participants and create teams</p>
+            <div className={`${styles.header} ${styles.headerRow}`}>
+                <div>
+                    <h1 className={styles.title}>Form Teams</h1>
+                    <p className={styles.subtitle}>Filter participants and create teams</p>
+                </div>
+                {!showTeamForm && filteredParticipants.length > 0 && (
+                    <button className={styles.btnPrimary} onClick={handleFormTeamClick}>
+                        <i className="fas fa-users"></i> Form a Team
+                    </button>
+                )}
             </div>
 
             {/* Filters */}
@@ -261,12 +268,6 @@ export default function Team() {
                             </div>
                         ))}
                     </div>
-                )}
-
-                {!showTeamForm && filteredParticipants.length > 0 && (
-                    <button className={styles.btnPrimary} onClick={handleFormTeamClick}>
-                        <i className="fas fa-users"></i> Form a Team
-                    </button>
                 )}
             </div>
 
