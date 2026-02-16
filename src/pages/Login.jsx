@@ -12,7 +12,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
         const params = new URLSearchParams(location.search || '')
         const type = (params.get('type') || '').toLowerCase()
         if (type === 'admin') setMobile('9999999991')
-        if (type === 'player') setMobile('9999999991')
+        if (type === 'player') setMobile('8888888881')
     }, [location.search])
 
     const handleSubmit = async (e) => {
@@ -44,12 +44,14 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
             //     throw new Error(message)
             // }
 
+            const trimmedMobile = (mobile || '').trim()
+            const isPlayerLogin = trimmedMobile === '8888888881'
             const data = {
                 status: 'success',
-                role_id: 1,
-                role_name: 'admin',
+                role_id: isPlayerLogin ? 2 : 1,
+                role_name: isPlayerLogin ? 'player' : 'admin',
                 token: { access: 'mock-access-token', refresh: 'mock-refresh-token' },
-                phone: (mobile || '').trim(),
+                phone: trimmedMobile,
             }
 
             const access = data?.token?.access

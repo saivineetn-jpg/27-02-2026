@@ -75,7 +75,7 @@ export default function Home() {
             <div className={styles.heroContainer}>
               <div className={styles.heroBadge}>Welcome to LifeCykul</div>
               <h1 className={styles.heroTitle}>
-                360° Digital Engagement Platform
+                Transforming Engagement into impact
               </h1>
               <p className={styles.heroSubtitle}>
                 Connecting <span className={styles.heroHighlight}>Employees</span> 
