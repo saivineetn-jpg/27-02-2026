@@ -4,16 +4,16 @@ import styles from '../styles/team.module.css';
 
 // Mock participants data (same as before)
 const mockParticipants = [
-    { id: 1, name: 'John Doe', email: 'john@company.com', organization: 'Org A', department: 'Engineering', designation: 'Developer' },
-    { id: 2, name: 'Jane Smith', email: 'jane@company.com', organization: 'Org A', department: 'Engineering', designation: 'Senior Developer' },
-    { id: 3, name: 'Bob Wilson', email: 'bob@company.com', organization: 'Org A', department: 'Marketing', designation: 'Manager' },
-    { id: 4, name: 'Alice Brown', email: 'alice@company.com', organization: 'Org B', department: 'Sales', designation: 'Executive' },
-    { id: 5, name: 'Charlie Davis', email: 'charlie@company.com', organization: 'Org B', department: 'Engineering', designation: 'Junior Developer' },
-    { id: 6, name: 'Diana Evans', email: 'diana@company.com', organization: 'Org C', department: 'HR', designation: 'Director' },
-    { id: 7, name: 'Frank Green', email: 'frank@company.com', organization: 'Org C', department: 'Marketing', designation: 'Specialist' },
-    { id: 8, name: 'Grace Hall', email: 'grace@company.com', organization: 'Org A', department: 'Sales', designation: 'Manager' },
-    { id: 9, name: 'Henry King', email: 'henry@company.com', organization: 'Org B', department: 'Engineering', designation: 'Developer' },
-    { id: 10, name: 'Ivy Lee', email: 'ivy@company.com', organization: 'Org C', department: 'Sales', designation: 'Executive' },
+    { id: 1, name: 'John Doe', email: 'john@company.com', organization: 'Org A', department: 'Engineering', designation: 'Developer', location: 'New York', expertiseSubjects: 'JavaScript, React' },
+    { id: 2, name: 'Jane Smith', email: 'jane@company.com', organization: 'Org A', department: 'Engineering', designation: 'Senior Developer', location: 'London', expertiseSubjects: 'Python, Data Science' },
+    { id: 3, name: 'Bob Wilson', email: 'bob@company.com', organization: 'Org A', department: 'Marketing', designation: 'Manager', location: 'New York', expertiseSubjects: 'Marketing Strategy' },
+    { id: 4, name: 'Alice Brown', email: 'alice@company.com', organization: 'Org B', department: 'Sales', designation: 'Executive', location: 'Singapore', expertiseSubjects: 'Sales, CRM' },
+    { id: 5, name: 'Charlie Davis', email: 'charlie@company.com', organization: 'Org B', department: 'Engineering', designation: 'Junior Developer', location: 'London', expertiseSubjects: 'Java, Spring' },
+    { id: 6, name: 'Diana Evans', email: 'diana@company.com', organization: 'Org C', department: 'HR', designation: 'Director', location: 'Singapore', expertiseSubjects: 'HR Management' },
+    { id: 7, name: 'Frank Green', email: 'frank@company.com', organization: 'Org C', department: 'Marketing', designation: 'Specialist', location: 'New York', expertiseSubjects: 'Digital Marketing' },
+    { id: 8, name: 'Grace Hall', email: 'grace@company.com', organization: 'Org A', department: 'Sales', designation: 'Manager', location: 'London', expertiseSubjects: 'B2B Sales' },
+    { id: 9, name: 'Henry King', email: 'henry@company.com', organization: 'Org B', department: 'Engineering', designation: 'Developer', location: 'Singapore', expertiseSubjects: 'Node.js, Express' },
+    { id: 10, name: 'Ivy Lee', email: 'ivy@company.com', organization: 'Org C', department: 'Sales', designation: 'Executive', location: 'New York', expertiseSubjects: 'Enterprise Sales' },
 ];
 
 export default function Team() {
@@ -24,7 +24,9 @@ export default function Team() {
     const [filters, setFilters] = useState({
         organization: '',
         department: '',
-        designation: ''
+        designation: '',
+        location: '',
+        expertiseSubjects: ''
     });
 
     // Configuration is now visible by default
@@ -41,13 +43,17 @@ export default function Team() {
     const organizations = useMemo(() => [...new Set(mockParticipants.map(p => p.organization))], []);
     const departments = useMemo(() => [...new Set(mockParticipants.map(p => p.department))], []);
     const designations = useMemo(() => [...new Set(mockParticipants.map(p => p.designation))], []);
+    const locations = useMemo(() => [...new Set(mockParticipants.map(p => p.location))], []);
+    const expertiseSubjectsList = useMemo(() => [...new Set(mockParticipants.map(p => p.expertiseSubjects))], []);
 
     const filteredParticipants = useMemo(() => {
         return mockParticipants.filter(p => {
             const matchOrg = !filters.organization || p.organization === filters.organization;
             const matchDept = !filters.department || p.department === filters.department;
             const matchDesig = !filters.designation || p.designation === filters.designation;
-            return matchOrg && matchDept && matchDesig;
+            const matchLoc = !filters.location || p.location === filters.location;
+            const matchExp = !filters.expertiseSubjects || p.expertiseSubjects === filters.expertiseSubjects;
+            return matchOrg && matchDept && matchDesig && matchLoc && matchExp;
         });
     }, [filters]);
 
@@ -219,6 +225,27 @@ export default function Team() {
                         <select className={styles.input} value={filters.department} onChange={(e) => handleFilterChange('department', e.target.value)}>
                             <option value="">All Departments</option>
                             {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
+                        </select>
+                    </div>
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>Designation</label>
+                        <select className={styles.input} value={filters.designation} onChange={(e) => handleFilterChange('designation', e.target.value)}>
+                            <option value="">All Designations</option>
+                            {designations.map(desig => <option key={desig} value={desig}>{desig}</option>)}
+                        </select>
+                    </div>
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>Location</label>
+                        <select className={styles.input} value={filters.location} onChange={(e) => handleFilterChange('location', e.target.value)}>
+                            <option value="">All Locations</option>
+                            {locations.map(loc => <option key={loc} value={loc}>{loc}</option>)}
+                        </select>
+                    </div>
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>Expertise Subjects</label>
+                        <select className={styles.input} value={filters.expertiseSubjects} onChange={(e) => handleFilterChange('expertiseSubjects', e.target.value)}>
+                            <option value="">All Expertise</option>
+                            {expertiseSubjectsList.map(exp => <option key={exp} value={exp}>{exp}</option>)}
                         </select>
                     </div>
                 </div>

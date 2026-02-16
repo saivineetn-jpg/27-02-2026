@@ -127,23 +127,57 @@ export default function PlayerAdmin() {
   }
 
   const [liveMode, setLiveMode] = useState(false)
+  const [audienceMode, setAudienceMode] = useState(false)
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0)
 
-  const mockQuestion = {
-    text: "What is the capital of France?",
-    options: [
-      { id: 'A', text: "London" },
-      { id: 'B', text: "Berlin" },
-      { id: 'C', text: "Paris", isCorrect: true },
-      { id: 'D', text: "Madrid" }
-    ],
-    hint: "Known as the City of Light"
-  }
+  const mockQuestions = [
+    {
+      text: "What is the capital of France?",
+      options: [
+        { id: 'A', text: "London" },
+        { id: 'B', text: "Berlin" },
+        { id: 'C', text: "Paris", isCorrect: true },
+        { id: 'D', text: "Madrid" }
+      ],
+      hint: "Known as the City of Light"
+    },
+    {
+      text: "Which planet is known as the Red Planet?",
+      options: [
+        { id: 'A', text: "Venus" },
+        { id: 'B', text: "Mars", isCorrect: true },
+        { id: 'C', text: "Jupiter" },
+        { id: 'D', text: "Saturn" }
+      ],
+      hint: "Named after the Roman god of war"
+    },
+    {
+      text: "What is the largest ocean on Earth?",
+      options: [
+        { id: 'A', text: "Atlantic Ocean" },
+        { id: 'B', text: "Indian Ocean" },
+        { id: 'C', text: "Pacific Ocean", isCorrect: true },
+        { id: 'D', text: "Arctic Ocean" }
+      ],
+      hint: "Covers about 30% of Earth's surface"
+    }
+  ]
 
   const mockLeaderboard = [
     { id: 1, name: "Team Alpha", score: 450 },
     { id: 2, name: "Quiz Masters", score: 420 },
     { id: 3, name: "Brain Busters", score: 390 },
   ]
+
+  const currentMockQuestion = mockQuestions[currentQuestionIndex]
+
+  const goToPreviousQuestion = () => {
+    setCurrentQuestionIndex(prev => Math.max(0, prev - 1))
+  }
+
+  const goToNextQuestion = () => {
+    setCurrentQuestionIndex(prev => Math.min(mockQuestions.length - 1, prev + 1))
+  }
 
   if (!selectedRound) return null
 
@@ -168,6 +202,20 @@ export default function PlayerAdmin() {
               <div className="live-title">{selectedRound?.title || 'Round'} - Live</div>
               <div className="live-subtitle">Moderator Control Panel</div>
             </div>
+            <div className="live-mode-toggle">
+              <button 
+                className={`mode-btn ${!audienceMode ? 'active' : ''}`}
+                onClick={() => setAudienceMode(false)}
+              >
+                Competition Mode
+              </button>
+              <button 
+                className={`mode-btn ${audienceMode ? 'active' : ''}`}
+                onClick={() => setAudienceMode(true)}
+              >
+                Audience Mode
+              </button>
+            </div>
             <div className="live-badge">
               <span className="live-dot"></span>
               LIVE
@@ -176,11 +224,29 @@ export default function PlayerAdmin() {
 
           <div className="live-content">
             <div className="question-area">
-              <div className="current-question-badge">Current Question</div>
-              <h2 className="question-text">{mockQuestion.text}</h2>
+              <div className="question-nav-header">
+                <div className="current-question-badge">Current Question {currentQuestionIndex + 1}/{mockQuestions.length}</div>
+                <div className="question-nav-buttons">
+                  <button 
+                    className="nav-btn prev-btn" 
+                    onClick={goToPreviousQuestion}
+                    disabled={currentQuestionIndex === 0}
+                  >
+                    <i className="fas fa-chevron-left"></i> Previous
+                  </button>
+                  <button 
+                    className="nav-btn next-btn" 
+                    onClick={goToNextQuestion}
+                    disabled={currentQuestionIndex === mockQuestions.length - 1}
+                  >
+                    Next <i className="fas fa-chevron-right"></i>
+                  </button>
+                </div>
+              </div>
+              <h2 className="question-text">{currentMockQuestion.text}</h2>
               
               <div className="options-grid">
-                {mockQuestion.options.map((option) => (
+                {currentMockQuestion.options.map((option) => (
                   <button key={option.id} className="option-btn">
                     <span className="option-letter">{option.id}</span>
                     <span className="option-text">{option.text}</span>
@@ -193,7 +259,7 @@ export default function PlayerAdmin() {
                   <i className="fas fa-lightbulb"></i>
                   <span>Hint Available</span>
                 </div>
-                <p>{mockQuestion.hint}</p>
+                <p>{currentMockQuestion.hint}</p>
               </div>
             </div>
 
