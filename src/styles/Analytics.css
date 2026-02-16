@@ -1258,7 +1258,7 @@ body {
 }
 
 .live-mode-btn {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
   border: none;
   border-radius: 30px;
   padding: 0.5rem 1rem;
@@ -1275,7 +1275,7 @@ body {
 
 .live-mode-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
 }
 
 @keyframes pulse {
@@ -1285,8 +1285,8 @@ body {
 
 /* Live Mode Panel */
 .round-details-panel.live-mode {
-  background: linear-gradient(135deg, rgba(88, 28, 135, 0.9) 0%, rgba(67, 20, 102, 0.95) 100%);
-  border: 2px solid rgba(139, 92, 246, 0.5);
+  background: linear-gradient(135deg, rgba(30, 41, 59, 0.95) 0%, rgba(15, 23, 42, 0.98) 100%);
+  border: 2px solid rgba(59, 130, 246, 0.4);
   padding: 1.5rem;
 }
 
@@ -1337,7 +1337,7 @@ body {
 }
 
 .live-badge {
-  background: #ef4444;
+  background: #3b82f6;
   border-radius: 999px;
   padding: 0.4rem 0.75rem;
   font-size: 0.75rem;
@@ -1374,7 +1374,7 @@ body {
 }
 
 .current-question-badge {
-  background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
   border-radius: 999px;
   padding: 0.4rem 0.875rem;
   font-size: 0.7rem;
@@ -1440,8 +1440,8 @@ body {
 }
 
 .hint-box {
-  background: rgba(245, 158, 11, 0.15);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  background: rgba(59, 130, 246, 0.15);
+  border: 1px solid rgba(59, 130, 246, 0.4);
   border-radius: 14px;
   padding: 1rem;
 }
@@ -1450,14 +1450,14 @@ body {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: #fbbf24;
+  color: #60a5fa;
   font-weight: 600;
   font-size: 0.8rem;
   margin-bottom: 0.4rem;
 }
 
 .hint-box p {
-  color: #fde68a;
+  color: #93c5fd;
   font-size: 0.9rem;
   margin: 0;
 }
@@ -1475,27 +1475,33 @@ body {
 }
 
 .ctrl-btn.orange {
-  background: linear-gradient(90deg, #f59e0b, #d97706);
+  background: linear-gradient(90deg, #2563eb, #1d4ed8);
+  color: white;
 }
 
 .ctrl-btn.blue {
-  background: linear-gradient(90deg, #3b82f6, #2563eb);
+  background: linear-gradient(90deg, #2563eb, #1d4ed8);
+  color: white;
 }
 
 .ctrl-btn.red {
-  background: linear-gradient(90deg, #ef4444, #dc2626);
+  background: linear-gradient(90deg, #60a5fa, #3b82f6);
+  color: white;
 }
 
 .ctrl-btn.green {
-  background: linear-gradient(90deg, #10b981, #059669);
+  background: linear-gradient(90deg, #1d4ed8, #1e40af);
+  color: white;
 }
 
 .ctrl-btn.purple {
-  background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+  background: linear-gradient(90deg, #93c5fd, #60a5fa);
+  color: white;
 }
 
 .ctrl-btn.pink {
-  background: linear-gradient(90deg, #ec4899, #db2777);
+  background: linear-gradient(90deg, #bfdbfe, #93c5fd);
+  color: white;
 }
 
 .quick-leaderboard {
@@ -1512,7 +1518,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  color: #fbbf24;
+  color: #60a5fa;
 }
 
 .leaderboard-row {
@@ -1544,13 +1550,13 @@ body {
 
 .leaderboard-row .score {
   font-weight: 700;
-  color: #a5b4fc;
+  color: #60a5fa;
   font-size: 0.875rem;
 }
 
 .full-lb-btn {
   width: 100%;
-  background: linear-gradient(90deg, #7c3aed, #a855f7);
+  background: linear-gradient(90deg, #3b82f6, #2563eb);
   border: none;
   border-radius: 10px;
   padding: 0.75rem;
@@ -1562,7 +1568,7 @@ body {
 
 .full-lb-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(124, 58, 237, 0.3);
+  box-shadow: 0 8px 20px rgba(59, 130, 246, 0.3);
 }
 
 .live-timer-bar {
@@ -1583,7 +1589,7 @@ body {
   top: 0;
   bottom: 0;
   width: 60%;
-  background: linear-gradient(90deg, #8b5cf6, #ec4899);
+  background: linear-gradient(90deg, #3b82f6, #0ea5e9);
   opacity: 0.3;
 }
 

@@ -1,25 +1,25 @@
 .categoryPageContainer {
   min-height: 100vh;
-  padding: 12rem;
+  padding: 8rem 2rem;
   background: linear-gradient(135deg, #ffffff 0%, #ffffff 100%);
 }
 
 .header {
   text-align: center;
-  margin-bottom: 3rem;
+  margin-bottom: 2rem;
   color: #0E5F3A;
 }
 
 .title {
-  font-size: 3rem;
+  font-size: 2.5rem;
   font-weight: 700;
-  margin-bottom: 1rem;
+  margin-bottom: 0.8rem;
   text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
   color: #0E5F3A;
 }
 
 .subtitle {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   opacity: 0.9;
   max-width: 600px;
   margin: 0 auto;
@@ -28,25 +28,25 @@
 .gamesGrid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 2rem;
-  max-width: 1100px;
+  gap: 1.5rem;
+  max-width: 1200px;
   margin: 0 auto;
 }
 
 .gameCard {
   background: white;
   border-radius: 16px;
-  padding: 2.5rem 2rem;
+  padding: 2rem 1.5rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   position: relative;
   overflow: hidden;
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
-  justify-content: center;
-  min-height: 280px;
-  text-align: center;
+  justify-content: space-between;
+  min-height: 240px;
+  text-align: left;
   border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
@@ -55,18 +55,41 @@
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
 }
 
+.leftImage {
+  flex: 0 0 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.imageContainer {
+  width: 120px;
+  height: 150px;
+  /* background: linear-gradient(135deg, #FFE5B4, #FFD700); */
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4px 16px rgba(255, 215, 0, 0.2);
+}
+
 .gameImage {
-  width: 80px;
-  height: 80px;
-  object-fit: contain;
-  margin-bottom: 1rem;
-  border-radius: 12px;
-  background: #f5f6fa;
-  box-shadow: 0 4px 16px rgba(102, 126, 234, 0.08);
+  font-size: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.rightContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin-left: 2rem;
 }
 
 .gameButton {
-  background: linear-gradient(135deg, #6d6d6d, #818181);
+  background:  #00A63F;
   color: white;
   border: none;
   padding: 0.9rem 2.2rem;
@@ -79,20 +102,21 @@
   box-shadow: 0 4px 15px rgba(14, 95, 58, 0.2);
   text-transform: uppercase;
   letter-spacing: 0.5px;
+  align-self: flex-start;
 }
 
-.gameButton:hover {
+/* .gameButton:hover {
   transform: translateY(-2px);
   box-shadow: 0 8px 25px rgba(14, 95, 58, 0.3);
   background: linear-gradient(135deg, #53565A, #0E5F3A);
-}
+} */
 
 .gameTitle {
   font-size: 1.6rem;
   font-weight: 700;
   margin-bottom: 0.8rem;
   color: #2d3748;
-  text-align: center;
+  text-align: left;
   line-height: 1.2;
 }
 
@@ -101,22 +125,170 @@
   color: #4a5568;
   line-height: 1.6;
   margin-bottom: 1.8rem;
-  text-align: center;
-  max-width: 85%;
+  text-align: left;
+  max-width: 100%;
   font-weight: 400;
 }
 
 /* Responsive Design */
-@media (max-width: 1024px) {
+/* Handle zoom levels and different screen sizes */
+
+/* Very large screens and zoom out levels */
+@media (min-width: 1600px), (max-height: 700px) {
+  .categoryPageContainer {
+    padding: 9rem 2rem;
+  }
   .gamesGrid {
-    grid-template-columns: repeat(2, 1fr);
+    max-width: 1400px;
     gap: 1.5rem;
+  }
+  .gameCard {
+    min-height: 220px;
+    padding: 1.8rem 1.5rem;
+  }
+  .title {
+    font-size: 2.8rem;
   }
 }
 
-@media (max-width: 768px) {
+/* Large screens and 150% zoom equivalent */
+@media (max-width: 1599px) and (min-width: 1200px) {
   .categoryPageContainer {
-    padding: 1rem;
+    padding: 8rem 1.5rem;
+  }
+  .gamesGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.2rem;
+    max-width: 1100px;
+  }
+  .gameCard {
+    min-height: 200px;
+    padding: 1.5rem 1.2rem;
+  }
+  .title {
+    font-size: 2.2rem;
+  }
+  .gameTitle {
+    font-size: 1.2rem;
+  }
+  .gameDescription {
+    font-size: 0.85rem;
+    margin-bottom: 1.2rem;
+  }
+  .gameButton {
+    padding: 0.7rem 1.8rem;
+    font-size: 0.85rem;
+  }
+  .leftImage {
+    flex: 0 0 90px;
+  }
+  .imageContainer {
+    width: 65px;
+    height: 65px;
+  }
+  .gameImage {
+    font-size: 2rem;
+  }
+  .rightContent {
+    margin-left: 1.2rem;
+  }
+}
+
+/* Medium-large screens and 125% zoom equivalent */
+@media (max-width: 1199px) and (min-width: 900px) {
+  .categoryPageContainer {
+    padding: 4rem 1.2rem;
+  }
+  .gamesGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    max-width: 1000px;
+  }
+  .gameCard {
+    min-height: 180px;
+    padding: 1.2rem 1rem;
+  }
+  .title {
+    font-size: 2rem;
+  }
+  .gameTitle {
+    font-size: 1.1rem;
+  }
+  .gameDescription {
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+  }
+  .gameButton {
+    padding: 0.6rem 1.5rem;
+    font-size: 0.8rem;
+  }
+  .leftImage {
+    flex: 0 0 80px;
+  }
+  .imageContainer {
+    width: 60px;
+    height: 60px;
+  }
+  .gameImage {
+    font-size: 1.8rem;
+  }
+  .rightContent {
+    margin-left: 1rem;
+  }
+}
+
+/* Medium screens and 110% zoom equivalent */
+@media (max-width: 899px) and (min-width: 769px) {
+  .categoryPageContainer {
+    padding: 3rem 1rem;
+  }
+  .header {
+    margin-bottom: 1.5rem;
+  }
+  .title {
+    font-size: 1.8rem;
+  }
+  .subtitle {
+    font-size: 1rem;
+  }
+  .gamesGrid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.8rem;
+    max-width: 900px;
+  }
+  .gameCard {
+    min-height: 160px;
+    padding: 1rem 0.8rem;
+  }
+  .gameTitle {
+    font-size: 1rem;
+  }
+  .gameDescription {
+    font-size: 0.75rem;
+  }
+  .leftImage {
+    flex: 0 0 70px;
+  }
+  .imageContainer {
+    width: 50px;
+    height: 50px;
+  }
+  .gameImage {
+    font-size: 1.5rem;
+  }
+  .rightContent {
+    margin-left: 0.8rem;
+  }
+}
+
+/* Tablets and small desktops */
+@media (max-width: 768px) and (min-width: 641px) {
+  .categoryPageContainer {
+    padding: 2rem 1rem;
+    padding: 1.5rem 1rem;
+  }
+  .header {
+    margin-bottom: 1.5rem;
   }
   .title {
     font-size: 2rem;
@@ -125,11 +297,116 @@
     font-size: 1rem;
   }
   .gamesGrid {
-    grid-template-columns: 1fr;
-    gap: 1.5rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+    max-width: 700px;
   }
   .gameCard {
-    padding: 1.5rem;
+    min-height: 180px;
+    padding: 1.3rem 0.9rem;
+    flex-direction: row;
+    align-items: center;
+  }
+  .gameCard:nth-child(5) {
+    grid-column: span 2;
+    max-width: 300px;
+    margin: 0 auto;
+  }
+  .gameTitle {
+    font-size: 1.2rem;
+  }
+  .gameDescription {
+    font-size: 0.85rem;
   }
 }
 
+/* Large phones */
+@media (max-width: 640px) and (min-width: 481px) {
+  .categoryPageContainer {
+    padding: 1rem 0.8rem;
+  }
+  .header {
+    margin-bottom: 1.2rem;
+  }
+  .title {
+    font-size: 1.8rem;
+    margin-bottom: 0.8rem;
+  }
+  .subtitle {
+    font-size: 0.95rem;
+  }
+  .gamesGrid {
+    grid-template-columns: 1fr;
+    gap: 0.8rem;
+    max-width: 400px;
+  }
+  .gameCard {
+    min-height: 140px;
+    padding: 1.2rem 1rem;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    align-items: center;
+  }
+  .gameTitle {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  .gameDescription {
+    font-size: 0.85rem;
+    margin-bottom: 1rem;
+    max-width: 100%;
+  }
+  .gameButton {
+    padding: 0.7rem 1.5rem;
+    font-size: 0.9rem;
+    margin-top: 0;
+    margin-left: auto;
+  }
+}
+
+/* Small phones */
+@media (max-width: 480px) {
+  .categoryPageContainer {
+    padding: 0.8rem 0.5rem;
+  }
+  .header {
+    margin-bottom: 1rem;
+  }
+  .title {
+    font-size: 1.5rem;
+    margin-bottom: 0.6rem;
+  }
+  .subtitle {
+    font-size: 0.85rem;
+  }
+  .gamesGrid {
+    grid-template-columns: 1fr;
+    gap: 0.6rem;
+    max-width: 350px;
+  }
+  .gameCard {
+    min-height: 120px;
+    padding: 1rem 0.8rem;
+    flex-direction: row;
+    justify-content: flex-start;
+    text-align: left;
+    align-items: center;
+  }
+  .gameTitle {
+    font-size: 1rem;
+    margin-bottom: 0.4rem;
+  }
+  .gameDescription {
+    font-size: 0.8rem;
+    margin-bottom: 0.8rem;
+    max-width: 100%;
+    line-height: 1.3;
+  }
+  .gameButton {
+    padding: 0.6rem 1.2rem;
+    font-size: 0.8rem;
+    margin-top: 0;
+    margin-left: auto;
+  }
+}

@@ -43,7 +43,7 @@ const GamifiedLearning = () => {
   name: 'Sortonym',
   description: 'Play the Sortonym game',
   image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40',
-  link: 'http://dev-sortonym.zdotapps.in/'
+  link: 'http://dev-sortonym.zdotapps.in/game'
 }
 ,
     {
@@ -110,12 +110,12 @@ const handleWordGameClick = (wordGame) => {
       ) : (
         <div>
         <div className={styles.backButtonWrapper}>
-  <button
+  {/* <button
     className={styles.gameButton}
     onClick={() => setShowWordGames(false)}
   >
     ← Back
-  </button>
+  </button> */}
 </div>
 
           <div className={styles.gamesGrid}>

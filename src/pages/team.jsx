@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import styles from '../styles/team.module.css';
 
-// Mock participants data
+// Mock participants data (same as before)
 const mockParticipants = [
     { id: 1, name: 'John Doe', email: 'john@company.com', organization: 'Org A', department: 'Engineering', designation: 'Developer' },
     { id: 2, name: 'Jane Smith', email: 'jane@company.com', organization: 'Org A', department: 'Engineering', designation: 'Senior Developer' },
@@ -27,7 +27,7 @@ export default function Team() {
         designation: ''
     });
 
-    const [showTeamForm, setShowTeamForm] = useState(false);
+    // Configuration is now visible by default
     const [teamConfig, setTeamConfig] = useState({
         numTeams: 2,
         membersPerTeam: 3,
@@ -35,7 +35,6 @@ export default function Team() {
     });
 
     const [teams, setTeams] = useState([]);
-    const [availableParticipants, setAvailableParticipants] = useState([]);
     const [draggedParticipant, setDraggedParticipant] = useState(null);
 
     // Get unique values for dropdowns
@@ -43,7 +42,6 @@ export default function Team() {
     const departments = useMemo(() => [...new Set(mockParticipants.map(p => p.department))], []);
     const designations = useMemo(() => [...new Set(mockParticipants.map(p => p.designation))], []);
 
-    // Filter participants
     const filteredParticipants = useMemo(() => {
         return mockParticipants.filter(p => {
             const matchOrg = !filters.organization || p.organization === filters.organization;
@@ -55,15 +53,11 @@ export default function Team() {
 
     const handleFilterChange = (field, value) => {
         setFilters(prev => ({ ...prev, [field]: value }));
-        // Reset teams when filters change
-        setTeams([]);
-        setShowTeamForm(false);
+        setTeams([]); // Reset teams when filters change to maintain consistency
     };
 
-    const handleFormTeamClick = () => {
-        setAvailableParticipants([...filteredParticipants]);
-        setShowTeamForm(true);
-        // Initialize empty teams
+    // THIS IS THE NEW "ADD TEAM +" LOGIC
+    const handleInitializeTeams = () => {
         const initialTeams = teamConfig.teamNames.map((name, idx) => ({
             id: idx,
             name: name,
@@ -75,7 +69,6 @@ export default function Team() {
     const handleTeamConfigChange = (field, value) => {
         setTeamConfig(prev => {
             const updated = { ...prev, [field]: value };
-            // Update team names array when numTeams changes
             if (field === 'numTeams') {
                 const num = parseInt(value) || 1;
                 const names = [];
@@ -93,34 +86,29 @@ export default function Team() {
             ...prev,
             teamNames: prev.teamNames.map((n, i) => i === idx ? name : n)
         }));
-        setTeams(prev => prev.map((t, i) => i === idx ? { ...t, name } : t));
+        // If teams are already generated, update the name live
+        if (teams.length > 0) {
+            setTeams(prev => prev.map((t, i) => i === idx ? { ...t, name } : t));
+        }
     };
 
     // Drag and drop handlers
-    const handleDragStart = (participant) => {
-        setDraggedParticipant(participant);
-    };
-
-    const handleDragOver = (e) => {
-        e.preventDefault();
-    };
+    const handleDragStart = (participant) => setDraggedParticipant(participant);
+    const handleDragOver = (e) => e.preventDefault();
 
     const handleDrop = (e, teamId) => {
         e.preventDefault();
         if (!draggedParticipant) return;
 
-        // Check if participant is already in any team
         const isAlreadyAssigned = teams.some(t => t.members.some(m => m.id === draggedParticipant.id));
         
         if (isAlreadyAssigned) {
-            // Remove from current team first
             setTeams(prev => prev.map(t => ({
                 ...t,
                 members: t.members.filter(m => m.id !== draggedParticipant.id)
             })));
         }
 
-        // Add to new team if not full
         setTeams(prev => prev.map(t => {
             if (t.id === teamId) {
                 if (t.members.length >= teamConfig.membersPerTeam) {
@@ -131,7 +119,6 @@ export default function Team() {
             }
             return t;
         }));
-
         setDraggedParticipant(null);
     };
 
@@ -144,8 +131,9 @@ export default function Team() {
     };
 
     const handleAutoAssign = () => {
-        // Auto assign participants to teams evenly
-        const shuffled = [...availableParticipants].sort(() => Math.random() - 0.5);
+        if (teams.length === 0) handleInitializeTeams();
+        
+        const shuffled = [...filteredParticipants].sort(() => Math.random() - 0.5);
         const newTeams = teamConfig.teamNames.map((name, idx) => ({
             id: idx,
             name: name,
@@ -154,7 +142,6 @@ export default function Team() {
 
         let teamIdx = 0;
         shuffled.forEach(p => {
-            // Find team with space
             let attempts = 0;
             while (newTeams[teamIdx].members.length >= teamConfig.membersPerTeam && attempts < newTeams.length) {
                 teamIdx = (teamIdx + 1) % newTeams.length;
@@ -165,238 +152,131 @@ export default function Team() {
                 teamIdx = (teamIdx + 1) % newTeams.length;
             }
         });
-
         setTeams(newTeams);
     };
 
     const handleDone = () => {
-        const teamsData = teams.map(t => ({
-            name: t.name,
-            members: t.members.map(m => m.id)
-        }));
+        const teamsData = teams.map(t => ({ name: t.name, members: t.members.map(m => m.id) }));
         localStorage.setItem(`round_${roundId}_teams`, JSON.stringify(teamsData));
         navigate('/dashboard/tournament-setup', { state: { roundId, teams: teamsData, step: 2, expandRound: true } });
-    };
-
-    const handleBack = () => {
-        navigate('/dashboard/tournament-setup', { state: { roundId, step: 2, expandRound: true } });
     };
 
     return (
         <div className={styles.container}>
             <div className={`${styles.header} ${styles.headerRow}`}>
                 <div>
-                    <h1 className={styles.title}>Form Teams</h1>
-                    <p className={styles.subtitle}>Filter participants and create teams</p>
+                    <h1 className={styles.title}>Team Formation</h1>
+                    <p className={styles.subtitle}>Configure settings and organize your teams</p>
                 </div>
-                {!showTeamForm && filteredParticipants.length > 0 && (
-                    <button className={styles.btnPrimary} onClick={handleFormTeamClick}>
-                        <i className="fas fa-users"></i> Form a Team
-                    </button>
-                )}
             </div>
 
-            {/* Filters */}
+
+            {/* 2. Team Configuration Section (DIRECTLY VISIBLE) */}
+            <div className={styles.teamConfigSection}>
+                <h3 className={styles.sectionTitle}>Team Settings</h3>
+                <div className={styles.configGrid}>
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>Number of Teams</label>
+                        <input type="number" className={styles.input} min="1" value={teamConfig.numTeams} onChange={(e) => handleTeamConfigChange('numTeams', e.target.value)} />
+                    </div>
+                    <div className={styles.formGroup}>
+                        <label className={styles.label}>Max Members Per Team</label>
+                        <input type="number" className={styles.input} min="1" value={teamConfig.membersPerTeam} onChange={(e) => handleTeamConfigChange('membersPerTeam', e.target.value)} />
+                    </div>
+                </div>
+
+                <div className={styles.teamNamesSection}>
+                    <label className={styles.label}>Customize Names</label>
+                    <div className={styles.teamNamesGrid}>
+                        {teamConfig.teamNames.map((name, idx) => (
+                            <input key={idx} type="text" className={styles.input} value={name} onChange={(e) => handleTeamNameChange(idx, e.target.value)} placeholder={`Team ${idx + 1}`} />
+                        ))}
+                    </div>
+                </div>
+
+                <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
+                    <button className={styles.btnPrimary} onClick={handleInitializeTeams}>
+                        <i className="fas fa-plus"></i> Add Team 
+                    </button>
+                    <button className={styles.btnSecondary} onClick={handleAutoAssign}>
+                        <i className="fas fa-magic"></i> Auto Assign All
+                    </button>
+                </div>
+            </div>
+            {/* 1. Filters Section */}
             <div className={styles.filtersSection}>
-                <h3 className={styles.sectionTitle}>Filters</h3>
+                <h3 className={styles.sectionTitle}><i className="fas fa-filter"></i> Filters</h3>
                 <div className={styles.filtersGrid}>
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Organization</label>
-                        <select 
-                            className={styles.input}
-                            value={filters.organization}
-                            onChange={(e) => handleFilterChange('organization', e.target.value)}
-                        >
+                        <select className={styles.input} value={filters.organization} onChange={(e) => handleFilterChange('organization', e.target.value)}>
                             <option value="">All Organizations</option>
-                            {organizations.map(org => (
-                                <option key={org} value={org}>{org}</option>
-                            ))}
+                            {organizations.map(org => <option key={org} value={org}>{org}</option>)}
                         </select>
                     </div>
-
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Department</label>
-                        <select 
-                            className={styles.input}
-                            value={filters.department}
-                            onChange={(e) => handleFilterChange('department', e.target.value)}
-                        >
+                        <select className={styles.input} value={filters.department} onChange={(e) => handleFilterChange('department', e.target.value)}>
                             <option value="">All Departments</option>
-                            {departments.map(dept => (
-                                <option key={dept} value={dept}>{dept}</option>
-                            ))}
-                        </select>
-                    </div>
-
-                    <div className={styles.formGroup}>
-                        <label className={styles.label}>Designation</label>
-                        <select 
-                            className={styles.input}
-                            value={filters.designation}
-                            onChange={(e) => handleFilterChange('designation', e.target.value)}
-                        >
-                            <option value="">All Designations</option>
-                            {designations.map(desig => (
-                                <option key={desig} value={desig}>{desig}</option>
-                            ))}
+                            {departments.map(dept => <option key={dept} value={dept}>{dept}</option>)}
                         </select>
                     </div>
                 </div>
             </div>
 
-            {/* Available Participants */}
+            {/* 3. Available Participants */}
             <div className={styles.participantsSection}>
                 <h3 className={styles.sectionTitle}>
                     Available Participants 
                     <span className={styles.countBadge}>{filteredParticipants.length}</span>
                 </h3>
-                
-                {filteredParticipants.length === 0 ? (
-                    <p className={styles.emptyMessage}>No participants match the selected filters</p>
-                ) : (
-                    <div className={styles.participantsList}>
-                        {filteredParticipants.map(p => (
-                            <div 
-                                key={p.id}
-                                className={styles.participantChip}
-                                draggable
-                                onDragStart={() => handleDragStart(p)}
-                            >
-                                <span className={styles.participantName}>{p.name}</span>
-                                <span className={styles.participantInfo}>{p.department} • {p.designation}</span>
-                                <i className="fas fa-grip-lines" style={{ marginLeft: 'auto', color: '#666' }}></i>
-                            </div>
-                        ))}
-                    </div>
-                )}
+                <div className={styles.participantsList}>
+                    {filteredParticipants.map(p => (
+                        <div key={p.id} className={styles.participantChip} draggable onDragStart={() => handleDragStart(p)}>
+                            <span className={styles.participantName}>{p.name}</span>
+                            <span className={styles.participantInfo}>{p.department}</span>
+                            <i className="fas fa-grip-lines" style={{ marginLeft: 'auto', color: '#666' }}></i>
+                        </div>
+                    ))}
+                </div>
             </div>
 
-            {/* Team Configuration */}
-            {showTeamForm && (
-                <div className={styles.teamConfigSection}>
-                    <h3 className={styles.sectionTitle}>Team Configuration</h3>
-                    
-                    <div className={styles.configGrid}>
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Number of Teams</label>
-                            <input 
-                                type="number"
-                                className={styles.input}
-                                min="1"
-                                max="10"
-                                value={teamConfig.numTeams}
-                                onChange={(e) => handleTeamConfigChange('numTeams', e.target.value)}
-                            />
-                        </div>
-
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Members per Team</label>
-                            <input 
-                                type="number"
-                                className={styles.input}
-                                min="1"
-                                max="20"
-                                value={teamConfig.membersPerTeam}
-                                onChange={(e) => handleTeamConfigChange('membersPerTeam', e.target.value)}
-                            />
-                        </div>
-                    </div>
-
-                    <div className={styles.teamNamesSection}>
-                        <label className={styles.label}>Team Names</label>
-                        <div className={styles.teamNamesGrid}>
-                            {teamConfig.teamNames.map((name, idx) => (
-                                <input
-                                    key={idx}
-                                    type="text"
-                                    className={styles.input}
-                                    value={name}
-                                    onChange={(e) => handleTeamNameChange(idx, e.target.value)}
-                                    placeholder={`Team ${idx + 1}`}
-                                />
-                            ))}
-                        </div>
-                    </div>
-
-                    <button className={styles.btnSecondary} onClick={handleAutoAssign}>
-                        <i className="fas fa-magic"></i> Auto Assign All
-                    </button>
-                </div>
-            )}
-
-            {/* Teams Display */}
+            {/* 4. Teams Display (Forms when clicking Add Team +) */}
             {teams.length > 0 && (
                 <div className={styles.teamsSection}>
-                    <h3 className={styles.sectionTitle}>
-                        Teams
-                        <span className={styles.countBadge}>
-                            {teams.reduce((acc, t) => acc + t.members.length, 0)} / {filteredParticipants.length} assigned
-                        </span>
-                    </h3>
-
+                    <h3 className={styles.sectionTitle}>Generated Teams</h3>
                     <div className={styles.teamsGrid}>
                         {teams.map(team => (
-                            <div 
-                                key={team.id}
-                                className={styles.teamCard}
-                                onDragOver={handleDragOver}
-                                onDrop={(e) => handleDrop(e, team.id)}
-                            >
+                            <div key={team.id} className={styles.teamCard} onDragOver={handleDragOver} onDrop={(e) => handleDrop(e, team.id)}>
                                 <div className={styles.teamHeader}>
                                     <h4 className={styles.teamName}>{team.name}</h4>
-                                    <span className={styles.teamCount}>
-                                        {team.members.length} / {teamConfig.membersPerTeam}
-                                    </span>
+                                    <span className={styles.teamCount}>{team.members.length} / {teamConfig.membersPerTeam}</span>
                                 </div>
-
                                 <div className={styles.teamMembers}>
                                     {team.members.length === 0 ? (
-                                        <p className={styles.dropHint}>
-                                            <i className="fas fa-hand-pointer"></i> Drag participants here
-                                        </p>
+                                        <p className={styles.dropHint}>Drag participants here</p>
                                     ) : (
                                         team.members.map(member => (
                                             <div key={member.id} className={styles.teamMember}>
                                                 <span>{member.name}</span>
-                                                <button 
-                                                    className={styles.removeBtn}
-                                                    onClick={() => removeFromTeam(team.id, member.id)}
-                                                >
+                                                <button className={styles.removeBtn} onClick={() => removeFromTeam(team.id, member.id)}>
                                                     <i className="fas fa-times"></i>
                                                 </button>
                                             </div>
                                         ))
                                     )}
                                 </div>
-
-                                <div className={styles.progressBar}>
-                                    <div 
-                                        className={styles.progressFill}
-                                        style={{ 
-                                            width: `${(team.members.length / teamConfig.membersPerTeam) * 100}%`,
-                                            backgroundColor: team.members.length === teamConfig.membersPerTeam ? '#22c55e' : '#6366f1'
-                                        }}
-                                    ></div>
-                                </div>
                             </div>
                         ))}
                     </div>
                 </div>
             )}
 
-            {/* Action Buttons */}
             <div className={styles.actionButtons}>
-                <button className={styles.btnSecondary} onClick={handleBack}>
-                    <i className="fas fa-arrow-left"></i> Back
-                </button>
+                <button className={styles.btnSecondary} onClick={() => navigate(-1)}>Back</button>
                 {teams.length > 0 && (
-                    <button 
-                        className={styles.btnPrimary} 
-                        onClick={handleDone}
-                        disabled={teams.every(t => t.members.length === 0)}
-                    >
-                        Done ({teams.reduce((acc, t) => acc + t.members.length, 0)} assigned) 
-                        <i className="fas fa-check"></i>
+                    <button className={styles.btnPrimary} onClick={handleDone}>
+                        Save Teams <i className="fas fa-check"></i>
                     </button>
                 )}
             </div>
