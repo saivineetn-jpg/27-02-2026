@@ -24,7 +24,9 @@ import Engagement from './pages/Engagement';
 import Communication from './pages/Communication';
 import Rewards from './pages/Rewards';
 import ComingSoon from './pages/ComingSoon';
+import Explore from './pages/Explore';
 
+import WordGames from './pages/WordGames';
 // Components
 import OrganisationSetupModal from './components/OrganisationSetupModal';
 import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
@@ -150,6 +152,26 @@ function App() {
           }
         />
 
+        <Route
+          path="/explore"
+          element={
+            <>
+              <Header />
+              <Explore />
+              <Footer />
+            </>
+          }
+        />
+<Route
+        path="/wordgames"
+        element={
+          <>
+            <Header />
+            <WordGames />
+            <Footer />
+          </>
+        }
+      />
         <Route
           path="/gamified-learning"
           element={

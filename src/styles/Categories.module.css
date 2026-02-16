@@ -36,7 +36,7 @@
 .gameCard {
   background: white;
   border-radius: 16px;
-  padding: 2rem 1.5rem;
+  /* padding: 2rem 1.5rem; */
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   position: relative;
@@ -63,8 +63,8 @@
 }
 
 .imageContainer {
-  width: 120px;
-  height: 150px;
+  width: 163px;
+  height: 215px;
   /* background: linear-gradient(135deg, #FFE5B4, #FFD700); */
   border-radius: 16px;
   display: flex;
@@ -143,8 +143,8 @@
     gap: 1.5rem;
   }
   .gameCard {
-    min-height: 220px;
-    padding: 1.8rem 1.5rem;
+    min-height: 215px;
+    /* padding: 1.8rem 1.5rem; */
   }
   .title {
     font-size: 2.8rem;
@@ -163,7 +163,7 @@
   }
   .gameCard {
     min-height: 200px;
-    padding: 1.5rem 1.2rem;
+    /* padding: 1.5rem 1.2rem; */
   }
   .title {
     font-size: 2.2rem;
@@ -183,8 +183,8 @@
     flex: 0 0 90px;
   }
   .imageContainer {
-    width: 65px;
-    height: 65px;
+    width: 145px;
+    height: 215px;
   }
   .gameImage {
     font-size: 2rem;

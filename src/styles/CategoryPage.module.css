@@ -37,7 +37,7 @@
 .gameCard {
   background: white;
   border-radius: 16px;
-  padding: 2rem;
+  padding: 0rem 2rem 2rem 2rem;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease;
   position: relative;
@@ -51,7 +51,7 @@
 
 .gameImage {
   /* width: 80px; */
-  height: 185px;
+  height: 250px;
   object-fit: contain;
   margin-bottom: 1rem;
   border-radius: 12px;

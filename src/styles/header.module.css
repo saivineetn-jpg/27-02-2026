@@ -1,5 +1,3 @@
-
-
 .header {
   width: 100%;
   background-color: black;
@@ -10,37 +8,40 @@
 }
 
 .container {
-  max-width: 1400px; /* Increased Width */
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 22px 40px; /* Increased Height */
+  padding: 22px 40px;
   display: flex;
   align-items: center;
   justify-content: space-between;
 }
 
 .logoImage {
-  height: 45px; /* Bigger Logo */
+  height: 45px;
   width: auto;
   cursor: pointer;
 }
 
 .nav {
   display: flex;
+  align-items: center;
   gap: 40px;
 }
 
+/* Normal links */
 .link {
   text-decoration: none;
-  font-size: 18px; /* Bigger font */
+  font-size: 18px;
   font-weight: 600;
   color: white;
-  transition: all 0.3s ease;
+  transition: color 0.3s ease;
 }
 
 .link:hover {
   color: white;
 }
 
+/* Header scroll */
 .headerScrolled {
   background-color: white;
   border-bottom: 1px solid rgba(0, 0, 0, 0.1);
@@ -53,5 +54,46 @@
 
 .linkScrolled:hover {
   color: #0E5F3A;
-  opacity: 0.8;
+  opacity: 0.85;
+}
+
+/* ========================= */
+/* Login / Signup Button */
+/* ========================= */
+
+.loginBtn {
+  padding: 10px 24px;
+  border-radius: 999px;
+  border: 2px solid white;
+  background-color: transparent;
+
+  /* override link styles */
+  color: white !important;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: none;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: all 0.25s ease;
+}
+
+/* Default hover */
+.loginBtn:hover {
+  background-color: white;
+  color: black !important;
+}
+
+/* Scrolled state */
+.loginBtnScrolled {
+  border-color: #0E5F3A;
+  color: #0E5F3A !important;
+}
+
+/* Scrolled hover */
+.loginBtnScrolled:hover {
+  background-color: #0E5F3A;
+  color: white !important;
 }

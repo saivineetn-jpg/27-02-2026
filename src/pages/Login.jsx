@@ -3,38 +3,84 @@ import { useLocation } from 'react-router-dom'
 import '../styles/Login.css'
 
 export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
-    const [email, setEmail] = useState('')
-    const [password, setPassword] = useState('')
+    const [mobile, setMobile] = useState('')
     const [isLoading, setIsLoading] = useState(false)
+    const [error, setError] = useState('')
     const location = useLocation()
 
     useEffect(() => {
         const params = new URLSearchParams(location.search || '')
         const type = (params.get('type') || '').toLowerCase()
-        if (type === 'admin') setEmail('jay@gmail.com')
-        if (type === 'player') setEmail('hasini@gmail.com')
+        if (type === 'admin') setMobile('9999999991')
+        if (type === 'player') setMobile('9999999991')
     }, [location.search])
 
-    const resolveRoleFromEmail = (rawEmail) => {
-        const normalized = (rawEmail || '').trim().toLowerCase()
-        if (normalized === 'jay@gmail.com') return 'admin'
-        if (normalized === 'hasini@gmail.com') return 'player'
-        return 'admin'
-    }
-
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault()
+        setError('')
         setIsLoading(true)
-        setTimeout(() => {
-            setIsLoading(false)
-            const role = resolveRoleFromEmail(email)
+
+        try {
+            // const resp = await fetch('http://127.0.0.1:8000/quiz_standardization/api/accounts/login/', {
+            //     method: 'POST',
+            //     headers: {
+            //         'Content-Type': 'application/json',
+            //     },
+            //     body: JSON.stringify({
+            //         mobile: (mobile || '').trim(),
+            //         whichapp: '1',
+            //     }),
+            // })
+
+            // const data = await resp.json().catch(() => null)
+
+            // if (!resp.ok) {
+            //     const message = (data && (data.message || data.detail)) || 'Login failed'
+            //     throw new Error(message)
+            // }
+
+            // if (!data || data.status !== 'success') {
+            //     const message = (data && data.message) || 'Login failed'
+            //     throw new Error(message)
+            // }
+
+            const data = {
+                status: 'success',
+                role_id: 1,
+                role_name: 'admin',
+                token: { access: 'mock-access-token', refresh: 'mock-refresh-token' },
+                phone: (mobile || '').trim(),
+            }
+
+            const access = data?.token?.access
+            const refresh = data?.token?.refresh
+            const roleIdRaw = data?.role_id
+            const roleId = Number(roleIdRaw)
+            const roleName = (data?.role_name || '').toString().trim().toLowerCase()
+            const role = roleId === 2 || roleName === 'player' ? 'player' : 'admin'
+
             try {
+                if (access) localStorage.setItem('accessToken', access)
+                if (refresh) localStorage.setItem('refreshToken', refresh)
                 localStorage.setItem('userRole', role)
-                localStorage.setItem('userEmail', (email || '').trim())
+                if (roleIdRaw !== undefined && roleIdRaw !== null) localStorage.setItem('roleId', String(roleIdRaw))
+                if (data?.email) localStorage.setItem('userEmail', String(data.email))
+                if (data?.phone) localStorage.setItem('userPhone', String(data.phone))
+                localStorage.setItem('user', JSON.stringify(data))
             } catch {
             }
-            onLoginSuccess({ email, role })
-        }, 800)
+
+            onLoginSuccess({
+                role,
+                access,
+                refresh,
+                user: data
+            })
+        } catch (err) {
+            setError(err?.message || 'Login failed')
+        } finally {
+            setIsLoading(false)
+        }
     }
 
     return (
@@ -74,29 +120,18 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
                             <form onSubmit={handleSubmit} className="custom-dark-form">
                                 <div className="form-floating mb-2">
                                     <input
-                                        type="email"
+                                        type="tel"
                                         className="form-control"
-                                        id="email"
-                                        value={email}
-                                        onChange={(e) => setEmail(e.target.value)}
-                                        placeholder="Email"
+                                        id="mobile"
+                                        value={mobile}
+                                        onChange={(e) => setMobile(e.target.value)}
+                                        placeholder="Mobile"
 
                                     />
-                                    <label htmlFor="email">Email Address</label>
+                                    <label htmlFor="mobile">Mobile Number</label>
                                 </div>
 
-                                <div className="form-floating mb-2">
-                                    <input
-                                        type="password"
-                                        className="form-control"
-                                        id="password"
-                                        value={password}
-                                        onChange={(e) => setPassword(e.target.value)}
-                                        placeholder="Password"
-
-                                    />
-                                    <label htmlFor="password">Password</label>
-                                </div>
+                                {error ? <div className="text-danger mb-2">{error}</div> : null}
 
                                 <div className="text-end mb-3">
                                     <a href="#" className="forgot-link">Forgot Access?</a>

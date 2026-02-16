@@ -1,0 +1,147 @@
+.explore-container {
+  min-height: 100vh;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+}
+
+.explore-content {
+  text-align: center;
+  max-width: 1200px;
+  width: 100%;
+}
+
+.explore-title {
+  font-size: 3rem;
+  font-weight: bold;
+  color: #0E5F3A;
+  margin-bottom: 1rem;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.explore-subtitle {
+  font-size: 1.2rem;
+  color: #0E5F3A;
+  margin-bottom: 3rem;
+}
+
+.explore-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+.explore-card {
+  background: white;
+  border-radius: 20px;
+  padding: 2.5rem;
+  box-shadow: 0 -5px 40px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+
+/* .explore-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: linear-gradient(90deg, #667eea, #764ba2);
+} */
+
+.explore-card:hover {
+  transform: translateY(-10px);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.15);
+}
+
+/* .manager-card::before {
+  background: linear-gradient(90deg, #f093fb, #f5576c);
+} */
+
+/* .player-card::before {
+  background: linear-gradient(90deg, #4facfe, #00f2fe);
+} */
+
+.card-icon {
+  font-size: 3rem;
+  margin-bottom: 1.5rem;
+}
+
+.manager-card .card-icon {
+  color: #0E5F3A;
+}
+
+.player-card .card-icon {
+  color: #0E5F3A;
+}
+
+.card-title {
+  font-size: 1.8rem;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 1rem;
+}
+
+.card-description {
+  font-size: 1rem;
+  color: #666;
+  line-height: 1.6;
+  margin-bottom: 2rem;
+}
+
+.explore-btn {
+  padding: 0.8rem 2rem;
+  border: none;
+  border-radius: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.manager-btn {
+  background: linear-gradient(90deg, #00A63F, #00A63F);
+  color: white;
+}
+
+.manager-btn:hover {
+  background: linear-gradient(90deg, #00A63F, #00A63F);
+  transform: scale(1.05);
+}
+
+.player-btn {
+  background: linear-gradient(90deg, #00A63F, #00A63F);
+  color: white;
+}
+
+.player-btn:hover {
+  background: linear-gradient(90deg, #00A63F, #00A63F);
+  transform: scale(1.05);
+}
+
+@media (max-width: 768px) {
+  .explore-title {
+    font-size: 2rem;
+  }
+  
+  .explore-subtitle {
+    font-size: 1rem;
+  }
+  
+  .explore-options {
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+  }
+  
+  .explore-card {
+    padding: 2rem;
+  }
+}
