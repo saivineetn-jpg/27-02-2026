@@ -1,7 +1,7 @@
 import React from 'react';
 import '../styles/QuestionPreview.css'; 
 
-export default function QuestionPreviewTable({ questions, onBack, onConfirm }) {
+export default function QuestionPreviewTable({ questions, onBack, onConfirm, isConfirming = false, confirmError = null }) {
     return (
         <div className="qb-wrapper">
             <header className="qb-page-header">
@@ -12,8 +12,8 @@ export default function QuestionPreviewTable({ questions, onBack, onConfirm }) {
                     <h1>Full Question Preview</h1>
                     <p>Reviewing all 13 fields from Question Bank</p>
                 </div>
-                <button className="btn-primary-main" onClick={onConfirm}>
-                    Save to Round
+                <button className="btn-primary-main" onClick={onConfirm} disabled={isConfirming}>
+                    {isConfirming ? 'Saving...' : 'Save to Round'}
                 </button>
             </header>
 
@@ -39,9 +39,15 @@ export default function QuestionPreviewTable({ questions, onBack, onConfirm }) {
                                 <td>{q.responseType}</td>
                                 <td style={{color: '#10b981', fontWeight: 'bold'}}>{q.rightAnswer}</td>
                                 <td>
-                                    <span className={`diff-tag ${q.difficulty.toLowerCase()}`}>
-                                        {q.difficulty}
-                                    </span>
+                                    {(() => {
+                                        const difficultyLabel = typeof q?.difficulty === 'string' ? q.difficulty : (q?.difficulty == null ? '' : String(q.difficulty));
+                                        const difficultyClass = (difficultyLabel || 'unknown').toLowerCase();
+                                        return (
+                                            <span className={`diff-tag ${difficultyClass}`}>
+                                                {difficultyLabel || 'UNKNOWN'}
+                                            </span>
+                                        );
+                                    })()}
                                 </td>
                                 <td>{q.experience}</td>
                                 <td>{q.ageGroup}</td>
@@ -52,9 +58,17 @@ export default function QuestionPreviewTable({ questions, onBack, onConfirm }) {
                 </table>
             </div>
 
+            {confirmError && (
+                <div style={{ marginTop: '12px', color: '#fca5a5', fontSize: '0.9rem' }}>
+                    {confirmError}
+                </div>
+            )}
+
             <div className="preview-footer-actions">
                 <button className="btn-secondary-dark" onClick={onBack}>Back to Config</button>
-                <button className="btn-primary-main" onClick={onConfirm}>Confirm Selection</button>
+                <button className="btn-primary-main" onClick={onConfirm} disabled={isConfirming}>
+                    {isConfirming ? 'Saving...' : 'Confirm Selection'}
+                </button>
             </div>
         </div>
     );

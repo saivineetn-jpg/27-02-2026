@@ -1,9 +1,18 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import styles from '../styles/game-config.module.css';
 import QuestionPreviewTable from './QuestionPreviewTable'; // Import the table
 
-export default function GameConfig({ roundData, onBack, onSave }) {
+export default function GameConfig({ roundData, orgId, onBack, onSave }) {
     const isTownhall = roundData?.gameSetup?.subType === 'townhall';
+
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''), []);
+
+    const [isGenerating, setIsGenerating] = useState(false);
+    const [generateError, setGenerateError] = useState(null);
+    const [isConfirming, setIsConfirming] = useState(false);
+    const [confirmError, setConfirmError] = useState(null);
+    const [previewQuestions, setPreviewQuestions] = useState([]);
+    const [setupResponse, setSetupResponse] = useState(null);
 
     // State to toggle between Form and Preview
     const [viewMode, setViewMode] = useState('form');
@@ -11,6 +20,7 @@ export default function GameConfig({ roundData, onBack, onSave }) {
     const [config, setConfig] = useState({
         source: 'fresh',
         totalQuestions: 10,
+
         totalTime: '',
         timePerQuestion: '',
         contentTypes: { text: true, video: false, audio: false },
@@ -25,23 +35,183 @@ export default function GameConfig({ roundData, onBack, onSave }) {
         triggerMode: 'manual'
     });
 
-    // Mock data for the table - in a real app, this would be your filtered results
-    const mockQuestions = [
-        { id: 1, question: "Sample Question?", responseType: "MCQ", difficulty: "Medium", topic: "General", rightAnswer: "Ans" }
-    ];
+    const normalizePreviewQuestions = (resp) => {
+        const list =
+            resp?.questions ||
+            resp?.data?.questions ||
+            resp?.data ||
+            resp?.results ||
+            [];
 
-    // Final save handler called from the Preview Table
-    const handleFinalSave = () => {
-        onSave(config);
+        if (!Array.isArray(list)) return [];
+
+        return list.map((q, idx) => ({
+            id: q?.id ?? q?.id_question ?? q?.question_id ?? idx,
+            question: q?.question ?? q?.question_text ?? q?.text ?? '',
+            topic: q?.topic ?? q?.topic_name ?? q?.subject ?? '',
+            responseType: q?.responseType ?? q?.response_type ?? q?.type ?? '',
+            rightAnswer: q?.rightAnswer ?? q?.right_answer ?? q?.answer ?? '',
+            difficulty: q?.difficulty ?? q?.difficulty_level ?? q?.diff ?? '',
+            experience: q?.experience ?? q?.exp ?? '',
+            ageGroup: q?.ageGroup ?? q?.age_group ?? q?.age ?? '',
+            isTownhall: q?.isTownhall ?? q?.is_townhall ?? q?.townhall ?? '',
+            _raw: q,
+        }));
+    };
+
+    const handleGenerateQuestions = async () => {
+        if (isGenerating) return;
+        setGenerateError(null);
+        setConfirmError(null);
+
+        const url = `${baseUrl}/api/quiz_standardization/league/setup-game-round/`;
+        const roundId = roundData?.id;
+
+        const payload = {
+            id_org: Number.isFinite(Number.parseInt(orgId, 10)) ? Number.parseInt(orgId, 10) : 1,
+            round_id: roundId,
+            round_number: roundData?.round_number,
+            round_name: roundData?.name,
+            id_game: roundData?.gameSetup?.config?.id_game ?? null,
+            game_setup: {
+                ...(roundData?.gameSetup || {}),
+                config,
+            },
+        };
+
+        try {
+            setIsGenerating(true);
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const rawText = await res.text().catch(() => '');
+            const resp = (() => {
+                if (!rawText) return null;
+                try {
+                    return JSON.parse(rawText);
+                } catch {
+                    return { message: rawText };
+                }
+            })();
+
+            if (!res.ok) {
+                const msg = resp?.error || resp?.message || resp?.detail || `Request failed (${res.status})`;
+                throw new Error(msg);
+            }
+
+            setSetupResponse(resp);
+            const normalized = normalizePreviewQuestions(resp);
+            setPreviewQuestions(normalized);
+
+            try {
+                localStorage.setItem(`round_${roundId}_setup_game_round_response`, JSON.stringify(resp));
+                localStorage.setItem(`round_${roundId}_preview_questions`, JSON.stringify(normalized));
+            } catch {
+                // ignore storage failures
+            }
+
+            setViewMode('preview');
+        } catch (e) {
+            setGenerateError(e?.message || 'Failed to generate questions');
+        } finally {
+            setIsGenerating(false);
+        }
+    };
+
+    const handleConfirmSelection = async () => {
+        if (isConfirming) return;
+        setConfirmError(null);
+
+        const url = `${baseUrl}/api/quiz_standardization/league/confirm-selection/`;
+        const roundId = roundData?.id;
+        const questionIds = (previewQuestions || [])
+            .map((q) => Number.parseInt(q?.id, 10))
+            .filter((id) => Number.isFinite(id));
+
+        const payload = {
+            id_org: Number.isFinite(Number.parseInt(orgId, 10)) ? Number.parseInt(orgId, 10) : 1,
+            round_id: roundId,
+            round_number: roundData?.round_number,
+            round_name: roundData?.name,
+            id_game: roundData?.gameSetup?.config?.id_game ?? null,
+            setup_ref: setupResponse?.setup_ref || setupResponse?.setup_id || setupResponse?.id || null,
+            question_ids: questionIds,
+        };
+
+        try {
+            setIsConfirming(true);
+            try {
+                console.log('[confirm-selection] url:', url);
+                console.log('[confirm-selection] payload:', payload);
+            } catch {
+                // ignore logging failures
+            }
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const rawText = await res.text().catch(() => '');
+            const resp = (() => {
+                if (!rawText) return null;
+                try {
+                    return JSON.parse(rawText);
+                } catch {
+                    return { message: rawText };
+                }
+            })();
+
+            if (!res.ok) {
+                const msg =
+                    resp?.error ||
+                    resp?.message ||
+                    resp?.detail ||
+                    (rawText ? rawText : null) ||
+                    (resp ? JSON.stringify(resp) : null) ||
+                    `Request failed (${res.status})`;
+                throw new Error(`Request failed (${res.status}): ${msg}`);
+            }
+
+            try {
+                localStorage.setItem(`round_${roundId}_confirm_selection_response`, JSON.stringify(resp));
+                localStorage.setItem(`round_${roundId}_confirmed_question_ids`, JSON.stringify(questionIds));
+            } catch {
+                // ignore storage failures
+            }
+
+            onSave({
+                ...config,
+                previewQuestions: previewQuestions,
+                setupResponse: setupResponse,
+                confirmResponse: resp,
+                isConfirmed: true,
+            });
+        } catch (e) {
+            setConfirmError(e?.message || 'Failed to confirm selection');
+        } finally {
+            setIsConfirming(false);
+        }
     };
 
     // REDIRECT LOGIC: If viewMode is preview, show the table
     if (viewMode === 'preview') {
         return (
             <QuestionPreviewTable
-                questions={mockQuestions}
+                questions={previewQuestions}
                 onBack={() => setViewMode('form')}
-                onConfirm={handleFinalSave}
+                onConfirm={handleConfirmSelection}
+                isConfirming={isConfirming}
+                confirmError={confirmError}
             />
         );
     }
@@ -284,10 +454,28 @@ export default function GameConfig({ roundData, onBack, onSave }) {
                 <div className={styles.actions}>
                     <button className={styles.btnGhost} onClick={onBack}>Cancel</button>
                     {/* REDIRECT TRIGGER: This button now switches the view mode */}
-                    <button className={styles.btnPrimary} onClick={() => setViewMode('preview')}>
-                       Generate Questions
+                    <button className={styles.btnPrimary} onClick={handleGenerateQuestions} disabled={isGenerating}>
+                        {isGenerating ? 'Generating...' : 'Generate Questions'}
                     </button>
                 </div>
+
+                {generateError && (
+                    <div style={{ marginTop: '12px', color: '#fca5a5', fontSize: '0.9rem' }}>
+                        {generateError}
+                    </div>
+                )}
+
+                {confirmError && (
+                    <div style={{ marginTop: '12px', color: '#fca5a5', fontSize: '0.9rem' }}>
+                        {confirmError}
+                    </div>
+                )}
+
+                {isConfirming && (
+                    <div style={{ marginTop: '12px', color: '#cbd5e1', fontSize: '0.9rem' }}>
+                        Saving selection...
+                    </div>
+                )}
             </div>
         </div>
     );

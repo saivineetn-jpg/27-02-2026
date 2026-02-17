@@ -12,9 +12,92 @@ export default function TournamentSetup({ draftMode = false }) {
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [submitError, setSubmitError] = useState(null);
 
+    const [gamesByRound, setGamesByRound] = useState({});
+    const [gamesLoadingByRound, setGamesLoadingByRound] = useState({});
+    const [gamesErrorByRound, setGamesErrorByRound] = useState({});
+
     const DRAFT_STORAGE_KEY = useMemo(() => 'tournament_draft_state_v1', []);
     const SETUP_STORAGE_KEY = useMemo(() => 'tournament_setup_state_v1', []);
     const hasRestoredDraftRef = useRef(false);
+    const hasRestoredSetupRef = useRef(false);
+
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''), []);
+
+    const fetchGamesForRound = async (roundId) => {
+        if (!roundId) return;
+
+        const url = `${baseUrl}/api/quiz_standardization/game_master/games/`;
+        setGamesLoadingByRound(prev => ({ ...prev, [roundId]: true }));
+        setGamesErrorByRound(prev => ({ ...prev, [roundId]: null }));
+
+        try {
+            const res = await fetch(url, {
+                method: 'GET',
+                headers: {
+                    Accept: 'application/json',
+                },
+            });
+
+            const resp = await res.json().catch(() => null);
+            if (!res.ok) {
+                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                throw new Error(msg);
+            }
+
+            setGamesByRound(prev => ({ ...prev, [roundId]: resp }));
+            try {
+                localStorage.setItem(`round_${roundId}_games`, JSON.stringify(resp));
+            } catch {
+                // ignore storage failures
+            }
+        } catch (e) {
+            setGamesErrorByRound(prev => ({ ...prev, [roundId]: e?.message || 'Failed to fetch games' }));
+        } finally {
+            setGamesLoadingByRound(prev => ({ ...prev, [roundId]: false }));
+        }
+    };
+
+    const getGamesListForRound = (roundId) => {
+        const direct = gamesByRound?.[roundId];
+        if (Array.isArray(direct)) return direct;
+        if (direct && Array.isArray(direct?.data)) return direct.data;
+        if (direct && Array.isArray(direct?.results)) return direct.results;
+
+        try {
+            const raw = localStorage.getItem(`round_${roundId}_games`);
+            const parsed = raw ? JSON.parse(raw) : null;
+            if (Array.isArray(parsed)) return parsed;
+            if (parsed && Array.isArray(parsed?.data)) return parsed.data;
+            if (parsed && Array.isArray(parsed?.results)) return parsed.results;
+        } catch {
+            // ignore parse failures
+        }
+
+        return [];
+    };
+
+    const getRoundParticipantsForApi = (round) => {
+        const roundId = round?.id;
+
+        const storedParticipants = (() => {
+            try {
+                const raw = localStorage.getItem(`round_${roundId}_participants`);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        })();
+
+        const selectedParticipants = Array.isArray(round?.participants?.selected) ? round.participants.selected : [];
+
+        const list = (Array.isArray(storedParticipants) && storedParticipants.length > 0)
+            ? storedParticipants
+            : selectedParticipants;
+
+        return (list || [])
+            .map((p) => Number.parseInt(p?.id ?? p?.participant_id ?? p?.id_participant, 10))
+            .filter((id) => Number.isFinite(id));
+    };
 
     // Handle navigation state from individual/team pages - useLayoutEffect for synchronous update
     useLayoutEffect(() => {
@@ -101,6 +184,40 @@ export default function TournamentSetup({ draftMode = false }) {
         }
     };
 
+    const persistSetupNow = () => {
+        const serializableRounds = (rounds || []).map((r) => ({
+            ...r,
+            media: null,
+            mediaPreview: r?.mediaPreview || null,
+        }));
+
+        const payload = {
+            currentStep,
+            tournamentName,
+            teamFormation,
+            orgId,
+            reminders,
+            rounds: serializableRounds,
+            expandedRound,
+            bannerPreview: bannerPreview || null,
+            updatedAt: Date.now(),
+        };
+
+        try {
+            localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+            // ignore storage failures
+        }
+
+        if (draftMode) {
+            try {
+                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+            } catch {
+                // ignore storage failures
+            }
+        }
+    };
+
     // Draft restore (Tournament Draft only)
     useEffect(() => {
         if (!draftMode) return;
@@ -117,7 +234,7 @@ export default function TournamentSetup({ draftMode = false }) {
         if (Number.isFinite(saved?.currentStep)) setCurrentStep(saved.currentStep);
         if (typeof saved?.tournamentName === 'string') setTournamentName(saved.tournamentName);
         if (typeof saved?.teamFormation === 'string') setTeamFormation(saved.teamFormation);
-        if (Number.isFinite(saved?.orgId)) setOrgId(saved.orgId);
+        if (Number.isFinite(saved?.orgId) && Number(saved.orgId) > 0) setOrgId(saved.orgId);
         if (Array.isArray(saved?.reminders)) setReminders(saved.reminders);
         if (Array.isArray(saved?.rounds)) setRounds(saved.rounds);
         if (saved?.expandedRound != null) setExpandedRound(saved.expandedRound);
@@ -136,6 +253,29 @@ export default function TournamentSetup({ draftMode = false }) {
 
         hasRestoredDraftRef.current = true;
     }, [DRAFT_STORAGE_KEY, SETUP_STORAGE_KEY, draftMode]);
+
+    // Setup restore (New Tournament only)
+    useEffect(() => {
+        if (draftMode) return;
+        if (hasRestoredSetupRef.current) return;
+
+        const savedSetup = safeJsonParse(localStorage.getItem(SETUP_STORAGE_KEY), null);
+        if (!savedSetup) {
+            hasRestoredSetupRef.current = true;
+            return;
+        }
+
+        if (Number.isFinite(savedSetup?.currentStep)) setCurrentStep(savedSetup.currentStep);
+        if (typeof savedSetup?.tournamentName === 'string') setTournamentName(savedSetup.tournamentName);
+        if (typeof savedSetup?.teamFormation === 'string') setTeamFormation(savedSetup.teamFormation);
+        if (Number.isFinite(savedSetup?.orgId) && Number(savedSetup.orgId) > 0) setOrgId(savedSetup.orgId);
+        if (Array.isArray(savedSetup?.reminders)) setReminders(savedSetup.reminders);
+        if (Array.isArray(savedSetup?.rounds)) setRounds(savedSetup.rounds);
+        if (savedSetup?.expandedRound != null) setExpandedRound(savedSetup.expandedRound);
+        if (typeof savedSetup?.bannerPreview === 'string') setBannerPreview(savedSetup.bannerPreview);
+
+        hasRestoredSetupRef.current = true;
+    }, [SETUP_STORAGE_KEY, draftMode]);
 
     // Draft autosave (Tournament Draft only)
     useEffect(() => {
@@ -231,6 +371,13 @@ export default function TournamentSetup({ draftMode = false }) {
 
             return r;
         }));
+
+        if ((Array.isArray(navState?.teams) && navState.teams.length > 0) || (Array.isArray(navState?.selectedParticipants) && navState.selectedParticipants.length > 0)) {
+            fetchGamesForRound(navState.roundId);
+            setTimeout(() => {
+                persistSetupNow();
+            }, 0);
+        }
     }, [location.state]);
 
     const unitToBackendUnit = {
@@ -384,6 +531,7 @@ export default function TournamentSetup({ draftMode = false }) {
                 participants: { ...r.participants, type: 'individual', source, selected: list },
             })));
             saveRoundParticipantsToStorage(roundId, list);
+            fetchGamesForRound(roundId);
             return;
         }
 
@@ -397,6 +545,7 @@ export default function TournamentSetup({ draftMode = false }) {
                 participants: { ...r.participants, type: 'individual', source, selected: winners },
             })));
             saveRoundParticipantsToStorage(roundId, winners);
+            fetchGamesForRound(roundId);
             return;
         }
 
@@ -407,6 +556,7 @@ export default function TournamentSetup({ draftMode = false }) {
                 participants: { ...r.participants, type: 'team', source, selected: teams },
             })));
             saveRoundTeamsToStorage(roundId, teams);
+            fetchGamesForRound(roundId);
             return;
         }
 
@@ -418,6 +568,7 @@ export default function TournamentSetup({ draftMode = false }) {
                 participants: { ...r.participants, type: 'team', source, selected: winners },
             })));
             saveRoundTeamsToStorage(roundId, winners);
+            fetchGamesForRound(roundId);
             return;
         }
     };
@@ -432,6 +583,8 @@ export default function TournamentSetup({ draftMode = false }) {
             saveRoundParticipantsToStorage(roundId, selected);
             return { ...r, participants: { ...r.participants, selected } };
         }));
+
+        fetchGamesForRound(roundId);
     };
 
     const toggleTeamSelection = (roundId, team, idxKey) => {
@@ -445,24 +598,67 @@ export default function TournamentSetup({ draftMode = false }) {
             saveRoundTeamsToStorage(roundId, selected);
             return { ...r, participants: { ...r.participants, selected } };
         }));
+
+        fetchGamesForRound(roundId);
     };
 
     const handleCreateTournament = async () => {
         if (isSubmitting) return;
         setSubmitError(null);
 
+        // Validate participants selection for individual rounds
+        for (let i = 0; i < rounds.length; i += 1) {
+            const r = rounds[i];
+            const roundNumber = i + 1;
+            if (r?.participants?.type === 'individual') {
+                const pIds = getRoundParticipantsForApi(r);
+                if (!Array.isArray(pIds) || pIds.length === 0) {
+                    setSubmitError(`For Individual round ${roundNumber}, participants list is required (from Done)`);
+                    return;
+                }
+            }
+        }
+
+        // Validate schedule requirements
+        for (let i = 0; i < rounds.length; i += 1) {
+            const r = rounds[i];
+            const roundNumber = i + 1;
+            const schedule_mode = scheduleTypeToMode[r?.schedule?.type] ?? 1;
+            const start_datetime = buildDatetime(r?.schedule?.startDate, r?.schedule?.startTime);
+            const end_datetime = schedule_mode === 2
+                ? buildDatetime(r?.schedule?.endDate, r?.schedule?.endTime)
+                : null;
+
+            if (!start_datetime) {
+                setSubmitError(`Round ${roundNumber} schedule requires start date/time`);
+                return;
+            }
+
+            // Backend expects end_datetime for range schedules
+            if (schedule_mode === 2 && !end_datetime) {
+                setSubmitError(`Range schedule requires end_datetime (Round ${roundNumber})`);
+                return;
+            }
+        }
+
+        const normalizedOrgId = Number.parseInt(orgId, 10);
+        const normalizedTournamentName = (tournamentName || '').trim();
+        const normalizedFormationType = teamFormation === 'team' ? 2 : 1;
+
         const payload = {
-            id_org: orgId,
-            tournament_name: tournamentName,
-            formation_type: teamFormation === 'team' ? 2 : 1,
+            id_org: Number.isFinite(normalizedOrgId) && normalizedOrgId > 0 ? normalizedOrgId : 1,
+            tournament_name: normalizedTournamentName,
+            formation_type: normalizedFormationType,
+            is_active: 1,
             rounds: rounds.map((r, idx) => {
                 const start_datetime = buildDatetime(r?.schedule?.startDate, r?.schedule?.startTime);
-                const end_datetime = r?.schedule?.type === 'anytime'
+                const schedule_mode = scheduleTypeToMode[r?.schedule?.type] ?? 1;
+                const end_datetime = schedule_mode === 2
                     ? buildDatetime(r?.schedule?.endDate, r?.schedule?.endTime)
                     : null;
 
                 const schedule = {
-                    schedule_mode: scheduleTypeToMode[r?.schedule?.type] ?? 1,
+                    schedule_mode,
                     start_datetime,
                     ...(end_datetime ? { end_datetime } : {}),
                     location: r?.schedule?.location || null,
@@ -475,23 +671,34 @@ export default function TournamentSetup({ draftMode = false }) {
                 }));
 
                 const id_game = r?.gameSetup?.config?.id_game;
+                const participants = r?.participants?.type === 'individual' ? getRoundParticipantsForApi(r) : [];
+                const teams = r?.participants?.type === 'team' ? getRoundTeamsForApi(r) : [];
 
                 return {
                     round_number: idx + 1,
                     round_name: r?.name,
+                    is_active: 1,
                     ...(Number.isFinite(Number.parseInt(id_game, 10)) ? { id_game: Number.parseInt(id_game, 10) } : { custom_game_name: r?.gameSetup?.type ? `${r.gameSetup.type}${r.gameSetup.subType ? ` - ${r.gameSetup.subType}` : ''}` : r?.name }),
-                    teams: getRoundTeamsForApi(r),
+                    ...(Array.isArray(participants) && participants.length > 0 ? { participants } : {}),
+                    ...(Array.isArray(teams) && teams.length > 0 ? { teams } : {}),
                     schedule,
                     reminders: reminderPayload,
                 };
             }),
         };
 
-        const baseUrl = (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
-        const url = `${baseUrl}/league/create-full-tournament/`;
+        const url = `${baseUrl}/api/quiz_standardization/league/create-full-tournament/`;
 
         try {
             setIsSubmitting(true);
+            // Helpful for debugging backend 500s
+            try {
+                console.log('[create-full-tournament] url:', url);
+                console.log('[create-full-tournament] payload:', payload);
+            } catch {
+                // ignore logging failures
+            }
+
             const res = await fetch(url, {
                 method: 'POST',
                 headers: {
@@ -501,10 +708,22 @@ export default function TournamentSetup({ draftMode = false }) {
                 body: JSON.stringify(payload),
             });
 
-            const resp = await res.json().catch(() => null);
+            const rawText = await res.text().catch(() => '');
+            const resp = (() => {
+                if (!rawText) return null;
+                try {
+                    return JSON.parse(rawText);
+                } catch {
+                    return null;
+                }
+            })();
             if (!res.ok) {
-                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
-                throw new Error(msg);
+                const msg =
+                    resp?.error ||
+                    resp?.message ||
+                    resp?.detail ||
+                    (rawText ? rawText : `Request failed (${res.status})`);
+                throw new Error(`Request failed (${res.status}): ${msg}`);
             }
 
             if (draftMode) {
@@ -749,13 +968,19 @@ export default function TournamentSetup({ draftMode = false }) {
                                                         <div className="d-flex gap-3 mb-3">
                                                             <button
                                                                 className={`btn btn-sm ${round.gameSetup.mode === 'existing' ? 'btn-primary' : 'btn-outline-secondary'}`}
-                                                                onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'existing')}
+                                                                onClick={() => {
+                                                                    updateRoundNested(round.id, 'gameSetup', 'mode', 'existing');
+                                                                    fetchGamesForRound(round.id);
+                                                                }}
                                                             >
                                                                 <i className="fas fa-search me-1"></i> Edit Existing Game Setup
                                                             </button>
                                                             <button
                                                                 className={`btn btn-sm ${round.gameSetup.mode === 'new' ? 'btn-primary' : 'btn-outline-secondary'}`}
-                                                                onClick={() => updateRoundNested(round.id, 'gameSetup', 'mode', 'new')}
+                                                                onClick={() => {
+                                                                    updateRoundNested(round.id, 'gameSetup', 'mode', 'new');
+                                                                    fetchGamesForRound(round.id);
+                                                                }}
                                                             >
                                                                 <i className="fas fa-plus-circle me-1"></i> Create a new game Setup
                                                             </button>
@@ -771,6 +996,48 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                 placeholder="e.g. Preliminary Round"
                                                             />
                                                         </div>
+
+                                                        {round.gameSetup.mode === 'existing' && (
+                                                            <div className="p-3 bg-dark bg-opacity-25 rounded mb-3">
+                                                                <div className={styles.formGroup}>
+                                                                    <label className={styles.label}><i className="fas fa-gamepad me-2"></i>Select Existing Game</label>
+                                                                    <select
+                                                                        className={styles.input}
+                                                                        value={round?.gameSetup?.config?.id_game ?? ''}
+                                                                        onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'config', { ...(round?.gameSetup?.config || {}), id_game: e.target.value })}
+                                                                    >
+                                                                        <option value="">Select Game...</option>
+                                                                        {getGamesListForRound(round.id).map((g, idx) => {
+                                                                            const gid = g?.id_game ?? g?.id ?? g?.game_id;
+                                                                            const label = g?.game_name ?? g?.name ?? g?.title ?? (gid != null ? `Game ${gid}` : `Game ${idx + 1}`);
+                                                                            if (gid == null) return null;
+                                                                            return (
+                                                                                <option key={gid} value={gid}>
+                                                                                    {label}
+                                                                                </option>
+                                                                            );
+                                                                        })}
+                                                                    </select>
+
+                                                                    {gamesErrorByRound?.[round.id] && (
+                                                                        <div className="text-danger small" style={{ marginTop: '6px' }}>
+                                                                            {gamesErrorByRound[round.id]}
+                                                                        </div>
+                                                                    )}
+
+                                                                    <div className="d-flex align-items-center gap-2" style={{ marginTop: '10px' }}>
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn btn-sm btn-outline-light"
+                                                                            onClick={() => fetchGamesForRound(round.id)}
+                                                                            disabled={!!gamesLoadingByRound?.[round.id]}
+                                                                        >
+                                                                            {gamesLoadingByRound?.[round.id] ? 'Loading...' : 'Refresh Games'}
+                                                                        </button>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        )}
 
                                                         <div className={styles.formGroup}>
                                                             <label className={styles.label}>Round Media (Image/Video)</label>
@@ -886,21 +1153,22 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                 <label className={styles.label}>Choose Type</label>
                                                                 <select
                                                                     className={styles.input}
-                                                                    value=""
+                                                                    defaultValue=""
                                                                     onChange={(e) => {
                                                                         const type = e.target.value;
                                                                         if (type === 'individual') {
                                                                             updateRoundNested(round.id, 'participants', 'type', 'individual');
                                                                             const dashboardContent = document.querySelector('.dashboard-content');
                                                                             if (dashboardContent) dashboardContent.scrollTop = 0;
+                                                                            persistSetupNow();
                                                                             navigate('/dashboard/individual', { state: { roundId: round.id } });
                                                                         } else if (type === 'team') {
                                                                             updateRoundNested(round.id, 'participants', 'type', 'team');
                                                                             const dashboardContent = document.querySelector('.dashboard-content');
                                                                             if (dashboardContent) dashboardContent.scrollTop = 0;
+                                                                            persistSetupNow();
                                                                             navigate('/dashboard/team', { state: { roundId: round.id } });
                                                                         }
-                                                                        e.target.value = '';
                                                                     }}
                                                                 >
                                                                     <option value="" disabled>Choose Type</option>
@@ -916,30 +1184,39 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                     <label className={styles.label}><i className="fas fa-layer-group me-2"></i>Choose Game</label>
                                                                     <select
                                                                         className={styles.input}
-                                                                        value={round.gameSetup.type}
-                                                                        onChange={(e) => updateRoundGameType(round.id, e.target.value)}
+                                                                        value={round?.gameSetup?.config?.id_game ?? ''}
+                                                                        onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'config', { ...(round?.gameSetup?.config || {}), id_game: e.target.value })}
                                                                     >
-                                                                        <option value="">Select Category...</option>
-                                                                        <option value="quiz">Quiz</option>
-                                                                        <option value="puzzle">Puzzle</option>
-                                                                        <option value="coding">Coding Challenge</option>
+                                                                        <option value="">Select Game...</option>
+                                                                        {getGamesListForRound(round.id).map((g, idx) => {
+                                                                            const gid = g?.id_game ?? g?.id ?? g?.game_id;
+                                                                            const label = g?.game_name ?? g?.name ?? g?.title ?? (gid != null ? `Game ${gid}` : `Game ${idx + 1}`);
+                                                                            if (gid == null) return null;
+                                                                            return (
+                                                                                <option key={gid} value={gid}>
+                                                                                    {label}
+                                                                                </option>
+                                                                            );
+                                                                        })}
                                                                     </select>
-                                                                </div>
 
-                                                                {round.gameSetup.type && (
-                                                                    <div className={styles.formGroup}>
-                                                                        <label className={styles.label}><i className="fas fa-list-ul me-2"></i>Choose Game Type</label>
-                                                                        <select
-                                                                            className={styles.input}
-                                                                            value={round.gameSetup.subType}
-                                                                            onChange={(e) => updateRoundNested(round.id, 'gameSetup', 'subType', e.target.value)}
+                                                                    {gamesErrorByRound?.[round.id] && (
+                                                                        <div className="text-danger small" style={{ marginTop: '6px' }}>
+                                                                            {gamesErrorByRound[round.id]}
+                                                                        </div>
+                                                                    )}
+
+                                                                    <div className="d-flex align-items-center gap-2" style={{ marginTop: '10px' }}>
+                                                                        <button
+                                                                            type="button"
+                                                                            className="btn btn-sm btn-outline-light"
+                                                                            onClick={() => fetchGamesForRound(round.id)}
+                                                                            disabled={!!gamesLoadingByRound?.[round.id]}
                                                                         >
-                                                                            <option value="">Select Sub-type...</option>
-                                                                            <option value="individual">Individual</option>
-                                                                            <option value="townhall">Townhall</option>
-                                                                        </select>
+                                                                            {gamesLoadingByRound?.[round.id] ? 'Loading...' : 'Refresh Games'}
+                                                                        </button>
                                                                     </div>
-                                                                )}
+                                                                </div>
 
                                                                 <div className={styles.formGroup}>
                                                                     <label className={styles.label}><i className="fas fa-link me-2"></i>Setup Game Resources</label>
@@ -1176,6 +1453,7 @@ export default function TournamentSetup({ draftMode = false }) {
             ) : (
                 <GameConfig
                     roundData={activeRound}
+                    orgId={orgId}
                     onBack={() => setIsConfiguringGame(false)}
                     onSave={(configData) => {
                         updateRoundNested(activeRound.id, 'gameSetup', 'config', configData);

@@ -1,25 +1,16 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import styles from '../styles/team.module.css';
-
-// Mock participants data (same as before)
-const mockParticipants = [
-    { id: 1, name: 'John Doe', email: 'john@company.com', organization: 'Org A', department: 'Engineering', designation: 'Developer', location: 'New York', expertiseSubjects: 'JavaScript, React' },
-    { id: 2, name: 'Jane Smith', email: 'jane@company.com', organization: 'Org A', department: 'Engineering', designation: 'Senior Developer', location: 'London', expertiseSubjects: 'Python, Data Science' },
-    { id: 3, name: 'Bob Wilson', email: 'bob@company.com', organization: 'Org A', department: 'Marketing', designation: 'Manager', location: 'New York', expertiseSubjects: 'Marketing Strategy' },
-    { id: 4, name: 'Alice Brown', email: 'alice@company.com', organization: 'Org B', department: 'Sales', designation: 'Executive', location: 'Singapore', expertiseSubjects: 'Sales, CRM' },
-    { id: 5, name: 'Charlie Davis', email: 'charlie@company.com', organization: 'Org B', department: 'Engineering', designation: 'Junior Developer', location: 'London', expertiseSubjects: 'Java, Spring' },
-    { id: 6, name: 'Diana Evans', email: 'diana@company.com', organization: 'Org C', department: 'HR', designation: 'Director', location: 'Singapore', expertiseSubjects: 'HR Management' },
-    { id: 7, name: 'Frank Green', email: 'frank@company.com', organization: 'Org C', department: 'Marketing', designation: 'Specialist', location: 'New York', expertiseSubjects: 'Digital Marketing' },
-    { id: 8, name: 'Grace Hall', email: 'grace@company.com', organization: 'Org A', department: 'Sales', designation: 'Manager', location: 'London', expertiseSubjects: 'B2B Sales' },
-    { id: 9, name: 'Henry King', email: 'henry@company.com', organization: 'Org B', department: 'Engineering', designation: 'Developer', location: 'Singapore', expertiseSubjects: 'Node.js, Express' },
-    { id: 10, name: 'Ivy Lee', email: 'ivy@company.com', organization: 'Org C', department: 'Sales', designation: 'Executive', location: 'New York', expertiseSubjects: 'Enterprise Sales' },
-];
 
 export default function Team() {
     const navigate = useNavigate();
     const location = useLocation();
     const roundId = location.state?.roundId;
+
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''), []);
+    const [participants, setParticipants] = useState([]);
+    const [isLoading, setIsLoading] = useState(false);
+    const [loadError, setLoadError] = useState(null);
 
     const [filters, setFilters] = useState({
         organization: '',
@@ -29,7 +20,6 @@ export default function Team() {
         expertiseSubjects: ''
     });
 
-    // Configuration is now visible by default
     const [teamConfig, setTeamConfig] = useState({
         numTeams: 0,
         membersPerTeam: 0,
@@ -39,15 +29,62 @@ export default function Team() {
     const [teams, setTeams] = useState([]);
     const [draggedParticipant, setDraggedParticipant] = useState(null);
 
+    useEffect(() => {
+        let cancelled = false;
+        const load = async () => {
+            setIsLoading(true);
+            setLoadError(null);
+            try {
+                const url = `${baseUrl}/api/quiz_standardization/participate/all/`;
+                const res = await fetch(url, {
+                    method: 'GET',
+                    headers: { Accept: 'application/json' },
+                });
+                const resp = await res.json().catch(() => null);
+                if (!res.ok) {
+                    const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                    throw new Error(msg);
+                }
+
+                const rawList = Array.isArray(resp) ? resp : (Array.isArray(resp?.data) ? resp.data : []);
+                const normalized = rawList.map((p) => {
+                    const id = p?.id_participant ?? p?.participant_id ?? p?.id;
+                    const fname = (p?.fname || '').trim();
+                    const lname = (p?.lname || '').trim();
+                    const name = (p?.name || `${fname}${fname && lname ? ' ' : ''}${lname}` || '').trim();
+                    return {
+                        id,
+                        name: name || `Participant ${id}`,
+                        email: p?.email || '',
+                        organization: p?.organization_name || p?.organization || '',
+                        department: p?.department || '',
+                        designation: p?.designation || '',
+                        location: p?.location || '',
+                        expertiseSubjects: p?.expertise_sub || p?.expertiseSubjects || '',
+                    };
+                }).filter(p => p?.id != null);
+
+                if (!cancelled) setParticipants(normalized);
+            } catch (e) {
+                if (!cancelled) setLoadError(e?.message || 'Failed to load participants');
+            } finally {
+                if (!cancelled) setIsLoading(false);
+            }
+        };
+
+        load();
+        return () => { cancelled = true; };
+    }, [baseUrl]);
+
     // Get unique values for dropdowns
-    const organizations = useMemo(() => [...new Set(mockParticipants.map(p => p.organization))], []);
-    const departments = useMemo(() => [...new Set(mockParticipants.map(p => p.department))], []);
-    const designations = useMemo(() => [...new Set(mockParticipants.map(p => p.designation))], []);
-    const locations = useMemo(() => [...new Set(mockParticipants.map(p => p.location))], []);
-    const expertiseSubjectsList = useMemo(() => [...new Set(mockParticipants.map(p => p.expertiseSubjects))], []);
+    const organizations = useMemo(() => [...new Set(participants.map(p => p.organization).filter(Boolean))], [participants]);
+    const departments = useMemo(() => [...new Set(participants.map(p => p.department).filter(Boolean))], [participants]);
+    const designations = useMemo(() => [...new Set(participants.map(p => p.designation).filter(Boolean))], [participants]);
+    const locations = useMemo(() => [...new Set(participants.map(p => p.location).filter(Boolean))], [participants]);
+    const expertiseSubjectsList = useMemo(() => [...new Set(participants.map(p => p.expertiseSubjects).filter(Boolean))], [participants]);
 
     const filteredParticipants = useMemo(() => {
-        return mockParticipants.filter(p => {
+        return participants.filter(p => {
             const matchOrg = !filters.organization || p.organization === filters.organization;
             const matchDept = !filters.department || p.department === filters.department;
             const matchDesig = !filters.designation || p.designation === filters.designation;
@@ -55,7 +92,7 @@ export default function Team() {
             const matchExp = !filters.expertiseSubjects || p.expertiseSubjects === filters.expertiseSubjects;
             return matchOrg && matchDept && matchDesig && matchLoc && matchExp;
         });
-    }, [filters]);
+    }, [filters, participants]);
 
     const handleFilterChange = (field, value) => {
         setFilters(prev => ({ ...prev, [field]: value }));
@@ -196,6 +233,11 @@ export default function Team() {
                 </div>
             </div>
 
+            {loadError && (
+                <div className={styles.dropHint} style={{ marginBottom: '1rem' }}>
+                    {loadError}
+                </div>
+            )}
 
             {/* 2. Team Configuration Section (DIRECTLY VISIBLE) */}
             <div className={styles.teamConfigSection}>

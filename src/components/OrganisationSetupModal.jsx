@@ -417,7 +417,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
         }
 
-        const response = await fetch('http://127.0.0.1:8000/api/quiz_standardization/participate/create/', {
+        const response = await fetch('http://platform-poc.zdotapps.in/api/quiz_standardization/participate/create/', {
 
             method: 'POST',
 
@@ -430,8 +430,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
             body: JSON.stringify(payload)
 
         })
-
-
 
         const contentType = response.headers.get('content-type') || ''
 
@@ -705,8 +703,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
         }
 
-
-
         if (!orgDetails.type) {
 
             alert('Please select Type of Organization')
@@ -714,8 +710,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
             return
 
         }
-
-
 
         if (!orgDetails.website) {
 
@@ -725,8 +719,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
         }
 
-
-
         if (!orgDetails.backupAdminName || !orgDetails.backupAdminEmail || !orgDetails.backupAdminDesignation) {
 
             alert('Please enter Admin Name, Email and Designation')
@@ -734,9 +726,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
             return
 
         }
-
-
-
         if (!(orgDetails.logo instanceof File)) {
 
             alert('Please upload Logo')
@@ -744,7 +733,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
             return
 
         }
-
 
 
         if (isSaving) return

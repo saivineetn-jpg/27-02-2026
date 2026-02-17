@@ -21,7 +21,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
         setIsLoading(true)
 
         try {
-            // const resp = await fetch('http://127.0.0.1:8000/quiz_standardization/api/accounts/login/', {
+            // const resp = await fetch('http://platform-poc.zdotapps.in/quiz_standardization/api/accounts/login/', {
             //     method: 'POST',
             //     headers: {
             //         'Content-Type': 'application/json',
