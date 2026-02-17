@@ -5,7 +5,7 @@ import QuestionPreviewTable from './QuestionPreviewTable'; // Import the table
 export default function GameConfig({ roundData, orgId, onBack, onSave }) {
     const isTownhall = roundData?.gameSetup?.subType === 'townhall';
 
-    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''), []);
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
 
     const [isGenerating, setIsGenerating] = useState(false);
     const [generateError, setGenerateError] = useState(null);

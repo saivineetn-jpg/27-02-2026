@@ -4,7 +4,7 @@ function resolveUrl(path) {
 
   const baseUrl = import.meta.env.VITE_BACKEND_URL
   if (!baseUrl) {
-    throw new Error('VITE_BACKEND_URL is required (example: http://127.0.0.1:8000)')
+    throw new Error('VITE_BACKEND_URL is required (example: http://platform-poc.zdotapps.in)')
   }
 
   return new URL(path, baseUrl).toString()

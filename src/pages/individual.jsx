@@ -7,7 +7,7 @@ export default function Individual() {
     const location = useLocation();
     const roundId = location.state?.roundId;
 
-    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''), []);
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
     const [participants, setParticipants] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [loadError, setLoadError] = useState(null);
@@ -93,8 +93,8 @@ export default function Individual() {
     };
 
     const toggleParticipant = (id) => {
-        setSelectedParticipants(prev => 
-            prev.includes(id) 
+        setSelectedParticipants(prev =>
+            prev.includes(id)
                 ? prev.filter(pid => pid !== id)
                 : [...prev, id]
         );
@@ -145,7 +145,7 @@ export default function Individual() {
                 <div className={styles.filtersGrid}>
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Organization</label>
-                        <select 
+                        <select
                             className={styles.input}
                             value={filters.organization}
                             onChange={(e) => handleFilterChange('organization', e.target.value)}
@@ -159,7 +159,7 @@ export default function Individual() {
 
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Department</label>
-                        <select 
+                        <select
                             className={styles.input}
                             value={filters.department}
                             onChange={(e) => handleFilterChange('department', e.target.value)}
@@ -173,7 +173,7 @@ export default function Individual() {
 
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Designation</label>
-                        <select 
+                        <select
                             className={styles.input}
                             value={filters.designation}
                             onChange={(e) => handleFilterChange('designation', e.target.value)}
@@ -187,7 +187,7 @@ export default function Individual() {
 
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Location</label>
-                        <select 
+                        <select
                             className={styles.input}
                             value={filters.location}
                             onChange={(e) => handleFilterChange('location', e.target.value)}
@@ -201,7 +201,7 @@ export default function Individual() {
 
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Expertise Subjects</label>
-                        <select 
+                        <select
                             className={styles.input}
                             value={filters.expertiseSubjects}
                             onChange={(e) => handleFilterChange('expertiseSubjects', e.target.value)}
@@ -227,19 +227,19 @@ export default function Individual() {
             {/* Participants Table */}
             <div className={styles.tableSection}>
                 <h3 className={styles.sectionTitle}>
-                    Participants 
+                    Participants
                     <span className={styles.countBadge}>
                         {selectedParticipants.length} selected
                     </span>
                 </h3>
-                
+
                 <div className={styles.tableContainer}>
                     <table className={styles.table}>
                         <thead>
                             <tr>
                                 <th className={styles.checkboxCell}>
-                                    <input 
-                                        type="checkbox" 
+                                    <input
+                                        type="checkbox"
                                         checked={filteredParticipants.length > 0 && filteredParticipants.every(p => selectedParticipants.includes(p.id))}
                                         onChange={(e) => e.target.checked ? selectAll() : deselectAll()}
                                     />
@@ -262,14 +262,14 @@ export default function Individual() {
                                 </tr>
                             ) : (
                                 filteredParticipants.map(participant => (
-                                    <tr 
+                                    <tr
                                         key={participant.id}
                                         className={selectedParticipants.includes(participant.id) ? styles.selectedRow : ''}
                                         onClick={() => toggleParticipant(participant.id)}
                                     >
                                         <td className={styles.checkboxCell}>
-                                            <input 
-                                                type="checkbox" 
+                                            <input
+                                                type="checkbox"
                                                 checked={selectedParticipants.includes(participant.id)}
                                                 onChange={() => toggleParticipant(participant.id)}
                                                 onClick={(e) => e.stopPropagation()}
@@ -295,8 +295,8 @@ export default function Individual() {
                 <button className={styles.btnSecondary} onClick={handleBack}>
                     <i className="fas fa-arrow-left"></i> Back
                 </button>
-                <button 
-                    className={styles.btnPrimary} 
+                <button
+                    className={styles.btnPrimary}
                     onClick={handleDone}
                     disabled={isLoading || selectedParticipants.length === 0}
                 >

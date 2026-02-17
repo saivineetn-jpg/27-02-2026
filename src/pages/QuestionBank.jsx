@@ -161,7 +161,7 @@ export default function QuestionBank() {
             is_applicable: 1,
         };
 
-        const baseUrl = (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+        const baseUrl = (import.meta?.env?.VITE_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, '');
         const url = `${baseUrl}/api/quiz_standardization/questions/create-question/`;
 
         try {

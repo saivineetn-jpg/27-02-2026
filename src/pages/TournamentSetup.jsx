@@ -21,7 +21,7 @@ export default function TournamentSetup({ draftMode = false }) {
     const hasRestoredDraftRef = useRef(false);
     const hasRestoredSetupRef = useRef(false);
 
-    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, ''), []);
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
 
     const fetchGamesForRound = async (roundId) => {
         if (!roundId) return;
