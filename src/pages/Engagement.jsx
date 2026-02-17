@@ -42,7 +42,7 @@ const Engagement = () => {
         <p className={styles.subtitle}>Connect and grow through engaging activities</p>
       </div>
 
-      <div className={styles.gamesGrid}>
+      <div className={styles.gamesgrid}>
         {activities.map((activity) => (
           <div key={activity.name} className={styles.gameCard}>
             <img src={activity.image} alt={activity.name} className={styles.gameImage} />

@@ -2088,7 +2088,7 @@ h6 {
   transition: stroke-dashoffset 0.3s ease;
 }
 
-.timer-value {
+.timervalue {
   position: absolute;
   top: 50%;
   left: 50%;
@@ -2222,7 +2222,7 @@ h6 {
 }
 
 /* Game Content - Two Column Layout */
-.game-content {
+.gamecontent {
   flex: 1;
   overflow: hidden;
   padding: 0 1.75rem 1.5rem;

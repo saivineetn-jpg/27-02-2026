@@ -37,13 +37,12 @@ import './App.css';
 import AppLayout from './pages/odd-one-out/components/AppLayout'
 import ProtectedRoute from './pages/odd-one-out/components/ProtectedRoute'
 import { AuthProvider } from './pages/odd-one-out/context/AuthContext'
-import GamePage from './pages/odd-one-out/pages/GamePage'
-import HomePage from './pages/odd-one-out/pages/HomePage'
+import OddOneOutGamePage from './pages/odd-one-out/pages/GamePage'
+import OddOneOutHomePage from './pages/odd-one-out/pages/HomePage'
 import LeaderboardPage from './pages/odd-one-out/pages/LeaderboardPage'
 import ScorecardPage from './pages/odd-one-out/pages/ScorecardPage'
 
 //sortonym
-
 import SortonymHome from './pages/sortonym/pages/SortonymHome.jsx'
 import SortonymGamePage from './pages/sortonym/pages/SortonymGamePage.jsx'
 import SortonymResultPage from './pages/sortonym/pages/SortonymResultPage.jsx'
@@ -57,6 +56,20 @@ import Score from "./pages/wordgrid/pages/word_grid_score/word_grid_score.jsx";
 import ShareResult from "./pages/wordgrid/pages/word_grid_share_result/word_grid_share_result.jsx";
 import { createSession, retrySession } from "./pages/wordgrid/api/api";
 
+//bulls and bears
+import BullAndBearsHomePage from './pages/bullsbears/components/BullAndBearsHomePage.jsx';
+import BullAndBearsGamePage from './pages/bullsbears/components/BullAndBearsGamePage.jsx';
+import BullAndBearsResultPage from './pages/bullsbears/components/BullAndBearsResultPage.jsx';
+
+//magrana
+import MagranaHomePage from './pages/magrana/pages/HomePage';
+import MagranaGamePage from './pages/magrana/pages/GamePage';
+import MagranaResultPage from './pages/magrana/pages/ResultPage';
+import { ThemeProvider } from './pages/magrana/context/ThemeContext';
+
+
+//hangman
+
 
 function App() {
   const navigate = useNavigate();
@@ -69,6 +82,13 @@ function App() {
   const [activeSessionId, setActiveSessionId] = useState(null);
   const [identity] = useState({ rider_id: "offline", which_app: "wordgrid" });
   const [wordGridPendingNav, setWordGridPendingNav] = useState(false);
+
+  const [bullAndBearsResult, setBullAndBearsResult] = useState(null);
+
+  const handleFinish = (nextResult) => {
+    setBullAndBearsResult(nextResult);
+    navigate('/bull_and_bears_result');
+  };
 
   useEffect(() => {
     if (!wordGridPendingNav) return;
@@ -156,6 +176,8 @@ function App() {
     navigate(nextRole === 'player' ? '/dashboard/play' : '/dashboard');
   };
 
+
+
   const isOrgSetupComplete =
     !!registrationData?.organisationName &&
     (registrationData?.participants?.length || 0) > 0;
@@ -228,16 +250,16 @@ function App() {
             </>
           }
         />
-<Route
-        path="/wordgames"
-        element={
-          <>
-            <Header />
-            <WordGames />
-            <Footer />
-          </>
-        }
-      />
+        <Route
+          path="/wordgames"
+          element={
+            <>
+              <Header />
+              <WordGames />
+              <Footer />
+            </>
+          }
+        />
         <Route
           path="/gamified-learning"
           element={
@@ -357,8 +379,6 @@ function App() {
           <Route path="resources/question-bank" element={<QuestionBank />} />
         </Route>
 
-        
-
         {/* Odd One Out Game Routes */}
         <Route
           path="/odd-one-out"
@@ -372,7 +392,7 @@ function App() {
             index
             element={
               <ProtectedRoute>
-                <HomePage />
+                <OddOneOutHomePage />
               </ProtectedRoute>
             }
           />
@@ -380,7 +400,7 @@ function App() {
             path="game"
             element={
               <ProtectedRoute>
-                <GamePage />
+                <OddOneOutGamePage />
               </ProtectedRoute>
             }
           />
@@ -402,10 +422,7 @@ function App() {
           />
         </Route>
 
-        {/* Fallback Routes */}
-        <Route path="/results" element={<Navigate to="/dashboard/analytics" replace />} />
-
-      {/* Sortonym Game Routes */}
+        {/* Sortonym Game Routes */}
         <Route
           path="/Sortonymhome"
           element={
@@ -436,6 +453,7 @@ function App() {
             </SortonymAuthProvider>
           }
         />
+
         <Route
           path="/wordgrid"
           element={<WordGridHome identity={identity} onStart={startSession} />}
@@ -472,8 +490,40 @@ function App() {
             />
           }
         />
-        <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
+
+        <Route path="/bull_and_bears" element={<Navigate to="/bull_and_bears_home" replace />} />
+        <Route path="/bull_and_bears_home" element={<BullAndBearsHomePage onPlay={() => navigate('/bull_and_bears_game')} />} />
+        <Route path="/bull_and_bears_game" element={<BullAndBearsGamePage onBack={() => navigate('/bull_and_bears_home')} onFinish={handleFinish} />} />
+        <Route path="/bull_and_bears_result" element={<BullAndBearsResultPage result={bullAndBearsResult} onRestart={() => navigate('/bull_and_bears_game')} onHome={() => navigate('/bull_and_bears_home')} />} />
+
+        {/* Magrana Game Routes */}
+        <Route
+          path="/magrana"
+          element={
+            <ThemeProvider>
+              <MagranaHomePage />
+            </ThemeProvider>
+          }
+        />
+        <Route
+          path="/magrana/game"
+          element={
+            <ThemeProvider>
+              <MagranaGamePage />
+            </ThemeProvider>
+          }
+        />
+        <Route
+          path="/magrana/result"
+          element={
+            <ThemeProvider>
+              <MagranaResultPage />
+            </ThemeProvider>
+          }
+        />
+    
+         
+      </Routes>
     </>
   );
 }

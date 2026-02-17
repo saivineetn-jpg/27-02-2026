@@ -1,8 +1,23 @@
+import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CategoryPage.module.css';
 
+
 const WordGames = () => {
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const prevBodyOverflowY = document.body.style.overflowY;
+    const prevHtmlOverflowY = document.documentElement.style.overflowY;
+
+    document.body.style.overflowY = 'auto';
+    document.documentElement.style.overflowY = 'auto';
+
+    return () => {
+      document.body.style.overflowY = prevBodyOverflowY;
+      document.documentElement.style.overflowY = prevHtmlOverflowY;
+    };
+  }, []);
 
   const wordGames = [
     {
@@ -27,6 +42,39 @@ const WordGames = () => {
       name: 'Magrana',
       description: 'Play the Magrana game',
       image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      link: '/magrana'
+    },
+        {
+      name: 'Bulls and Bears',
+      description: 'Play the Bulls and Bears game',
+      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      link: '/bull_and_bears_home'
+    },
+        {
+      name: 'Hangman',
+      description: 'Play the Hangman game',
+      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      link: '#'
+    },    {
+      name: 'Crossword',
+      description: 'Play the Crossword game',
+      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      link: '#'
+    },       {
+      name: 'Yelling Bee',
+      description: 'Play the Yelling Bee game',
+      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      link: '#'
+    },
+        {
+      name: 'Tambola',
+      description: 'Play the Tambola game',
+      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      link: '#'
+    },    {
+      name: 'Word Search',
+      description: 'Play the Word Search game',
+      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
       link: '#'
     }
   ];
@@ -38,8 +86,14 @@ const WordGames = () => {
       navigate('/odd-one-out');
     } else if (wordGame.name === 'Sortonym') {
       navigate('/Sortonymhome');
+    } else if (wordGame.name === 'Bulls and Bears') {
+      navigate('/bull_and_bears_home');
     } else if (wordGame.link && wordGame.link !== '#') {
-      window.open(wordGame.link, '_blank');
+      if (wordGame.link.startsWith('/')) {
+        navigate(wordGame.link);
+      } else {
+        window.open(wordGame.link, '_blank');
+      }
     } else {
       navigate(`/coming-soon/${wordGame.name.toLowerCase().replace(/\s+/g, '-')}`);
     }

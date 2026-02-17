@@ -1,15 +1,26 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { ChevronLeft, HelpCircle, Delete, Clock, Lightbulb } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useEffect, useRef } from 'react';
+import '../../bullsbears/assets/style/style.css';
 
 const BullAndBearsGamePage = ({ onBack, onFinish }) => {
-    const [board, setBoard] = useState(Array(6).fill('').map(() => Array(6).fill('')));
+    // UPDATED: Now selects a random 5-letter word
+    const [targetWord] = useState(() => {
+        const words = [
+            "APPLE", "BEACH", "CHAIR", "DANCE", "EAGLE", "FRUIT", "GRAPE", "HOUSE", "IMAGE", "JUICE",
+            "KNIFE", "LEMON", "MUSIC", "NIGHT", "OCEAN", "PIANO", "QUEEN", "RIVER", "SMILE", "TABLE",
+            "BRAIN", "CLOUD", "DREAM", "EARTH", "FLAME", "GHOST", "HEART", "LIGHT", "MAGIC", "POWER",
+            "SPACE", "STORM", "TIGER", "WATER", "WORLD", "ZEBRA", "ALPHA", "BINGO", "CLOCK", "DELTA"
+        ];
+        return words[Math.floor(Math.random() * words.length)];
+    });
+
+    // UPDATED: Board size is 5x5
+    const [board, setBoard] = useState(Array(5).fill('').map(() => Array(5).fill('')));
     const [currentRow, setCurrentRow] = useState(0);
     const [currentCol, setCurrentCol] = useState(0);
     const [showHelp, setShowHelp] = useState(false);
     const [timeLeft, setTimeLeft] = useState(60);
     const [hintsUsed, setHintsUsed] = useState(0);
-    const TARGET_WORD = "BEARED";
+    const hasFinished = useRef(false);
 
     const keyboardRows = [
         ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P'],
@@ -19,7 +30,10 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
 
     useEffect(() => {
         if (timeLeft <= 0) {
-            onFinish({ status: 'lose', word: TARGET_WORD, attempts: currentRow, reason: 'time', score: 0 });
+            if (!hasFinished.current) {
+                hasFinished.current = true;
+                onFinish({ status: 'lose', word: targetWord, attempts: currentRow, reason: 'time', score: 0 });
+            }
             return;
         }
 
@@ -28,7 +42,7 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
         }, 1000);
 
         return () => clearInterval(timer);
-    }, [timeLeft, onFinish, currentRow]);
+    }, [timeLeft, onFinish, currentRow, targetWord]);
 
     const handleHint = () => {
         if (hintsUsed >= 3) {
@@ -41,15 +55,16 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
         let hintIndex = -1;
 
         // Strategy: fill the first empty or wrong spot with the correct letter
-        for (let i = 0; i < 6; i++) {
-            if (newBoard[currentRow][i] !== TARGET_WORD[i]) {
+        // UDPATED: Loop limit to 5
+        for (let i = 0; i < 5; i++) {
+            if (newBoard[currentRow][i] !== targetWord[i]) {
                 hintIndex = i;
                 break;
             }
         }
 
         if (hintIndex !== -1) {
-            newBoard[currentRow][hintIndex] = TARGET_WORD[hintIndex];
+            newBoard[currentRow][hintIndex] = targetWord[hintIndex];
             setBoard(newBoard);
             setHintsUsed(prev => prev + 1);
             // Move currentCol if we filled the current spot
@@ -61,19 +76,21 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
 
     const handleKeyClick = (key) => {
         if (key === 'Enter') {
-            if (currentCol === 6) {
+            // UPDATED: Check for 5 columns
+            if (currentCol === 5) {
                 const guess = board[currentRow].join('');
-                if (guess === TARGET_WORD) {
+                if (guess === targetWord) {
+                    // UPDATED: Score calculation based on 5 rows
                     const score = Math.max(0, (timeLeft * 10) + ((5 - currentRow) * 100) - (hintsUsed * 50));
-                    onFinish({ status: 'win', word: TARGET_WORD, attempts: currentRow + 1, score });
-                } else if (currentRow === 5) {
-                    onFinish({ status: 'lose', word: TARGET_WORD, attempts: 6, score: 0 });
+                    onFinish({ status: 'win', word: targetWord, attempts: currentRow + 1, score });
+                } else if (currentRow === 4) { // UPDATED: Check for last row (index 4)
+                    onFinish({ status: 'lose', word: targetWord, attempts: 5, score: 0 }); //Attempts 5
                 } else {
                     setCurrentRow(currentRow + 1);
                     setCurrentCol(0);
                 }
             } else {
-                alert('Word must be 6 letters long');
+                alert('Word must be 5 letters long');
             }
         } else if (key === '⌫') {
             if (currentCol > 0) {
@@ -83,7 +100,8 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
                 setCurrentCol(currentCol - 1);
             }
         } else {
-            if (currentCol < 6) {
+            // UPDATED: Check for 5 columns
+            if (currentCol < 5) {
                 const newBoard = board.map(r => [...r]);
                 newBoard[currentRow][currentCol] = key;
                 setBoard(newBoard);
@@ -96,12 +114,13 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
         <div className="container fade-up">
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
                 <button className="btn-back" onClick={onBack} style={{ margin: 0 }}>
-                    <ChevronLeft size={20} /> Back to Home
+                    Back to Home
                 </button>
                 <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
                     <button
                         onClick={handleHint}
                         disabled={hintsUsed >= 3 || timeLeft <= 0}
+
                         style={{
                             display: 'flex',
                             alignItems: 'center',
@@ -116,12 +135,12 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
                             transition: 'all 0.2s ease'
                         }}
                     >
-                        <Lightbulb size={18} fill={hintsUsed < 3 ? "currentColor" : "none"} />
                         Hint ({3 - hintsUsed})
                     </button>
                     <div style={{
                         display: 'flex',
                         alignItems: 'center',
+
                         gap: '0.5rem',
                         background: timeLeft < 10 ? '#fee2e2' : 'var(--primary-light)',
                         padding: '0.5rem 1rem',
@@ -130,24 +149,21 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
                         fontWeight: 700,
                         transition: 'all 0.3s ease'
                     }}>
-                        <Clock size={18} className={timeLeft < 10 ? 'animate-pulse' : ''} />
                         {Math.floor(timeLeft / 60)}:{(timeLeft % 60).toString().padStart(2, '0')}
                     </div>
                     <button className="btn-back" onClick={() => setShowHelp(!showHelp)} style={{ margin: 0, color: 'var(--primary)' }}>
-                        <HelpCircle size={18} /> Help
+                        Help
                     </button>
                 </div>
             </div>
 
-            <AnimatePresence>
-                {showHelp && (
-                    <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} style={{ overflow: 'hidden', marginBottom: '1rem' }}>
-                        <div style={{ background: 'var(--primary-light)', padding: '1rem', borderRadius: '1rem', fontSize: '0.9rem', color: '#166534' }}>
-                            Guess the 6-letter word. Press Enter to submit.
-                        </div>
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            {showHelp && (
+                <div style={{ overflow: 'hidden', marginBottom: '1rem' }}>
+                    <div style={{ background: 'var(--primary-light)', padding: '1rem', borderRadius: '1rem', fontSize: '0.9rem', color: '#166534' }}>
+                        Guess the 5-letter word. Press Enter to submit.
+                    </div>
+                </div>
+            )}
 
             <div className="word-grid">
                 {board.map((row, rowIndex) => (
@@ -166,12 +182,13 @@ const BullAndBearsGamePage = ({ onBack, onFinish }) => {
                     <div key={rowIndex} className="kb-row">
                         {row.map((key, kIndex) => (
                             <button key={kIndex} className={`kb-key ${key === 'Enter' || key === '⌫' ? 'wide' : ''}`} onClick={() => handleKeyClick(key)}>
-                                {key === '⌫' ? <Delete size={22} /> : key}
+                                {key === '⌫' ? '⌫' : key}
                             </button>
                         ))}
                     </div>
                 ))}
             </div>
+
         </div>
     );
 };

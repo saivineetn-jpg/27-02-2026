@@ -2,6 +2,18 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
 import { gameApi } from '../../odd-one-out/api/gameApi';
+import animalsImg from '../assets/animals.webp';
+import body_partsImg from '../assets/body_parts.png';
+import countriesImg from '../assets/countries.png';
+import foodImg from '../assets/foods.avif';
+import fruitsImg from '../assets/fruits.png';
+import generalImg from '../assets/general.png';
+import mixedImg from '../assets/mixed.png';
+import sportsImg from '../assets/sports.avif';
+import technologyImg from '../assets/technology.avif';
+import vehiclesImg from '../assets/vehicles.avif';
+
+
 
 function nowMs() {
   return Date.now();
@@ -9,16 +21,16 @@ function nowMs() {
 
 // Category visual mapping with images
 const categoryVisuals = {
-  'animals': { emoji: '🐾', name: 'Animals', color: '#00A63F', secondaryColor: '#0E5F3A', image: '../../pages/odd-one-out/public/assets/animals.webp' },
-  'body_parts': { emoji: '🫀', name: 'Body Parts', color: '#009688', secondaryColor: '#00796B', image: '/assets/body_parts.png' },
-  'countries': { emoji: '🌍', name: 'Countries', color: '#00A63F', secondaryColor: '#0E5F3A', image: '/assets/countries.png' },
-  'food': { emoji: '🍕', name: 'Food', color: '#009688', secondaryColor: '#00796B', image: '/assets/foods.avif' },
-  'fruits': { emoji: '🍎', name: 'Fruits', color: '#00A63F', secondaryColor: '#0E5F3A', image: '/assets/fruits.png' },
-  'general': { emoji: '🎯', name: 'General', color: '#009688', secondaryColor: '#00796B', image: '/assets/general.png' },
-  'mixed': { emoji: '🎲', name: 'Mixed', color: '#00A63F', secondaryColor: '#0E5F3A', image: '/assets/mixed.png' },
-  'sports': { emoji: '⚽', name: 'Sports', color: '#009688', secondaryColor: '#00796B', image: '/assets/sports.avif' },
-  'technology': { emoji: '💻', name: 'Technology', color: '#00A63F', secondaryColor: '#0E5F3A', image: '/assets/technology.avif' },
-  'vehicles': { emoji: '🚗', name: 'Vehicles', color: '#009688', secondaryColor: '#00796B', image: '/assets/vehicles.avif' },
+  'animals': { emoji: '🐾', name: 'Animals', color: '#00A63F', secondaryColor: '#0E5F3A', image: animalsImg },
+  'body_parts': { emoji: '🫀', name: 'Body Parts', color: '#009688', secondaryColor: '#00796B', image: body_partsImg },
+  'countries': { emoji: '🌍', name: 'Countries', color: '#00A63F', secondaryColor: '#0E5F3A', image: countriesImg },
+  'food': { emoji: '🍕', name: 'Food', color: '#009688', secondaryColor: '#00796B', image: foodImg },
+  'fruits': { emoji: '🍎', name: 'Fruits', color: '#00A63F', secondaryColor: '#0E5F3A', image: fruitsImg },
+  'general': { emoji: '🎯', name: 'General', color: '#009688', secondaryColor: '#00796B', image: generalImg },
+  'mixed': { emoji: '🎲', name: 'Mixed', color: '#00A63F', secondaryColor: '#0E5F3A', image: mixedImg },
+  'sports': { emoji: '⚽', name: 'Sports', color: '#009688', secondaryColor: '#00796B', image: sportsImg },
+  'technology': { emoji: '💻', name: 'Technology', color: '#00A63F', secondaryColor: '#0E5F3A', image: technologyImg },
+  'vehicles': { emoji: '🚗', name: 'Vehicles', color: '#009688', secondaryColor: '#00796B', image: vehiclesImg },
 };
 
 export default function GamePage() {
@@ -171,7 +183,7 @@ export default function GamePage() {
     endingRef.current = true;
     try {
       const data = await gameApi.endSession({ sessionId, endReason });
-      navigate('/scorecard', { state: data, replace: true });
+      navigate('../scorecard', { state: data, replace: true });
     } catch (e) {
       setError(e.message || 'Failed to end session');
       endingRef.current = false;
@@ -343,7 +355,7 @@ export default function GamePage() {
                   }}
                 />
               </svg>
-              <div className="timer-value">
+              <div className="timervalue">
                 {String(Math.floor(timeRemainingSeconds / 60)).padStart(2, '0')}:{String(timeRemainingSeconds % 60).padStart(2, '0')}
               </div>
             </div>
@@ -395,7 +407,7 @@ export default function GamePage() {
 
         {/* Question Card and Answer Options - Two Column Layout */}
         {current && (
-          <div className="game-content">
+          <div className="gamecontent">
             {/* Left Column - Question Card */}
             <div 
               className="question-prompt-card"

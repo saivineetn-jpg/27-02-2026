@@ -42,7 +42,7 @@ const Rewards = () => {
         <p className={styles.subtitle}>Earn and redeem exciting rewards</p>
       </div>
 
-      <div className={styles.gamesGrid}>
+      <div className={styles.gamesgrid}>
         {rewardTypes.map((reward) => (
           <div key={reward.name} className={styles.gameCard}>
             <img src={reward.image} alt={reward.name} className={styles.gameImage} />
