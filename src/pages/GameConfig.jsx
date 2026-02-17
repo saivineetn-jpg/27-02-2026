@@ -285,7 +285,7 @@ export default function GameConfig({ roundData, onBack, onSave }) {
                     <button className={styles.btnGhost} onClick={onBack}>Cancel</button>
                     {/* REDIRECT TRIGGER: This button now switches the view mode */}
                     <button className={styles.btnPrimary} onClick={() => setViewMode('preview')}>
-                        Save & Preview Configuration
+                       Generate Questions
                     </button>
                 </div>
             </div>

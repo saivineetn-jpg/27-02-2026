@@ -2,44 +2,84 @@ import React, { useState } from 'react';
 import '../styles/QuestionBank.css';
 
 export default function QuestionBank() {
+
     // --- State Management ---
     const [questions, setQuestions] = useState([
-        { id: 1, question: "Sample: What is 2+2?", topic: "Math", type: "Multiple Choice", difficulty: "Easy", age: "5 to 15", eventTag: "Beta-Test" }
+        { id: 1, question: "Sample: What is 2+2?", topic: "Math", responseType: "Multiple Choice", difficulty: "Easy", ageGroup: "5 to 15", eventTag: "Beta-Test" }
     ]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editId, setEditId] = useState(null);
     const [showFilters, setShowFilters] = useState(false);
+    const [isSaving, setIsSaving] = useState(false);
+    const [saveError, setSaveError] = useState(null);
 
     // --- Form State (All 13 Fields) ---
     const [formData, setFormData] = useState({
         question: "",
         qMedia: null,
+        qMediaType: "",
         responseType: "Multiple Choice",
         options: ["", "", "", ""],
         optionMedia: [null, null, null, null],
+        optionMediaType: ["", "", "", ""],
         rightAnswer: "",
         difficulty: "Medium",
         topic: "",
+        tags: "",
         experience: "Beginner",
         ageGroup: "15 to 22",
         hintText: "",
         hintMedia: null,
+        hintMediaType: "",
         isTownhall: "No"
     });
+
+    const MEDIA_TYPE_OPTIONS = [
+        'Image - Phone',
+        'Image - Web',
+        'Audio',
+        'Video - Phone',
+        'Video - Web',
+    ];
+
+    const acceptForMediaType = (mediaType) => {
+        if (mediaType === 'Audio') return 'audio/*';
+        if (mediaType === 'Video - Phone' || mediaType === 'Video - Web') return 'video/*';
+        if (mediaType === 'Image - Phone' || mediaType === 'Image - Web') return 'image/*';
+        return 'image/*,video/*,audio/*';
+    };
 
     // --- Handlers ---
     const handleOpenModal = (q = null) => {
         if (q) {
             setEditId(q.id);
-            setFormData(q); // Load existing data for Edit
+            setFormData({
+                question: q.question ?? '',
+                qMedia: q.qMedia ?? null,
+                qMediaType: q.qMediaType ?? '',
+                responseType: q.responseType ?? 'Multiple Choice',
+                options: q.options ?? ["", "", "", ""],
+                optionMedia: q.optionMedia ?? [null, null, null, null],
+                optionMediaType: q.optionMediaType ?? ["", "", "", ""],
+                rightAnswer: q.rightAnswer ?? '',
+                difficulty: q.difficulty ?? 'Medium',
+                topic: q.topic ?? '',
+                tags: q.tags ?? '',
+                experience: q.experience ?? 'Beginner',
+                ageGroup: q.ageGroup ?? '15 to 22',
+                hintText: q.hintText ?? '',
+                hintMedia: q.hintMedia ?? null,
+                hintMediaType: q.hintMediaType ?? '',
+                isTownhall: q.isTownhall ?? 'No',
+            });
         } else {
             setEditId(null);
             setFormData({
-                question: "", qMedia: null, responseType: "Multiple Choice",
-                options: ["", "", "", ""], optionMedia: [null, null, null, null],
-                rightAnswer: "", difficulty: "Medium", topic: "",
+                question: "", qMedia: null, qMediaType: "", responseType: "Multiple Choice",
+                options: ["", "", "", ""], optionMedia: [null, null, null, null], optionMediaType: ["", "", "", ""],
+                rightAnswer: "", difficulty: "Medium", topic: "", tags: "",
                 experience: "Beginner", ageGroup: "15 to 22",
-                hintText: "", hintMedia: null, isTownhall: "No"
+                hintText: "", hintMedia: null, hintMediaType: "", isTownhall: "No"
             });
         }
         setIsModalOpen(true);
@@ -49,6 +89,7 @@ export default function QuestionBank() {
         const file = e.target.files[0];
         if (file) {
             const reader = new FileReader();
+
             reader.onload = (event) => {
                 const text = event.target.result;
                 const lines = text.split('\n').filter(l => l.trim());
@@ -71,13 +112,83 @@ export default function QuestionBank() {
         }
     };
 
-    const handleSave = () => {
+    const handleSave = async () => {
+        if (isSaving) return;
+        setSaveError(null);
+
         if (editId) {
             setQuestions(questions.map(q => q.id === editId ? { ...formData, id: editId } : q));
-        } else {
-            setQuestions([...questions, { ...formData, id: Date.now() }]);
+            setIsModalOpen(false);
+            return;
         }
-        setIsModalOpen(false);
+
+        const responseTypeToId = {
+            'Multiple Choice': 1,
+            'Binary (True/False)': 2,
+            'Number Slider': 3,
+            'Place a pin on diagram': 4,
+            'Free text': 5,
+            'Arrange in right order': 6,
+            'Multi Select': 7,
+        };
+
+        const trimmedOptions = (formData.options || []).slice(0, 5).map(o => (typeof o === 'string' ? o.trim() : o));
+        const noof_option = Math.max(0, trimmedOptions.filter(Boolean).length);
+
+        let right_answer_index = Number.parseInt(formData.rightAnswer, 10);
+        if (!Number.isFinite(right_answer_index) || right_answer_index <= 0) {
+            const byTextIndex = trimmedOptions.findIndex(o => o && o === (formData.rightAnswer || '').trim());
+            right_answer_index = byTextIndex >= 0 ? byTextIndex + 1 : 0;
+        }
+
+        const payload = {
+            id_grestype: responseTypeToId[formData.responseType] ?? 1,
+            id_glevel: 2,
+            id_exptype: 1,
+            id_respcat: 1,
+            question_text: formData.question,
+            media_file: null,
+            eligible_marks: 5,
+            option1: trimmedOptions[0] || '',
+            option2: trimmedOptions[1] || '',
+            option3: trimmedOptions[2] || null,
+            option4: trimmedOptions[3] || null,
+            option5: trimmedOptions[4] || null,
+            noof_option: noof_option || 4,
+            right_answer_index,
+            topic: Number.isFinite(Number.parseInt(formData.topic, 10)) ? Number.parseInt(formData.topic, 10) : 1,
+            hints: formData.hintText || null,
+            is_applicable: 1,
+        };
+
+        const baseUrl = (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+        const url = `${baseUrl}/api/quiz_standardization/questions/create-question/`;
+
+        try {
+            setIsSaving(true);
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const resp = await res.json().catch(() => null);
+            if (!res.ok) {
+                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                throw new Error(msg);
+            }
+
+            const newId = resp?.id_question ?? Date.now();
+            setQuestions([...questions, { ...formData, id: newId }]);
+            setIsModalOpen(false);
+        } catch (e) {
+            setSaveError(e?.message || 'Failed to save question');
+        } finally {
+            setIsSaving(false);
+        }
     };
 
     return (
@@ -163,6 +274,11 @@ export default function QuestionBank() {
                         </div>
 
                         <div className="modal-body">
+                            {saveError && (
+                                <div className="qb-error" style={{ marginBottom: '12px' }}>
+                                    {saveError}
+                                </div>
+                            )}
                             {/* BLOCK 1: QUESTION & MEDIA */}
                             <section className="form-section">
                                 <label className="section-label">1. Question Content</label>
@@ -172,10 +288,30 @@ export default function QuestionBank() {
                                 </div>
                                 <div className="form-grid">
                                     <div className="form-group">
-                                        <label>Question Media (Image/Video)</label>
-                                        <div className="file-dropzone">
+                                        <label>Question Media</label>
+                                        <select
+                                            className="standard-input"
+                                            value={formData.qMediaType}
+                                            onChange={e => setFormData({ ...formData, qMediaType: e.target.value, qMedia: null })}
+                                        >
+                                            <option value="">Select media type...</option>
+                                            {MEDIA_TYPE_OPTIONS.map(opt => (
+                                                <option key={opt} value={opt}>{opt}</option>
+                                            ))}
+                                        </select>
+
+                                        <div className="file-dropzone" onClick={() => document.getElementById('qb-qmedia-upload').click()}>
                                             <i className="fas fa-upload"></i> <span>Upload Media</span>
-                                            <input type="file" hidden />
+                                            <input
+                                                id="qb-qmedia-upload"
+                                                type="file"
+                                                hidden
+                                                accept={acceptForMediaType(formData.qMediaType)}
+                                                onChange={(e) => {
+                                                    const file = e.target.files?.[0] || null;
+                                                    setFormData({ ...formData, qMedia: file });
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                     <div className="form-group">
@@ -213,9 +349,46 @@ export default function QuestionBank() {
                                                                 setFormData({ ...formData, options: newOptions });
                                                             }}
                                                         />
-                                                        <button className="icon-btn-minimal" title="Add Image to Option">
+                                                        <button
+                                                            className="icon-btn-minimal"
+                                                            title="Upload Media for Option"
+                                                            type="button"
+                                                            onClick={() => document.getElementById(`qb-opt-media-${i}`).click()}
+                                                        >
                                                             <i className="fas fa-image"></i>
                                                         </button>
+                                                    </div>
+
+                                                    <div style={{ marginTop: '8px', display: 'grid', gridTemplateColumns: '1fr auto', gap: '10px', alignItems: 'center' }}>
+                                                        <select
+                                                            className="standard-input"
+                                                            value={formData.optionMediaType?.[i] || ''}
+                                                            onChange={(e) => {
+                                                                const nextTypes = [...(formData.optionMediaType || ["", "", "", ""])];
+                                                                nextTypes[i] = e.target.value;
+                                                                const nextMedia = [...(formData.optionMedia || [null, null, null, null])];
+                                                                nextMedia[i] = null;
+                                                                setFormData({ ...formData, optionMediaType: nextTypes, optionMedia: nextMedia });
+                                                            }}
+                                                        >
+                                                            <option value="">Select media type...</option>
+                                                            {MEDIA_TYPE_OPTIONS.map(opt => (
+                                                                <option key={opt} value={opt}>{opt}</option>
+                                                            ))}
+                                                        </select>
+
+                                                        <input
+                                                            id={`qb-opt-media-${i}`}
+                                                            type="file"
+                                                            hidden
+                                                            accept={acceptForMediaType(formData.optionMediaType?.[i])}
+                                                            onChange={(e) => {
+                                                                const file = e.target.files?.[0] || null;
+                                                                const nextMedia = [...(formData.optionMedia || [null, null, null, null])];
+                                                                nextMedia[i] = file;
+                                                                setFormData({ ...formData, optionMedia: nextMedia });
+                                                            }}
+                                                        />
                                                     </div>
                                                 </div>
                                             ))}
@@ -273,6 +446,10 @@ export default function QuestionBank() {
                                         <input type="text" className="standard-input" value={formData.topic} onChange={e => setFormData({ ...formData, topic: e.target.value })} placeholder="Math, Geography, Science..." />
                                     </div>
                                     <div className="form-group">
+                                        <label>TAGS</label>
+                                        <input type="text" className="standard-input" value={formData.tags} onChange={e => setFormData({ ...formData, tags: e.target.value })} placeholder="tag1, tag2, tag3" />
+                                    </div>
+                                    <div className="form-group">
                                         <label>Experience Level</label>
                                         <select className="standard-input" value={formData.experience} onChange={e => setFormData({ ...formData, experience: e.target.value })}>
                                             <option>Beginner</option><option>Intermediate</option><option>Expert</option>
@@ -295,6 +472,18 @@ export default function QuestionBank() {
                                         <label>Clue/Hint Text & Media</label>
                                         <div className="hint-input-combined">
                                             <input type="text" className="standard-input" value={formData.hintText} onChange={e => setFormData({ ...formData, hintText: e.target.value })} placeholder="Helpful hint text..." />
+
+                                            <select
+                                                className="standard-input"
+                                                value={formData.hintMediaType}
+                                                onChange={(e) => setFormData({ ...formData, hintMediaType: e.target.value, hintMedia: null })}
+                                            >
+                                                <option value="">Media type...</option>
+                                                {MEDIA_TYPE_OPTIONS.map(opt => (
+                                                    <option key={opt} value={opt}>{opt}</option>
+                                                ))}
+                                            </select>
+
                                             <button className="btn-hint-media" onClick={() => document.getElementById('hintMediaUpload').click()}>
                                                 <i className="fas fa-paperclip"></i>
                                             </button>
@@ -302,22 +491,15 @@ export default function QuestionBank() {
                                                 type="file"
                                                 id="hintMediaUpload"
                                                 hidden
+                                                accept={acceptForMediaType(formData.hintMediaType)}
                                                 onChange={(e) => {
                                                     const file = e.target.files[0];
                                                     if (file) {
-                                                        const reader = new FileReader();
-                                                        reader.onload = (event) => setFormData({ ...formData, hintMedia: event.target.result });
-                                                        reader.readAsDataURL(file);
+                                                        setFormData({ ...formData, hintMedia: file });
                                                     }
                                                 }}
                                             />
                                         </div>
-                                        {formData.hintMedia && (
-                                            <div className="media-preview-mini">
-                                                <img src={formData.hintMedia} alt="Hint Preview" />
-                                                <button className="remove-preview" onClick={() => setFormData({ ...formData, hintMedia: null })}>&times;</button>
-                                            </div>
-                                        )}
                                     </div>
                                     <div className="form-group">
                                         <label>Townhall Quiz Applicable?</label>
@@ -331,7 +513,9 @@ export default function QuestionBank() {
 
                         <div className="modal-foot">
                             <button className="btn-link" onClick={() => setIsModalOpen(false)}>Cancel</button>
-                            <button className="btn-save-main" onClick={handleSave}>Save Question</button>
+                            <button className="btn-save-main" onClick={handleSave} disabled={isSaving}>
+                                {isSaving ? 'Saving...' : 'Save Question'}
+                            </button>
                         </div>
                     </div>
                 </div>

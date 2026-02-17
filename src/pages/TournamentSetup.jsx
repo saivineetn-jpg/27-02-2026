@@ -1,14 +1,20 @@
-import { useState, useEffect, useLayoutEffect } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import styles from '../styles/tournament-setup.module.css';
 import GameConfig from './GameConfig';
 
-export default function TournamentSetup() {
+export default function TournamentSetup({ draftMode = false }) {
     const navigate = useNavigate();
     const location = useLocation();
     const [currentStep, setCurrentStep] = useState(1);
     const [isConfiguringGame, setIsConfiguringGame] = useState(false);
     const [activeRound, setActiveRound] = useState(null);
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [submitError, setSubmitError] = useState(null);
+
+    const DRAFT_STORAGE_KEY = useMemo(() => 'tournament_draft_state_v1', []);
+    const SETUP_STORAGE_KEY = useMemo(() => 'tournament_setup_state_v1', []);
+    const hasRestoredDraftRef = useRef(false);
 
     // Handle navigation state from individual/team pages - useLayoutEffect for synchronous update
     useLayoutEffect(() => {
@@ -26,6 +32,7 @@ export default function TournamentSetup() {
     const [tournamentBanner, setTournamentBanner] = useState(null);
     const [bannerPreview, setBannerPreview] = useState(null);
     const [teamFormation, setTeamFormation] = useState('individual'); // 'individual' or 'team'
+    const [orgId, setOrgId] = useState(1);
 
     // Modal State for Deletion
     const [showDeleteModal, setShowDeleteModal] = useState(false);
@@ -85,6 +92,436 @@ export default function TournamentSetup() {
         }
         return rounds[0].id;
     });
+
+    const safeJsonParse = (raw, fallback) => {
+        try {
+            return raw ? JSON.parse(raw) : fallback;
+        } catch {
+            return fallback;
+        }
+    };
+
+    // Draft restore (Tournament Draft only)
+    useEffect(() => {
+        if (!draftMode) return;
+        if (hasRestoredDraftRef.current) return;
+
+        const savedDraft = safeJsonParse(localStorage.getItem(DRAFT_STORAGE_KEY), null);
+        const savedSetup = safeJsonParse(localStorage.getItem(SETUP_STORAGE_KEY), null);
+        const saved = savedDraft || savedSetup;
+        if (!saved) {
+            hasRestoredDraftRef.current = true;
+            return;
+        }
+
+        if (Number.isFinite(saved?.currentStep)) setCurrentStep(saved.currentStep);
+        if (typeof saved?.tournamentName === 'string') setTournamentName(saved.tournamentName);
+        if (typeof saved?.teamFormation === 'string') setTeamFormation(saved.teamFormation);
+        if (Number.isFinite(saved?.orgId)) setOrgId(saved.orgId);
+        if (Array.isArray(saved?.reminders)) setReminders(saved.reminders);
+        if (Array.isArray(saved?.rounds)) setRounds(saved.rounds);
+        if (saved?.expandedRound != null) setExpandedRound(saved.expandedRound);
+
+        // Note: banner file cannot be restored; keep preview if present.
+        if (typeof saved?.bannerPreview === 'string') setBannerPreview(saved.bannerPreview);
+
+        // If we restored from setup (no existing draft), initialize draft storage too.
+        if (!savedDraft && savedSetup) {
+            try {
+                localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(saved));
+            } catch {
+                // ignore storage failures
+            }
+        }
+
+        hasRestoredDraftRef.current = true;
+    }, [DRAFT_STORAGE_KEY, SETUP_STORAGE_KEY, draftMode]);
+
+    // Draft autosave (Tournament Draft only)
+    useEffect(() => {
+        if (!draftMode) return;
+        // avoid writing initial empty state before restore attempt
+        if (!hasRestoredDraftRef.current) return;
+
+        const serializableRounds = (rounds || []).map((r) => ({
+            ...r,
+            media: null,
+            mediaPreview: r?.mediaPreview || null,
+        }));
+
+        const payload = {
+            currentStep,
+            tournamentName,
+            teamFormation,
+            orgId,
+            reminders,
+            rounds: serializableRounds,
+            expandedRound,
+            bannerPreview: bannerPreview || null,
+            updatedAt: Date.now(),
+        };
+
+        try {
+            localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+            // ignore storage failures
+        }
+    }, [DRAFT_STORAGE_KEY, draftMode, currentStep, tournamentName, teamFormation, orgId, reminders, rounds, expandedRound, bannerPreview]);
+
+    // Setup autosave (New Tournament only)
+    useEffect(() => {
+        if (draftMode) return;
+
+        const serializableRounds = (rounds || []).map((r) => ({
+            ...r,
+            media: null,
+            mediaPreview: r?.mediaPreview || null,
+        }));
+
+        const payload = {
+            currentStep,
+            tournamentName,
+            teamFormation,
+            orgId,
+            reminders,
+            rounds: serializableRounds,
+            expandedRound,
+            bannerPreview: bannerPreview || null,
+            updatedAt: Date.now(),
+        };
+
+        try {
+            localStorage.setItem(SETUP_STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+            // ignore storage failures
+        }
+    }, [SETUP_STORAGE_KEY, draftMode, currentStep, tournamentName, teamFormation, orgId, reminders, rounds, expandedRound, bannerPreview]);
+
+    useEffect(() => {
+        const navState = location.state;
+        if (!navState?.roundId) return;
+
+        setRounds(prev => prev.map(r => {
+            if (r.id !== navState.roundId) return r;
+
+            const selectedTeams = navState?.teams;
+            const selectedParticipants = navState?.selectedParticipants;
+
+            if (Array.isArray(selectedTeams) && selectedTeams.length > 0) {
+                return {
+                    ...r,
+                    participants: {
+                        ...r.participants,
+                        type: 'team',
+                        selected: selectedTeams,
+                    },
+                };
+            }
+
+            if (Array.isArray(selectedParticipants) && selectedParticipants.length > 0) {
+                return {
+                    ...r,
+                    participants: {
+                        ...r.participants,
+                        type: 'individual',
+                        selected: selectedParticipants,
+                    },
+                };
+            }
+
+            return r;
+        }));
+    }, [location.state]);
+
+    const unitToBackendUnit = {
+        minutes: 1,
+        hours: 2,
+        days: 3,
+    };
+
+    const saveRoundParticipantsToStorage = (roundId, participants) => {
+        try {
+            localStorage.setItem(`round_${roundId}_participants`, JSON.stringify(participants || []));
+        } catch {
+            // ignore storage failures
+        }
+    };
+
+    const saveRoundTeamsToStorage = (roundId, teams) => {
+        try {
+            localStorage.setItem(`round_${roundId}_teams`, JSON.stringify(teams || []));
+        } catch {
+            // ignore storage failures
+        }
+    };
+
+    const readRoundParticipantsFromStorage = (roundId) => {
+        try {
+            const raw = localStorage.getItem(`round_${roundId}_participants`);
+            return raw ? JSON.parse(raw) : [];
+        } catch {
+            return [];
+        }
+    };
+
+    const readRoundTeamsFromStorage = (roundId) => {
+        try {
+            const raw = localStorage.getItem(`round_${roundId}_teams`);
+            return raw ? JSON.parse(raw) : [];
+        } catch {
+            return [];
+        }
+    };
+
+    const deriveParticipantsFromTeams = (teams) => {
+        const idToParticipant = new Map();
+        (teams || []).forEach(t => {
+            (t?.members || []).forEach(memberId => {
+                if (!idToParticipant.has(memberId)) {
+                    idToParticipant.set(memberId, { id: memberId, name: `Participant ${memberId}` });
+                }
+            });
+        });
+        return Array.from(idToParticipant.values());
+    };
+
+    const pickWinnersSubset = (items) => {
+        if (!Array.isArray(items) || items.length === 0) return [];
+        const half = Math.max(1, Math.ceil(items.length / 2));
+        return items.slice(0, half);
+    };
+
+    const scheduleTypeToMode = {
+        fixed: 1,
+        anytime: 2,
+    };
+
+    const buildDatetime = (date, time) => {
+        if (!date) return null;
+        const t = time || '00:00';
+        return `${date}T${t}:00`;
+    };
+
+    const getRoundTeamsForApi = (round) => {
+        const roundId = round?.id;
+
+        const storedParticipants = (() => {
+            try {
+                const raw = localStorage.getItem(`round_${roundId}_participants`);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        })();
+
+        const storedTeams = (() => {
+            try {
+                const raw = localStorage.getItem(`round_${roundId}_teams`);
+                return raw ? JSON.parse(raw) : null;
+            } catch {
+                return null;
+            }
+        })();
+
+        if (Array.isArray(storedTeams) && storedTeams.length > 0) {
+            return storedTeams.map((t, idx) => ({
+                team_name: t?.name || `Team ${idx + 1}`,
+                no_of_teammates: Array.isArray(t?.members) ? t.members.length : 0,
+                participant_ids: Array.isArray(t?.members) ? t.members : [],
+            }));
+        }
+
+        if (Array.isArray(storedParticipants) && storedParticipants.length > 0) {
+            return storedParticipants.map((p, idx) => ({
+                team_name: p?.name || `Participant ${idx + 1}`,
+                no_of_teammates: 1,
+                participant_ids: [p?.id].filter(Boolean),
+            }));
+        }
+
+        if (round?.participants?.type === 'team' && Array.isArray(round?.participants?.selected) && round.participants.selected.length > 0) {
+            return round.participants.selected.map((t, idx) => ({
+                team_name: t?.name || `Team ${idx + 1}`,
+                no_of_teammates: Array.isArray(t?.members) ? t.members.length : 0,
+                participant_ids: Array.isArray(t?.members) ? t.members : [],
+            }));
+        }
+
+        if (round?.participants?.type === 'individual' && Array.isArray(round?.participants?.selected) && round.participants.selected.length > 0) {
+            return round.participants.selected.map((p, idx) => ({
+                team_name: p?.name || `Participant ${idx + 1}`,
+                no_of_teammates: 1,
+                participant_ids: [p?.id].filter(Boolean),
+            }));
+        }
+
+        return [];
+    };
+
+    const handleParticipantSourceChange = (roundIndex, roundId, source) => {
+        setRounds(prev => prev.map((r, idx) => {
+            if (idx !== roundIndex) return r;
+            return {
+                ...r,
+                participants: {
+                    ...r.participants,
+                    source,
+                    selected: [],
+                }
+            };
+        }));
+
+        if (roundIndex === 0) return;
+        const prevRoundId = rounds?.[roundIndex - 1]?.id;
+        if (!prevRoundId) return;
+
+        if (source === 'prev_round') {
+            const prevParticipants = readRoundParticipantsFromStorage(prevRoundId);
+            const prevTeams = readRoundTeamsFromStorage(prevRoundId);
+            const list = (prevParticipants && prevParticipants.length > 0) ? prevParticipants : deriveParticipantsFromTeams(prevTeams);
+            setRounds(prev => prev.map((r, idx) => idx !== roundIndex ? r : ({
+                ...r,
+                participants: { ...r.participants, type: 'individual', source, selected: list },
+            })));
+            saveRoundParticipantsToStorage(roundId, list);
+            return;
+        }
+
+        if (source === 'prev_round_winners') {
+            const prevParticipants = readRoundParticipantsFromStorage(prevRoundId);
+            const prevTeams = readRoundTeamsFromStorage(prevRoundId);
+            const list = (prevParticipants && prevParticipants.length > 0) ? prevParticipants : deriveParticipantsFromTeams(prevTeams);
+            const winners = pickWinnersSubset(list);
+            setRounds(prev => prev.map((r, idx) => idx !== roundIndex ? r : ({
+                ...r,
+                participants: { ...r.participants, type: 'individual', source, selected: winners },
+            })));
+            saveRoundParticipantsToStorage(roundId, winners);
+            return;
+        }
+
+        if (source === 'prev_round_teams') {
+            const teams = readRoundTeamsFromStorage(prevRoundId);
+            setRounds(prev => prev.map((r, idx) => idx !== roundIndex ? r : ({
+                ...r,
+                participants: { ...r.participants, type: 'team', source, selected: teams },
+            })));
+            saveRoundTeamsToStorage(roundId, teams);
+            return;
+        }
+
+        if (source === 'prev_round_winning_teams') {
+            const teams = readRoundTeamsFromStorage(prevRoundId);
+            const winners = pickWinnersSubset(teams);
+            setRounds(prev => prev.map((r, idx) => idx !== roundIndex ? r : ({
+                ...r,
+                participants: { ...r.participants, type: 'team', source, selected: winners },
+            })));
+            saveRoundTeamsToStorage(roundId, winners);
+            return;
+        }
+    };
+
+    const toggleIndividualSelection = (roundId, participant) => {
+        setRounds(prev => prev.map(r => {
+            if (r.id !== roundId) return r;
+            const exists = (r.participants.selected || []).some(p => p?.id === participant?.id);
+            const selected = exists
+                ? (r.participants.selected || []).filter(p => p?.id !== participant?.id)
+                : [...(r.participants.selected || []), participant];
+            saveRoundParticipantsToStorage(roundId, selected);
+            return { ...r, participants: { ...r.participants, selected } };
+        }));
+    };
+
+    const toggleTeamSelection = (roundId, team, idxKey) => {
+        setRounds(prev => prev.map(r => {
+            if (r.id !== roundId) return r;
+            const key = team?.id ?? idxKey;
+            const exists = (r.participants.selected || []).some((t, idx) => (t?.id ?? idx) === key);
+            const selected = exists
+                ? (r.participants.selected || []).filter((t, idx) => (t?.id ?? idx) !== key)
+                : [...(r.participants.selected || []), team];
+            saveRoundTeamsToStorage(roundId, selected);
+            return { ...r, participants: { ...r.participants, selected } };
+        }));
+    };
+
+    const handleCreateTournament = async () => {
+        if (isSubmitting) return;
+        setSubmitError(null);
+
+        const payload = {
+            id_org: orgId,
+            tournament_name: tournamentName,
+            formation_type: teamFormation === 'team' ? 2 : 1,
+            rounds: rounds.map((r, idx) => {
+                const start_datetime = buildDatetime(r?.schedule?.startDate, r?.schedule?.startTime);
+                const end_datetime = r?.schedule?.type === 'anytime'
+                    ? buildDatetime(r?.schedule?.endDate, r?.schedule?.endTime)
+                    : null;
+
+                const schedule = {
+                    schedule_mode: scheduleTypeToMode[r?.schedule?.type] ?? 1,
+                    start_datetime,
+                    ...(end_datetime ? { end_datetime } : {}),
+                    location: r?.schedule?.location || null,
+                    auto_send_invite: !!r?.schedule?.autoInvite,
+                };
+
+                const reminderPayload = reminders.map(rem => ({
+                    remind_before_value: Number.parseInt(rem?.value, 10) || 0,
+                    remind_before_unit: unitToBackendUnit[rem?.unit] ?? 2,
+                }));
+
+                const id_game = r?.gameSetup?.config?.id_game;
+
+                return {
+                    round_number: idx + 1,
+                    round_name: r?.name,
+                    ...(Number.isFinite(Number.parseInt(id_game, 10)) ? { id_game: Number.parseInt(id_game, 10) } : { custom_game_name: r?.gameSetup?.type ? `${r.gameSetup.type}${r.gameSetup.subType ? ` - ${r.gameSetup.subType}` : ''}` : r?.name }),
+                    teams: getRoundTeamsForApi(r),
+                    schedule,
+                    reminders: reminderPayload,
+                };
+            }),
+        };
+
+        const baseUrl = (import.meta?.env?.VITE_BACKEND_URL || 'http://127.0.0.1:8000').replace(/\/$/, '');
+        const url = `${baseUrl}/league/create-full-tournament/`;
+
+        try {
+            setIsSubmitting(true);
+            const res = await fetch(url, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    Accept: 'application/json',
+                },
+                body: JSON.stringify(payload),
+            });
+
+            const resp = await res.json().catch(() => null);
+            if (!res.ok) {
+                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                throw new Error(msg);
+            }
+
+            if (draftMode) {
+                try {
+                    localStorage.removeItem(DRAFT_STORAGE_KEY);
+                } catch {
+                    // ignore storage failures
+                }
+            }
+
+            navigate('/dashboard');
+        } catch (e) {
+            setSubmitError(e?.message || 'Failed to create tournament');
+        } finally {
+            setIsSubmitting(false);
+        }
+    };
 
     // Navigation Helpers
     const handleNext = () => {
@@ -370,6 +807,81 @@ export default function TournamentSetup() {
                                                         {/* Choose Participants */}
                                                         <div className={styles.subSection}>
                                                             <h3 className={styles.label}><i className="fas fa-users"></i> Choose Participants / Teams</h3>
+
+                                                            {index > 0 && (
+                                                                <div className="p-3 bg-dark bg-opacity-25 rounded mb-3">
+                                                                    <div className={styles.formGroup}>
+                                                                        <label className={styles.label}>Participant Selection Options</label>
+                                                                        {round.participants.type === 'team' ? (
+                                                                            <select
+                                                                                className={styles.input}
+                                                                                value={round.participants.source || ''}
+                                                                                onChange={(e) => handleParticipantSourceChange(index, round.id, e.target.value)}
+                                                                            >
+                                                                                <option value="" disabled>Select...</option>
+                                                                                <option value="prev_round_teams">Pick Team from Previous Round</option>
+                                                                                <option value="prev_round_winning_teams">Auto pick winning Teams from previous Round</option>
+                                                                                <option value="generate_new_teams">Generate New Teams</option>
+                                                                            </select>
+                                                                        ) : (
+                                                                            <select
+                                                                                className={styles.input}
+                                                                                value={round.participants.source || ''}
+                                                                                onChange={(e) => handleParticipantSourceChange(index, round.id, e.target.value)}
+                                                                            >
+                                                                                <option value="" disabled>Select...</option>
+                                                                                <option value="prev_round">Pick from Previous Round</option>
+                                                                                <option value="prev_round_winners">Auto pick winners from previous Round</option>
+                                                                                <option value="pool">Pick from Player Pool</option>
+                                                                            </select>
+                                                                        )}
+                                                                    </div>
+
+                                                                    {round.participants.type === 'individual' && (round.participants.source === 'prev_round' || round.participants.source === 'prev_round_winners') && (
+                                                                        <div style={{ marginTop: '10px' }}>
+                                                                            {(round.participants.selected || []).length === 0 ? (
+                                                                                <div className="text-light small">No participants found from previous round.</div>
+                                                                            ) : (
+                                                                                <div className="d-flex flex-column gap-2">
+                                                                                    {(round.participants.selected || []).map((p) => (
+                                                                                        <label key={p?.id} className="d-flex align-items-center gap-2 text-light" style={{ cursor: 'pointer' }}>
+                                                                                            <input
+                                                                                                type="checkbox"
+                                                                                                checked={(round.participants.selected || []).some(x => x?.id === p?.id)}
+                                                                                                onChange={() => toggleIndividualSelection(round.id, p)}
+                                                                                            />
+                                                                                            <span>{p?.name || `Participant ${p?.id}`}</span>
+                                                                                        </label>
+                                                                                    ))}
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+
+                                                                    {round.participants.type === 'team' && (round.participants.source === 'prev_round_teams' || round.participants.source === 'prev_round_winning_teams') && (
+                                                                        <div style={{ marginTop: '10px' }}>
+                                                                            {(round.participants.selected || []).length === 0 ? (
+                                                                                <div className="text-light small">No teams found from previous round.</div>
+                                                                            ) : (
+                                                                                <div className="d-flex flex-column gap-2">
+                                                                                    {(round.participants.selected || []).map((t, tIdx) => (
+                                                                                        <label key={t?.id ?? tIdx} className="d-flex align-items-center gap-2 text-light" style={{ cursor: 'pointer' }}>
+                                                                                            <input
+                                                                                                type="checkbox"
+                                                                                                checked={(round.participants.selected || []).some((x, idx) => (x?.id ?? idx) === (t?.id ?? tIdx))}
+                                                                                                onChange={() => toggleTeamSelection(round.id, t, tIdx)}
+                                                                                            />
+                                                                                            <span>{t?.name || t?.team_name || `Team ${tIdx + 1}`}</span>
+                                                                                            <span className="text-muted small">({Array.isArray(t?.members) ? t.members.length : Array.isArray(t?.participant_ids) ? t.participant_ids.length : 0})</span>
+                                                                                        </label>
+                                                                                    ))}
+                                                                                </div>
+                                                                            )}
+                                                                        </div>
+                                                                    )}
+                                                                </div>
+                                                            )}
+
                                                             <div className={styles.formGroup}>
                                                                 <label className={styles.label}>Choose Type</label>
                                                                 <select
@@ -379,18 +891,15 @@ export default function TournamentSetup() {
                                                                         const type = e.target.value;
                                                                         if (type === 'individual') {
                                                                             updateRoundNested(round.id, 'participants', 'type', 'individual');
-                                                                            // Scroll to top before navigation
                                                                             const dashboardContent = document.querySelector('.dashboard-content');
                                                                             if (dashboardContent) dashboardContent.scrollTop = 0;
                                                                             navigate('/dashboard/individual', { state: { roundId: round.id } });
                                                                         } else if (type === 'team') {
                                                                             updateRoundNested(round.id, 'participants', 'type', 'team');
-                                                                            // Scroll to top before navigation
                                                                             const dashboardContent = document.querySelector('.dashboard-content');
                                                                             if (dashboardContent) dashboardContent.scrollTop = 0;
                                                                             navigate('/dashboard/team', { state: { roundId: round.id } });
                                                                         }
-                                                                        // Reset dropdown to placeholder
                                                                         e.target.value = '';
                                                                     }}
                                                                 >
@@ -599,6 +1108,11 @@ export default function TournamentSetup() {
                         {/* Step 4: Final Review */}
                         {currentStep === 4 && (
                             <div className={`${styles.section} text-center`}>
+                                {submitError && (
+                                    <div style={{ marginBottom: '12px', color: '#ef4444' }}>
+                                        {submitError}
+                                    </div>
+                                )}
                                 <h2 className={styles.title}>All Set!</h2>
                                 <p className={styles.subtitle} style={{ marginBottom: '2rem' }}>
                                     Your tournament <strong>{tournamentName}</strong> has been configured with {rounds.length} rounds.
@@ -624,9 +1138,10 @@ export default function TournamentSetup() {
                             <button
                                 className={`${styles.btn} ${styles.btnPrimary}`}
                                 style={{ marginLeft: 'auto' }}
-                                onClick={currentStep === 4 ? () => navigate('/dashboard') : handleNext}
+                                onClick={currentStep === 4 ? handleCreateTournament : handleNext}
+                                disabled={currentStep === 4 ? isSubmitting : false}
                             >
-                                {currentStep === 4 ? 'Finish' : 'Next Step'}
+                                {currentStep === 4 ? (isSubmitting ? 'Creating...' : 'Finish') : 'Next Step'}
                             </button>
                         </div>
                     </div>

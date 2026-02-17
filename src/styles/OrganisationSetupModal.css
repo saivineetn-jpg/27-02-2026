@@ -185,6 +185,69 @@
     padding: 1.5rem;
 }
 
+.section-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0 0 1.25rem 0;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.section-card-header h3 {
+    margin: 0;
+    padding: 0;
+    border-bottom: none;
+}
+
+.section-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.edit-section-btn,
+.save-section-btn,
+.cancel-section-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    padding: 0.45rem 0.9rem;
+    border-radius: 999px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    transition: all 0.2s;
+}
+
+.edit-section-btn:hover {
+    border-color: var(--accent-primary);
+    color: var(--accent-primary);
+}
+
+.save-section-btn {
+    border-color: rgba(16, 185, 129, 0.6);
+    color: var(--success);
+}
+
+.save-section-btn:hover {
+    border-color: var(--success);
+}
+
+.cancel-section-btn {
+    border-color: rgba(239, 68, 68, 0.6);
+    color: var(--danger);
+}
+
+.cancel-section-btn:hover {
+    border-color: var(--danger);
+}
+
 .section-card h3 {
     font-size: 1.1rem;
     font-weight: 700;

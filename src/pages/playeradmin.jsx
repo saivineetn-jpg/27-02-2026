@@ -261,6 +261,16 @@ export default function PlayerAdmin() {
                 </div>
                 <p>{currentMockQuestion.hint}</p>
               </div>
+
+              <div className="answer-box">
+                <div className="answer-header">
+                  <i className="fas fa-check-circle"></i>
+                  <span>Answer</span>
+                </div>
+                <p>
+                  {currentMockQuestion.options.find(opt => opt.isCorrect)?.id}) {currentMockQuestion.options.find(opt => opt.isCorrect)?.text}
+                </p>
+              </div>
             </div>
 
             <div className="controls-area">
