@@ -58,7 +58,7 @@ export default function HomePage() {
       setLoading(true);
       setError('');
       const data = await gameApi.startSession({ riderId, difficulty: selectedDifficulty });
-      navigate('/game', { state: data });
+      navigate('game', { state: data });
     } catch (e) {
       setError(e.message || 'Failed to start session');
     } finally {

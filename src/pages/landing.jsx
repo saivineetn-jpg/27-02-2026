@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import styles from "../styles/landing.module.css";
 import timelineImg1 from "../assets/image (1).png";
@@ -61,6 +61,19 @@ const MobileAppTimeline = () => {
 export default function Home() {
   const navigate = useNavigate();
   const handleStart = () => navigate("/explore");
+
+  useEffect(() => {
+    const prevBodyOverflowY = document.body.style.overflowY;
+    const prevHtmlOverflowY = document.documentElement.style.overflowY;
+
+    document.body.style.overflowY = 'auto';
+    document.documentElement.style.overflowY = 'auto';
+
+    return () => {
+      document.body.style.overflowY = prevBodyOverflowY;
+      document.documentElement.style.overflowY = prevHtmlOverflowY;
+    };
+  }, []);
 
   return (
     <div className={styles.pageBackground}>

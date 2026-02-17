@@ -1,12 +1,10 @@
 import React from 'react';
-import { Trophy, Star, Clock, Target, Zap, TrendingUp, Home, RotateCcw } from 'lucide-react';
-import { motion } from 'framer-motion';
-
+import '../../bullsbears/assets/style/style.css';
 const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
     const timeBonus = result?.timeLeft ? Math.floor(result.timeLeft * 10) : 0;
-    const attemptsBonus = result?.attempts ? Math.max(0, (6 - result.attempts) * 100) : 0;
+    const attemptsBonus = result?.attempts ? Math.max(0, (5 - result.attempts) * 100) : 0; // UPDATED to 5
     const hintsPenalty = result?.hintsUsed ? (result.hintsUsed * 50) : 0;
-    
+
     return (
         <div className="container fade-up" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' }}>
             {/* <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 10 }}>
@@ -17,25 +15,22 @@ const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
                 )}
             </motion.div> */}
 
-            <motion.div 
+            <div
                 className="card"
-                style={{ 
-                    maxWidth: '500px', 
-                    width: '100%', 
+                style={{
+                    maxWidth: '500px',
+                    width: '100%',
                     padding: '2rem',
                     marginBottom: '2rem',
-                    background: result?.status === 'win' 
-                        ? 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)' 
+                    background: result?.status === 'win'
+                        ? 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)'
                         : 'linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%)',
                     border: result?.status === 'win' ? '3px solid #f59e0b' : '3px solid #d1d5db'
                 }}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.2 }}
             >
-                <h1 style={{ 
-                    fontSize: '2.5rem', 
-                    fontWeight: 800, 
+                <h1 style={{
+                    fontSize: '2.5rem',
+                    fontWeight: 800,
                     marginBottom: '1rem',
                     color: result?.status === 'win' ? '#92400e' : '#374151'
                 }}>
@@ -77,7 +72,7 @@ const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
                 )}
 
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
-                    <motion.div style={{ textAlign: 'center' }} whileHover={{ scale: 1.05 }}>
+                    <div style={{ textAlign: 'center' }}>
                         <div style={{
                             background: 'var(--primary-light)',
                             width: '50px',
@@ -89,15 +84,15 @@ const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
                             margin: '0 auto 0.5rem',
                             color: 'var(--primary)'
                         }}>
-                            <Target size={24} />
+                            A
                         </div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#374151' }}>
                             {result?.attempts || 0}
                         </div>
                         <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>Attempts</div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div style={{ textAlign: 'center' }} whileHover={{ scale: 1.05 }}>
+                    <div style={{ textAlign: 'center' }}>
                         <div style={{
                             background: '#dbeafe',
                             width: '50px',
@@ -109,15 +104,15 @@ const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
                             margin: '0 auto 0.5rem',
                             color: '#1e40af'
                         }}>
-                            <Clock size={24} />
+                            T
                         </div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#374151' }}>
                             {result?.timeLeft ? `${Math.floor(result.timeLeft / 60)}:${(result.timeLeft % 60).toString().padStart(2, '0')}` : '0:00'}
                         </div>
                         <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>Time Left</div>
-                    </motion.div>
+                    </div>
 
-                    <motion.div style={{ textAlign: 'center' }} whileHover={{ scale: 1.05 }}>
+                    <div style={{ textAlign: 'center' }}>
                         <div style={{
                             background: '#fce7f3',
                             width: '50px',
@@ -129,13 +124,13 @@ const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
                             margin: '0 auto 0.5rem',
                             color: '#be185d'
                         }}>
-                            <Zap size={24} />
+                            H
                         </div>
                         <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#374151' }}>
                             {result?.hintsUsed || 0}
                         </div>
                         <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>Hints Used</div>
-                    </motion.div>
+                    </div>
                 </div>
 
                 {result?.score !== undefined && (
@@ -163,46 +158,40 @@ const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
                         )}
                     </div>
 
-                    
+
                 )}
 
                 <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                <motion.button 
-                    className="card primary" 
-                    style={{ 
-                        padding: '1rem 2rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem'
-                    }} 
-                    onClick={onRestart}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                >
-                    <RotateCcw size={20} />
-                    Play Again
-                </motion.button>
-                
-                <motion.button 
-                    className="card" 
-                    style={{ 
-                        padding: '1rem 2rem',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '0.5rem',
-                        background: '#f3f4f6',
-                        color: '#374151',
-                        border: '2px solid #d1d5db'
-                    }} 
-                    onClick={onHome}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                >
-                    <Home size={20} />
-                    Home
-                </motion.button>
+                    <button
+                        className="card primary"
+                        style={{
+                            padding: '1rem 2rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem'
+                        }}
+                        onClick={onRestart}
+                    >
+                        Play Again
+                    </button>
+
+                    <button
+                        className="card"
+                        style={{
+                            padding: '1rem 2rem',
+                            display: 'flex',
+                            alignItems: 'center',
+                            gap: '0.5rem',
+                            background: '#f3f4f6',
+                            color: '#374151',
+                            border: '2px solid #d1d5db'
+                        }}
+                        onClick={onHome}
+                    >
+                        Home
+                    </button>
+                </div>
             </div>
-            </motion.div>
 
 
         </div>

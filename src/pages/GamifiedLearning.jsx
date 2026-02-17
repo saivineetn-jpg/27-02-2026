@@ -53,7 +53,7 @@ const GamifiedLearning = () => {
         <p className={styles.subtitle}>Enhance your skills through interactive games</p>
       </div>
 
-      <div className={styles.gamesGrid}>
+      <div className={styles.gamesgrid}>
         {games.map((game) => (
           <div key={game.name} className={styles.gameCard}>
             <img src={game.image} alt={game.name} className={styles.gameImage} />

@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { NavLink } from 'react-router-dom';
 
+import logoImg from '../../odd-one-out/assets/OddOneOut.png';
+
 export default function Header() {
   const [showInstructions, setShowInstructions] = useState(false);
 
@@ -10,7 +12,7 @@ export default function Header() {
         <div className="container">
           <div className="navbar-simple-layout py-3">
             <NavLink className="navbar-logo-link" to="/">
-              <img src="/OddOneOut.png" alt="Odd One Out" className="navbar-logo-image" />
+              <img src= {logoImg}  alt="Odd One Out" className="navbar-logo-image" />
             </NavLink>
 
             <h1 className="navbar-game-title">Odd One Out</h1>
