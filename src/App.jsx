@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 
 // Pages
@@ -25,14 +25,37 @@ import Communication from './pages/Communication';
 import Rewards from './pages/Rewards';
 import ComingSoon from './pages/ComingSoon';
 import Explore from './pages/Explore';
-
 import WordGames from './pages/WordGames';
-// Components
 import OrganisationSetupModal from './components/OrganisationSetupModal';
 import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
 
-// Styles
 import './App.css';
+
+
+//oddoneout 
+import AppLayout from './pages/odd-one-out/components/AppLayout'
+import ProtectedRoute from './pages/odd-one-out/components/ProtectedRoute'
+import { AuthProvider } from './pages/odd-one-out/context/AuthContext'
+import GamePage from './pages/odd-one-out/pages/GamePage'
+import HomePage from './pages/odd-one-out/pages/HomePage'
+import LeaderboardPage from './pages/odd-one-out/pages/LeaderboardPage'
+import ScorecardPage from './pages/odd-one-out/pages/ScorecardPage'
+
+//sortonym
+
+import SortonymHome from './pages/sortonym/pages/SortonymHome.jsx'
+import SortonymGamePage from './pages/sortonym/pages/SortonymGamePage.jsx'
+import SortonymResultPage from './pages/sortonym/pages/SortonymResultPage.jsx'
+import { DarkModeProvider } from './pages/sortonym/context/DarkModeContext.jsx'
+import { AuthProvider as SortonymAuthProvider } from './pages/sortonym/auth/AuthContext.jsx'
+
+//wordgrid
+import WordGridHome from "./pages/wordgrid/pages/word_grid_home/word_grid_home.jsx";
+import Game from "./pages/wordgrid/pages/word_grid_game/word_grid_game.jsx";
+import Score from "./pages/wordgrid/pages/word_grid_score/word_grid_score.jsx";
+import ShareResult from "./pages/wordgrid/pages/word_grid_share_result/word_grid_share_result.jsx";
+import { createSession, retrySession } from "./pages/wordgrid/api/api";
+
 
 function App() {
   const navigate = useNavigate();
@@ -40,6 +63,48 @@ function App() {
   const [registrationData, setRegistrationData] = useState(null);
   const [configuredRounds, setConfiguredRounds] = useState([]);
   const [hasAnyScheduledRound, setHasAnyScheduledRound] = useState(false);
+
+  // WordGrid state
+  const [activeSessionId, setActiveSessionId] = useState(null);
+  const [identity] = useState({ rider_id: "offline", which_app: "wordgrid" });
+  const [wordGridPendingNav, setWordGridPendingNav] = useState(false);
+
+  useEffect(() => {
+    if (!wordGridPendingNav) return;
+    if (!activeSessionId) return;
+    setWordGridPendingNav(false);
+    navigate('/word_grid_game');
+  }, [activeSessionId, navigate, wordGridPendingNav]);
+
+  const startSession = async () => {
+    try {
+      const session = await createSession({ 
+        rider_id: identity.rider_id, 
+        which_app: identity.which_app 
+      });
+      const nextSessionId = session?.session_id ?? session?.id ?? null;
+      setActiveSessionId(nextSessionId);
+      setWordGridPendingNav(true);
+    } catch (error) {
+      console.error('Failed to start session:', error);
+    }
+  };
+
+  const restartSession = async () => {
+    try {
+      if (!activeSessionId) {
+        await startSession();
+        return;
+      }
+
+      const session = await retrySession(activeSessionId);
+      const nextSessionId = session?.session_id ?? session?.id ?? null;
+      setActiveSessionId(nextSessionId);
+      setWordGridPendingNav(true);
+    } catch (error) {
+      console.error('Failed to restart session:', error);
+    }
+  };
 
   const [userRole, setUserRole] = useState(() => {
     try {
@@ -290,10 +355,123 @@ function App() {
           <Route path="resources/question-bank" element={<QuestionBank />} />
         </Route>
 
+        
+
+        {/* Odd One Out Game Routes */}
+        <Route
+          path="/odd-one-out"
+          element={
+            <AuthProvider>
+              <AppLayout />
+            </AuthProvider>
+          }
+        >
+          <Route
+            index
+            element={
+              <ProtectedRoute>
+                <HomePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="game"
+            element={
+              <ProtectedRoute>
+                <GamePage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="scorecard"
+            element={
+              <ProtectedRoute>
+                <ScorecardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="leaderboard"
+            element={
+              <ProtectedRoute>
+                <LeaderboardPage />
+              </ProtectedRoute>
+            }
+          />
+        </Route>
+
         {/* Fallback Routes */}
         <Route path="/results" element={<Navigate to="/dashboard/analytics" replace />} />
+
+      {/* Sortonym Game Routes */}
+        <Route
+          path="/Sortonymhome"
+          element={
+            <SortonymAuthProvider>
+              <DarkModeProvider>
+                <SortonymHome />
+              </DarkModeProvider>
+            </SortonymAuthProvider>
+          }
+        />
+        <Route
+          path="/Sortonymgame"
+          element={
+            <SortonymAuthProvider>
+              <DarkModeProvider>
+                <SortonymGamePage />
+              </DarkModeProvider>
+            </SortonymAuthProvider>
+          }
+        />
+        <Route
+          path="/Sortonymresult"
+          element={
+            <SortonymAuthProvider>
+              <DarkModeProvider>
+                <SortonymResultPage />
+              </DarkModeProvider>
+            </SortonymAuthProvider>
+          }
+        />
+        <Route
+          path="/wordgrid"
+          element={<WordGridHome identity={identity} onStart={startSession} />}
+        />
+        <Route
+          path="/word_grid_game"
+          element={
+            <Game
+              sessionId={activeSessionId}
+              onExit={() => navigate("/wordgrid")}
+              onFinish={() => navigate("/word_grid_score")}
+              onRestart={restartSession}
+            />
+          }
+        />
+        <Route
+          path="/word_grid_score"
+          element={
+            <Score
+              identity={identity}
+              sessionId={activeSessionId}
+              onBackHome={() => navigate("/wordgrid")}
+              onRetry={restartSession}
+              onShare={() => navigate("/word_grid_share_result")}
+            />
+          }
+        />
+        <Route
+          path="/word_grid_share_result"
+          element={
+            <ShareResult
+              sessionId={activeSessionId}
+              onBack={() => navigate("/word_grid_score")}
+            />
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+          </Routes>
     </>
   );
 }

@@ -1,0 +1,84 @@
+.container {
+  height: 100vh;
+  width: 100%;
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 55%),
+    linear-gradient(180deg, #0a7f3d 0%, #0aa84c 52%, #087239 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+/* Top grid */
+.topGrid {
+  display: flex;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.gridBox {
+  width: 22px;
+  height: 22px;
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+}
+
+/* Center */
+.centerContent {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.logoBox {
+  width: 64px;
+  height: 64px;
+  background: #ffffff;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 16px 24px rgba(0, 0, 0, 0.16);
+}
+
+.question {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px dashed #16b25c;
+  color: #16b25c;
+  font-size: 20px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.title {
+  color: #ffffff;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: 1px;
+  text-align: center;
+}
+
+/* Bottom dots */
+.dots {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 28px;
+}
+
+.dots span {
+  width: 6px;
+  height: 6px;
+  background: #ffffff;
+  border-radius: 50%;
+  opacity: 0.9;
+}

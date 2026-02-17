@@ -9,19 +9,19 @@ const WordGames = () => {
       name: 'Word Grid',
       description: 'Play the Word Grid game',
       image: 'https://img.icons8.com/color/96/000000/word.png',
-      link: 'http://dev-wordgrid.zdotapps.in/'
+      link: '/wordgrid'
     },
     {
       name: 'Sortonym',
       description: 'Play the Sortonym game',
       image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40',
-      link: 'http://dev-sortonym.zdotapps.in/home'
+      link: ''
     },
     {
       name: 'Odd One Out',
       description: 'Find the odd one out',
       image: 'https://img.icons8.com/color/96/000000/question-mark.png',
-      link: '#'
+      link: ''
     },
     {
       name: 'Magrana',
@@ -32,7 +32,13 @@ const WordGames = () => {
   ];
 
   const handleWordGameClick = (wordGame) => {
-    if (wordGame.link && wordGame.link !== '#') {
+    if (wordGame.name === 'Word Grid') {
+      navigate('/wordgrid');
+    } else if (wordGame.name === 'Odd One Out') {
+      navigate('/odd-one-out');
+    } else if (wordGame.name === 'Sortonym') {
+      navigate('/Sortonymhome');
+    } else if (wordGame.link && wordGame.link !== '#') {
       window.open(wordGame.link, '_blank');
     } else {
       navigate(`/coming-soon/${wordGame.name.toLowerCase().replace(/\s+/g, '-')}`);

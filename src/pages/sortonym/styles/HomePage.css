@@ -1,0 +1,281 @@
+/* HomePage.css - Fixed 7 Box Dashboard Layout */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+:root {
+    /* BRAND COLORS */
+    --primary-green: #00A63F;
+    --brand-black: #000000;
+    --brand-white: #FFFFFF;
+    --deep-forest: #0E5F3A;
+    --soft-mint: #E6F4EE;
+    --cloud-gray: #F6F6F6;
+    --cool-gray: #53565A;
+
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    --card-hover-shadow: 0 12px 24px rgba(0, 166, 63, 0.15);
+    --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+body.dark-mode {
+    --brand-white: #0f172a;
+    --brand-black: #f1f5f9;
+    --cloud-gray: #1e293b;
+    --soft-mint: #0E5F3A;
+    --cool-gray: #9CA3AF;
+    --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    /* Strict no scroll */
+    background-color: var(--brand-white);
+    color: var(--brand-black);
+}
+
+/* CENTERED WRAPPER */
+.page-wrapper {
+    width: 100%;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    background-color: var(--brand-white);
+    overflow: hidden;
+}
+
+.content-container {
+    width: 100%;
+    height: 100%;
+    max-width: 1200px;
+    /* Equal spacing constraint */
+    padding: 24px 40px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+.home-header {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    height: 50px;
+}
+
+.home-title {
+    font-size: 36px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #16a34a, #22c55e);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    display: inline-block;
+    position: relative;
+    margin: 0;
+    text-shadow: 0 4px 15px rgba(22, 163, 74, 0.25);
+}
+
+.home-title::after {
+    content: "";
+    display: block;
+    width: 60%;
+    height: 4px;
+    background: #16a34a;
+    margin-top: 6px;
+    border-radius: 10px;
+}
+
+.theme-toggle-btn {
+    background: var(--cloud-gray);
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--cool-gray);
+    transition: var(--transition);
+}
+
+.theme-toggle-btn:hover {
+    background: var(--soft-mint);
+    color: var(--primary-green);
+}
+
+/* 7-BOX GRID LAYOUT */
+.dashboard-grid {
+    flex: 1;
+    /* Take remaining height */
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    /* 3 Rows for Desktop */
+    gap: 24px;
+    width: 100%;
+    min-height: 0;
+    /* Allow shrinking */
+}
+
+/* CARD STYLING */
+.dash-card {
+    background: var(--cloud-gray);
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: var(--card-shadow);
+    border: 1px solid transparent;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    transition: var(--transition);
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    height: 100%;
+    width: 100%;
+}
+
+/* Active State for Let's Play */
+.dash-card.card-primary {
+    background: var(--primary-green);
+    color: var(--brand-white);
+    box-shadow: 0 8px 15px rgba(0, 166, 63, 0.2);
+}
+
+.dash-card:hover {
+    background: var(--brand-white);
+    transform: translateY(-5px);
+    box-shadow: var(--card-hover-shadow);
+    border-color: var(--primary-green);
+}
+
+.dash-card.card-primary:hover {
+    background: var(--deep-forest);
+    border-color: transparent;
+}
+
+/* ICONS */
+.icon-box {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 16px;
+    transition: var(--transition);
+    background-color: var(--brand-white);
+    color: var(--cool-gray);
+}
+
+.dash-card.card-primary .icon-box {
+    background-color: rgba(255, 255, 255, 0.2);
+    color: var(--brand-white);
+}
+
+.dash-card:hover .icon-box {
+    background-color: var(--soft-mint);
+    color: var(--primary-green);
+    transform: scale(1.1);
+}
+
+.dash-card.card-primary:hover .icon-box {
+    background-color: rgba(255, 255, 255, 0.3);
+    color: var(--brand-white);
+}
+
+/* TEXT */
+.dash-card h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0 0 6px 0;
+    color: var(--brand-black);
+}
+
+.dash-card.card-primary h3,
+.dash-card.card-primary p {
+    color: var(--brand-white);
+}
+
+.dash-card p {
+    font-size: 0.9rem;
+    color: var(--cool-gray);
+    margin: 0;
+    font-weight: 500;
+}
+
+/* --- 7 BOX LAYOUT LOGIC --- */
+
+/* CARD 7: Quick Help */
+/* On Desktop (3 cols), center it in the last row */
+.dash-card:nth-child(7) {
+    grid-column: 2;
+}
+
+
+/* RESPONSIVE */
+
+/* Tablet (Portrait) & Small Laptops */
+@media (max-width: 1024px) {
+    .content-container {
+        padding: 20px 32px;
+    }
+
+    .dashboard-grid {
+        gap: 20px;
+    }
+}
+
+/* Tablet / Mobile Large (2 Columns) */
+@media (max-width: 900px) {
+    .dashboard-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        /* 4 Rows */
+    }
+
+    /* Make 7th card span full width roughly 60% centered */
+    .dash-card:nth-child(7) {
+        grid-column: span 2;
+        max-width: 70%;
+        margin: 0 auto;
+    }
+}
+
+/* Mobile Small */
+@media (max-width: 600px) {
+    .content-container {
+        padding: 16px;
+    }
+
+    .dashboard-grid {
+        gap: 12px;
+    }
+
+    .dash-card {
+        padding: 12px;
+    }
+
+    .icon-box {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 10px;
+    }
+
+    .dash-card:nth-child(7) {
+        grid-column: span 2;
+        max-width: 100%;
+        /* Fill space on small screens */
+    }
+}
