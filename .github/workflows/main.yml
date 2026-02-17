@@ -25,7 +25,10 @@ jobs:
     - name: Clean npm cache
       run: npm cache clean --force
 
-    - name: Install Dependencies
+    - name: Remove node_modules (safety)
+      run: rm -rf node_modules
+
+    - name: Install Dependencies (CI-safe)
       run: npm ci
 
     - name: Build React App
