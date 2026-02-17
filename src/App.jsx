@@ -6,6 +6,7 @@ import Home from './pages/landing';
 import Login from './pages/Login';
 import TournamentDashboard from './pages/TournamentDashboard';
 import TournamentSetup from './pages/TournamentSetup';
+import TournamentDraft from './pages/tournamendraft';
 import Analytics from './pages/Analytics';
 import QuestionBank from './pages/QuestionBank';
 import GameConfig from './pages/GameConfig';
@@ -347,6 +348,7 @@ function App() {
           <Route path="analytics" element={<Analytics organisation={registrationData} />} />
           <Route path="archive" element={<Analytics organisation={registrationData} />} />
           <Route path="tournament-setup" element={<TournamentSetup />} />
+          <Route path="tournamentdraft" element={<TournamentDraft />} />
           <Route path="individual" element={<Individual />} />
           <Route path="team" element={<Team />} />
           <Route path="game-setup" element={<GameConfig />} />

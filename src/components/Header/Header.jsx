@@ -1,5 +1,4 @@
-import React from 'react';
-import './Header.css';
+import React, { useEffect } from 'react';
 
 export default function Header({
     title = "Tournament Dashboard",
@@ -9,8 +8,14 @@ export default function Header({
     searchPlaceholder = "Search tournaments...",
     showNewButton = true,
     showSearch = true,
+    useHeaderStyles = true,
     userInitials = "AU"
 }) {
+    useEffect(() => {
+        if (!useHeaderStyles) return;
+        import('./Header.css');
+    }, [useHeaderStyles]);
+
     return (
         <header className="dashboard-header">
             <div className="header-content">

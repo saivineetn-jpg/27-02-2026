@@ -40,7 +40,7 @@ export default function TournamentDashboard({
             return;
         }
 
-        if (child === 'round-overview' || child === 'round-setup' || child === 'tournament-setup') {
+        if (child === 'round-overview' || child === 'round-setup' || child === 'tournament-setup' || child === 'tournamentdraft') {
             setActiveMenu('tournament');
             return;
         }
@@ -92,10 +92,25 @@ export default function TournamentDashboard({
         },
         {
             id: 'tournament',
-            label: 'Tournament Setup',
+            label: 'Tournament',
             icon: 'fas fa-trophy',
-            action: () => navigate('/dashboard/tournament-setup'),
-            status: isTournamentSetupComplete ? 'completed' : 'active'
+            status: isTournamentSetupComplete ? 'completed' : 'active',
+            children: [
+                {
+                    id: 'new-tournament',
+                    label: 'New Tournament',
+                    icon: 'fas fa-plus-circle',
+                    action: () => navigate('/dashboard/tournament-setup'),
+                    status: 'active',
+                },
+                {
+                    id: 'tournament-draft',
+                    label: 'Tournament Draft',
+                    icon: 'fas fa-clipboard-list',
+                    action: () => navigate('/dashboard/tournamentdraft'),
+                    status: 'active',
+                },
+            ]
         },
         {
             id: 'archive',
@@ -150,9 +165,7 @@ export default function TournamentDashboard({
                 }
             ];
 
-    const effectiveMenuItems = userRole === 'player'
-        ? menuItems.filter((i) => i.id === 'play')
-        : menuItems;
+    const effectiveMenuItems = userRole === 'player' ? [] : menuItems;
 
     return (
         <div className="dashboard-container">
@@ -170,9 +183,12 @@ export default function TournamentDashboard({
 
             <main className="dashboard-main">
                 <Header
-                    title="Tournament Dashboard"
+                    title={userRole === 'player' ? 'Player Arena' : 'Tournament Dashboard'}
                     onNewTournament={() => navigate('/dashboard/organisation')}
                     onSearch={(val) => console.log('Searching:', val)}
+                    showNewButton={userRole !== 'player'}
+                    showSearch={userRole !== 'player'}
+                    useHeaderStyles={userRole !== 'player'}
                 />
 
                 <div className="dashboard-content">

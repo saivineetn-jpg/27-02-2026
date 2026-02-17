@@ -31,9 +31,9 @@ export default function Team() {
 
     // Configuration is now visible by default
     const [teamConfig, setTeamConfig] = useState({
-        numTeams: 2,
-        membersPerTeam: 3,
-        teamNames: ['Team A', 'Team B']
+        numTeams: 0,
+        membersPerTeam: 0,
+        teamNames: []
     });
 
     const [teams, setTeams] = useState([]);
@@ -64,6 +64,14 @@ export default function Team() {
 
     // THIS IS THE NEW "ADD TEAM +" LOGIC
     const handleInitializeTeams = () => {
+        const numTeams = Number.parseInt(teamConfig.numTeams, 10) || 0;
+        const membersPerTeam = Number.parseInt(teamConfig.membersPerTeam, 10) || 0;
+
+        if (numTeams <= 0 || membersPerTeam <= 0) {
+            alert('Please enter Number of Teams and Max Members Per Team greater than 0.');
+            return;
+        }
+
         const initialTeams = teamConfig.teamNames.map((name, idx) => ({
             id: idx,
             name: name,
@@ -76,12 +84,16 @@ export default function Team() {
         setTeamConfig(prev => {
             const updated = { ...prev, [field]: value };
             if (field === 'numTeams') {
-                const num = parseInt(value) || 1;
-                const names = [];
-                for (let i = 0; i < num; i++) {
-                    names.push(prev.teamNames[i] || `Team ${String.fromCharCode(65 + i)}`);
+                const num = Number.parseInt(value, 10) || 0;
+                if (num <= 0) {
+                    updated.teamNames = [];
+                } else {
+                    const names = [];
+                    for (let i = 0; i < num; i++) {
+                        names.push(prev.teamNames[i] || `Team ${String.fromCharCode(65 + i)}`);
+                    }
+                    updated.teamNames = names;
                 }
-                updated.teamNames = names;
             }
             return updated;
         });
@@ -137,6 +149,14 @@ export default function Team() {
     };
 
     const handleAutoAssign = () => {
+        const numTeams = Number.parseInt(teamConfig.numTeams, 10) || 0;
+        const membersPerTeam = Number.parseInt(teamConfig.membersPerTeam, 10) || 0;
+
+        if (numTeams <= 0 || membersPerTeam <= 0) {
+            alert('Please enter Number of Teams and Max Members Per Team greater than 0.');
+            return;
+        }
+
         if (teams.length === 0) handleInitializeTeams();
         
         const shuffled = [...filteredParticipants].sort(() => Math.random() - 0.5);
@@ -183,11 +203,11 @@ export default function Team() {
                 <div className={styles.configGrid}>
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Number of Teams</label>
-                        <input type="number" className={styles.input} min="1" value={teamConfig.numTeams} onChange={(e) => handleTeamConfigChange('numTeams', e.target.value)} />
+                        <input type="number" className={styles.input} min="0" value={teamConfig.numTeams} onChange={(e) => handleTeamConfigChange('numTeams', e.target.value)} />
                     </div>
                     <div className={styles.formGroup}>
                         <label className={styles.label}>Max Members Per Team</label>
-                        <input type="number" className={styles.input} min="1" value={teamConfig.membersPerTeam} onChange={(e) => handleTeamConfigChange('membersPerTeam', e.target.value)} />
+                        <input type="number" className={styles.input} min="0" value={teamConfig.membersPerTeam} onChange={(e) => handleTeamConfigChange('membersPerTeam', e.target.value)} />
                     </div>
                 </div>
 
@@ -202,7 +222,7 @@ export default function Team() {
 
                 <div style={{ display: 'flex', gap: '1rem', marginTop: '1.5rem' }}>
                     <button className={styles.btnPrimary} onClick={handleInitializeTeams}>
-                        <i className="fas fa-plus"></i> Add Team 
+                        <i className="fas fa-plus"></i> Generate Team
                     </button>
                     <button className={styles.btnSecondary} onClick={handleAutoAssign}>
                         <i className="fas fa-magic"></i> Auto Assign All

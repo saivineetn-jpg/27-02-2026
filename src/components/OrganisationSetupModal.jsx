@@ -18,6 +18,22 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     const [isSavingParticipant, setIsSavingParticipant] = useState(false)
 
+    const hasExistingOrganisation = !!(organisation?.organisationName || organisation?.name)
+
+    const [sectionEditing, setSectionEditing] = useState({
+        orgInfo: !hasExistingOrganisation,
+        backupAdmin: !hasExistingOrganisation,
+        credits: !hasExistingOrganisation,
+        logo: !hasExistingOrganisation,
+    })
+
+    const [sectionSnapshots, setSectionSnapshots] = useState({
+        orgInfo: null,
+        backupAdmin: null,
+        credits: null,
+        logo: null,
+    })
+
 
 
     const [orgDetails, setOrgDetails] = useState({
@@ -47,6 +63,65 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         template: organisation?.template || 'Professional'
 
     })
+
+    const startSectionEdit = (key) => {
+        if (key === 'orgInfo') {
+            setSectionSnapshots(prev => ({
+                ...prev,
+                orgInfo: {
+                    name: orgDetails.name,
+                    website: orgDetails.website,
+                    type: orgDetails.type,
+                    plan: orgDetails.plan,
+                },
+            }))
+        }
+
+        if (key === 'backupAdmin') {
+            setSectionSnapshots(prev => ({
+                ...prev,
+                backupAdmin: {
+                    backupAdminName: orgDetails.backupAdminName,
+                    backupAdminEmail: orgDetails.backupAdminEmail,
+                    backupAdminDesignation: orgDetails.backupAdminDesignation,
+                },
+            }))
+        }
+
+        if (key === 'credits') {
+            setSectionSnapshots(prev => ({
+                ...prev,
+                credits: {
+                    creditsConsumed: orgDetails.creditsConsumed,
+                    creditsAvailable: orgDetails.creditsAvailable,
+                },
+            }))
+        }
+
+        if (key === 'logo') {
+            setSectionSnapshots(prev => ({
+                ...prev,
+                logo: {
+                    logo: orgDetails.logo,
+                    logoPreview: orgDetails.logoPreview,
+                },
+            }))
+        }
+
+        setSectionEditing(prev => ({ ...prev, [key]: true }))
+    }
+
+    const cancelSectionEdit = (key) => {
+        const snap = sectionSnapshots?.[key]
+        if (snap && typeof snap === 'object') {
+            setOrgDetails(prev => ({ ...prev, ...snap }))
+        }
+        setSectionEditing(prev => ({ ...prev, [key]: false }))
+    }
+
+    const saveSectionEdit = (key) => {
+        setSectionEditing(prev => ({ ...prev, [key]: false }))
+    }
 
 
 
@@ -342,7 +417,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
         }
 
-        const response = await fetch('http://platform-poc.zdotapps.in/api/quiz_standardization/participate/create/', {
+        const response = await fetch('http://127.0.0.1:8000/api/quiz_standardization/participate/create/', {
 
             method: 'POST',
 
@@ -360,33 +435,51 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
         const contentType = response.headers.get('content-type') || ''
 
-        const data = contentType.includes('application/json')
 
-            ? await response.json().catch(() => null)
-
-            : await response.text().catch(() => '')
 
         if (!response.ok) {
 
-            const errors = data?.errors
+            if (contentType.includes('application/json')) {
 
-            if (errors && typeof errors === 'object') {
+                const data = await response.json().catch(() => null)
 
-                const firstKey = Object.keys(errors)[0]
+                const errors = data?.errors
 
-                const firstVal = firstKey ? errors[firstKey] : null
+                if (errors && typeof errors === 'object') {
 
-                const firstMsg = Array.isArray(firstVal) ? firstVal[0] : firstVal
+                    const firstKey = Object.keys(errors)[0]
 
-                throw new Error(firstMsg || `Request failed with status ${response.status}`)
+                    const firstVal = firstKey ? errors[firstKey] : null
+
+                    const firstMsg = Array.isArray(firstVal) ? firstVal[0] : firstVal
+
+                    throw new Error(firstMsg || `Request failed with status ${response.status}`)
+
+                }
+
+
+
+                throw new Error(data?.message || data?.detail || `Request failed with status ${response.status}`)
 
             }
 
-            throw new Error(data?.message || data?.detail || (typeof data === 'string' ? data : '') || `Request failed with status ${response.status}`)
+
+
+            const text = await response.text().catch(() => '')
+
+            throw new Error(text || `Request failed with status ${response.status}`)
 
         }
 
-        return data?.data || data
+
+
+        if (contentType.includes('application/json')) {
+
+            const data = await response.json().catch(() => null)
+
+            return data?.data || data
+
+        }
 
     }
 
@@ -970,7 +1063,25 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                             <div className="section-card">
 
-                                <h3>Organization  Information</h3>
+                                <div className="section-card-header">
+                                    <h3>Organization  Information</h3>
+                                    <div className="section-card-actions">
+                                        {!sectionEditing.orgInfo ? (
+                                            <button type="button" className="edit-section-btn" onClick={() => startSectionEdit('orgInfo')}>
+                                                <i className="fas fa-pen"></i> Edit
+                                            </button>
+                                        ) : (
+                                            <>
+                                                <button type="button" className="save-section-btn" onClick={() => saveSectionEdit('orgInfo')}>
+                                                    <i className="fas fa-check"></i> Save
+                                                </button>
+                                                <button type="button" className="cancel-section-btn" onClick={() => cancelSectionEdit('orgInfo')}>
+                                                    <i className="fas fa-times"></i> Cancel
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
 
                                 <div className="form-grid">
 
@@ -990,11 +1101,11 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                             placeholder="e.g., Tech Division"
 
+                                            disabled={!sectionEditing.orgInfo}
+
                                         />
 
                                     </div>
-
-
 
                                     <div className="form-group full-width">
 
@@ -1012,11 +1123,11 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                             placeholder="https://example.com"
 
+                                            disabled={!sectionEditing.orgInfo}
+
                                         />
 
                                     </div>
-
-
 
                                     <div className="form-group">
 
@@ -1029,6 +1140,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             value={orgDetails.type}
 
                                             onChange={handleOrgDetailsChange}
+
+                                            disabled={!sectionEditing.orgInfo}
 
                                         >
 
@@ -1048,8 +1161,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                     </div>
 
-
-
                                     <div className="form-group">
 
                                         <label>Subscription Plan</label>
@@ -1061,6 +1172,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             value={orgDetails.plan}
 
                                             onChange={handleOrgDetailsChange}
+
+                                            disabled={!sectionEditing.orgInfo}
 
                                         >
 
@@ -1080,11 +1193,27 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                             </div>
 
-
-
                             <div className="section-card">
 
-                                <h3>Backup Organization  Admin</h3>
+                                <div className="section-card-header">
+                                    <h3>Backup Organization  Admin</h3>
+                                    <div className="section-card-actions">
+                                        {!sectionEditing.backupAdmin ? (
+                                            <button type="button" className="edit-section-btn" onClick={() => startSectionEdit('backupAdmin')}>
+                                                <i className="fas fa-pen"></i> Edit
+                                            </button>
+                                        ) : (
+                                            <>
+                                                <button type="button" className="save-section-btn" onClick={() => saveSectionEdit('backupAdmin')}>
+                                                    <i className="fas fa-check"></i> Save
+                                                </button>
+                                                <button type="button" className="cancel-section-btn" onClick={() => cancelSectionEdit('backupAdmin')}>
+                                                    <i className="fas fa-times"></i> Cancel
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
 
                                 <div className="form-grid">
 
@@ -1103,6 +1232,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             onChange={handleOrgDetailsChange}
 
                                             placeholder="Admin Name"
+
+                                            disabled={!sectionEditing.backupAdmin}
 
                                         />
 
@@ -1124,6 +1255,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                             placeholder="admin@example.com"
 
+                                            disabled={!sectionEditing.backupAdmin}
+
                                         />
 
                                     </div>
@@ -1144,6 +1277,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                             placeholder="Designation"
 
+                                            disabled={!sectionEditing.backupAdmin}
+
                                         />
 
                                     </div>
@@ -1154,7 +1289,25 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                             <div className="section-card">
 
-                                <h3>Credit Points</h3>
+                                <div className="section-card-header">
+                                    <h3>Credit Points</h3>
+                                    <div className="section-card-actions">
+                                        {!sectionEditing.credits ? (
+                                            <button type="button" className="edit-section-btn" onClick={() => startSectionEdit('credits')}>
+                                                <i className="fas fa-pen"></i> Edit
+                                            </button>
+                                        ) : (
+                                            <>
+                                                <button type="button" className="save-section-btn" onClick={() => saveSectionEdit('credits')}>
+                                                    <i className="fas fa-check"></i> Save
+                                                </button>
+                                                <button type="button" className="cancel-section-btn" onClick={() => cancelSectionEdit('credits')}>
+                                                    <i className="fas fa-times"></i> Cancel
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
 
                                 <div className="form-grid">
 
@@ -1173,6 +1326,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                             onChange={handleOrgDetailsChange}
 
                                             placeholder="0"
+
+                                            disabled={!sectionEditing.credits}
 
                                         />
 
@@ -1194,6 +1349,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                             placeholder="0"
 
+                                            disabled={!sectionEditing.credits}
+
                                         />
 
                                     </div>
@@ -1202,11 +1359,27 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                             </div>
 
-
-
                             <div className="section-card">
 
-                                <h3>Organization  Logo</h3>
+                                <div className="section-card-header">
+                                    <h3>Organization  Logo</h3>
+                                    <div className="section-card-actions">
+                                        {!sectionEditing.logo ? (
+                                            <button type="button" className="edit-section-btn" onClick={() => startSectionEdit('logo')}>
+                                                <i className="fas fa-pen"></i> Edit
+                                            </button>
+                                        ) : (
+                                            <>
+                                                <button type="button" className="save-section-btn" onClick={() => saveSectionEdit('logo')}>
+                                                    <i className="fas fa-check"></i> Save
+                                                </button>
+                                                <button type="button" className="cancel-section-btn" onClick={() => cancelSectionEdit('logo')}>
+                                                    <i className="fas fa-times"></i> Cancel
+                                                </button>
+                                            </>
+                                        )}
+                                    </div>
+                                </div>
 
                                 <div className="logo-upload">
 
@@ -1221,6 +1394,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                 className="remove-logo"
 
                                                 onClick={() => setOrgDetails(prev => ({ ...prev, logo: null, logoPreview: null }))}
+
+                                                disabled={!sectionEditing.logo}
 
                                             >
 
@@ -1247,6 +1422,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                 accept="image/*"
 
                                                 onChange={handleLogoUpload}
+
+                                                disabled={!sectionEditing.logo}
 
                                             />
 
