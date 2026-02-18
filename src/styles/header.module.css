@@ -9,7 +9,7 @@
 
 .container {
   width: 100%;
-  max-width: 90%;
+  max-width: min(90vw, 1780px);
   margin: 0 auto;
   padding: 22px 0;
   display: flex;

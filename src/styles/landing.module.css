@@ -8,10 +8,10 @@
 
 .masterGrid {
   display: grid;
-  grid-template-columns: 380px 1fr;
+  grid-template-columns: 325px 1fr;
   gap: 20px;
   width: 100%;
-  max-width: 90%;
+  max-width: min(90vw, 1780px);
   margin: 0 auto;
   padding: 95px 0 0 0;
   box-sizing: border-box;
@@ -181,7 +181,7 @@
   font-size: 10px;
   font-weight: 800;
   position: absolute;
-  bottom: 12px;
+  bottom: 1px;
   left: 12px;
   letter-spacing: 0.5px;
   box-shadow: 0 2px 8px rgba(163, 29, 83, 0.3);
