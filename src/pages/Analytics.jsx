@@ -60,325 +60,138 @@ const parseLocalDateTimeInput = (val) => {
   return Number.isNaN(t) ? null : t
 }
 
+const parseMaybeDateMs = (value) => {
+  if (!value) return null
+  if (typeof value === 'number') return value
+  const t = new Date(value).getTime()
+  return Number.isNaN(t) ? null : t
+}
+
 // ---------- main component ----------
 export default function Analytics({ organisation }) {
   const [nowMs, setNowMs] = useState(Date.now())
+
+  const [isLoading, setIsLoading] = useState(false)
+
+  const [loadError, setLoadError] = useState(null)
 
   useEffect(() => {
     const id = setInterval(() => setNowMs(Date.now()), 1000)
     return () => clearInterval(id)
   }, [])
 
-  const baseStart = useMemo(() => Date.now() + 7 * 60 * 1000, [])
+  const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), [])
 
-  const [tournaments, setTournaments] = useState(() => [
-    {
-      id: 't-1',
-      name: 'LifeCykul Premier Quiz',
-      share: { enabled: true, publicPath: '/public/tournaments/t-1' },
-      rounds: [
-        {
-          id: 't-1-r-1',
-          name: 'Round 1 – Individual',
-          mode: 'individual',
-          quizStartAtMs: baseStart - 4 * 60 * 1000,
-          quizEndAtMs: baseStart + 10 * 60 * 1000,
-          registration: {
-            open: false,
-            invited: 120,
-            accepted: 94,
-            pending: 26,
-            closeAtMs: baseStart - 6 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'LifeCykul', count: 60 },
-              { label: 'ZdotApps', count: 34 },
-            ],
-            locations: [
-              { label: 'Colombo', count: 52 },
-              { label: 'Bangalore', count: 42 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 58 },
-              { label: 'Sales', count: 22 },
-              { label: 'HR', count: 14 },
-            ],
-          },
-          leaderboard: [
-            { id: 'p1', name: 'Team Alpha', score: 92 },
-            { id: 'p2', name: 'John Doe', score: 88 },
-            { id: 'p3', name: 'Jane Smith', score: 83 },
-            { id: 'p4', name: 'Participant K', score: 79 },
-            { id: 'p5', name: 'Participant L', score: 74 },
-          ],
-          admin: { publicDashboard: true, selectedWinners: [] },
+  const isDev = useMemo(
+    () => Boolean(import.meta?.env?.DEV)
+      || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')),
+    []
+  )
+
+  const apiRoot = useMemo(() => (isDev ? '/api' : `${baseUrl}/api`), [baseUrl, isDev])
+
+  const [tournaments, setTournaments] = useState([])
+
+  const normalizeTournament = (raw) => {
+    const id = raw?.id_tournament
+      ?? raw?.id_league_tournament
+      ?? raw?.id
+      ?? raw?.tournament_id
+      ?? null
+
+    const name = raw?.tournament_name
+      ?? raw?.name
+      ?? raw?.league_name
+      ?? `Tournament ${id ?? ''}`
+
+    const rawRounds = raw?.rounds
+      ?? raw?.round_details
+      ?? raw?.round_list
+      ?? raw?.round
+      ?? []
+
+    const roundsArr = Array.isArray(rawRounds) ? rawRounds : []
+
+    const rounds = roundsArr.map((r, idx) => {
+      const rid = r?.id_round ?? r?.id ?? r?.round_id ?? `${id || 't'}-r-${idx + 1}`
+      const startMs = parseMaybeDateMs(r?.quiz_start_at ?? r?.quizStartAt ?? r?.start_at ?? r?.start_time ?? r?.quiz_start_time)
+      const endMs = parseMaybeDateMs(r?.quiz_end_at ?? r?.quizEndAt ?? r?.end_at ?? r?.end_time ?? r?.quiz_end_time)
+      const regCloseMs = parseMaybeDateMs(r?.registration_close_at ?? r?.registrationCloseAt ?? r?.close_at ?? r?.close_time)
+
+      const open = r?.registration_open
+        ?? r?.registrationOpen
+        ?? r?.is_registration_open
+        ?? r?.registration?.open
+
+      return {
+        id: String(rid),
+        name: r?.round_name ?? r?.name ?? `Round ${idx + 1}`,
+        mode: r?.mode ?? r?.round_mode ?? r?.sub_type ?? r?.type ?? 'individual',
+        quizStartAtMs: startMs,
+        quizEndAtMs: endMs,
+        registration: {
+          open: Boolean(open),
+          invited: r?.invited ?? r?.registration?.invited ?? 0,
+          accepted: r?.accepted ?? r?.registration?.accepted ?? 0,
+          pending: r?.pending ?? r?.registration?.pending ?? 0,
+          closeAtMs: regCloseMs,
         },
-        {
-          id: 't-1-r-2',
-          name: 'Round 2 – Townhall',
-          mode: 'townhall',
-          quizStartAtMs: baseStart + 25 * 60 * 1000,
-          quizEndAtMs: baseStart + 50 * 60 * 1000,
-          registration: {
-            open: true,
-            invited: 120,
-            accepted: 52,
-            pending: 68,
-            closeAtMs: baseStart + 20 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'LifeCykul', count: 66 },
-              { label: 'ZdotApps', count: 54 },
-            ],
-            locations: [
-              { label: 'Colombo', count: 70 },
-              { label: 'Bangalore', count: 50 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 72 },
-              { label: 'Sales', count: 30 },
-              { label: 'HR', count: 18 },
-            ],
-          },
-          leaderboard: [],
-          admin: { publicDashboard: false, selectedWinners: [] },
-        },
-        {
-          id: 't-1-r-3',
-          name: 'Round 3 – Individual (Final)',
-          mode: 'individual',
-          quizStartAtMs: baseStart - 70 * 60 * 1000,
-          quizEndAtMs: baseStart - 55 * 60 * 1000,
-          registration: {
-            open: false,
-            invited: 50,
-            accepted: 50,
-            pending: 0,
-            closeAtMs: baseStart - 75 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'LifeCykul', count: 28 },
-              { label: 'ZdotApps', count: 22 },
-            ],
-            locations: [
-              { label: 'Colombo', count: 20 },
-              { label: 'Bangalore', count: 30 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 34 },
-              { label: 'Sales', count: 10 },
-              { label: 'HR', count: 6 },
-            ],
-          },
-          leaderboard: [
-            { id: 'f1', name: 'Team Alpha', score: 132 },
-            { id: 'f2', name: 'Jane Smith', score: 124 },
-            { id: 'f3', name: 'John Doe', score: 118 },
-            { id: 'f4', name: 'Participant K', score: 110 },
-            { id: 'f5', name: 'Participant L', score: 102 },
-          ],
-          admin: { publicDashboard: true, selectedWinners: ['f1', 'f2', 'f3'] },
-        },
-      ],
-    },
-    {
-      id: 't-2',
-      name: 'ZdotApps Knowledge Cup',
-      share: { enabled: false, publicPath: '/public/tournaments/t-2' },
-      rounds: [
-        {
-          id: 't-2-r-1',
-          name: 'Round 1 – Team',
-          mode: 'team',
-          quizStartAtMs: baseStart + 70 * 60 * 1000,
-          quizEndAtMs: baseStart + 95 * 60 * 1000,
-          registration: {
-            open: true,
-            invited: 60,
-            accepted: 12,
-            pending: 48,
-            closeAtMs: baseStart + 60 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'ZdotApps', count: 32 },
-              { label: 'LifeCykul', count: 28 },
-            ],
-            locations: [
-              { label: 'Bangalore', count: 44 },
-              { label: 'Colombo', count: 16 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 40 },
-              { label: 'Sales', count: 14 },
-              { label: 'HR', count: 6 },
-            ],
-          },
-          leaderboard: [],
-          admin: { publicDashboard: false, selectedWinners: [] },
-        },
-        {
-          id: 't-2-r-2',
-          name: 'Round 2 – Individual (Sprint)',
-          mode: 'individual',
-          quizStartAtMs: baseStart + 105 * 60 * 1000,
-          quizEndAtMs: baseStart + 120 * 60 * 1000,
-          registration: {
-            open: true,
-            invited: 60,
-            accepted: 0,
-            pending: 60,
-            closeAtMs: baseStart + 100 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'ZdotApps', count: 40 },
-              { label: 'LifeCykul', count: 20 },
-            ],
-            locations: [
-              { label: 'Bangalore', count: 48 },
-              { label: 'Colombo', count: 12 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 46 },
-              { label: 'Sales', count: 10 },
-              { label: 'HR', count: 4 },
-            ],
-          },
-          leaderboard: [],
-          admin: { publicDashboard: false, selectedWinners: [] },
-        },
-      ],
-    },
-    {
-      id: 't-4',
-      name: 'Townhall Mega Quiz',
-      share: { enabled: true, publicPath: '/public/tournaments/t-4' },
-      rounds: [
-        {
-          id: 't-4-r-1',
-          name: 'Round 1 – Townhall (Live)',
-          mode: 'townhall',
-          quizStartAtMs: baseStart - 2 * 60 * 1000,
-          quizEndAtMs: baseStart + 13 * 60 * 1000,
-          registration: {
-            open: false,
-            invited: 300,
-            accepted: 248,
-            pending: 52,
-            closeAtMs: baseStart - 5 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'LifeCykul', count: 132 },
-              { label: 'ZdotApps', count: 116 },
-              { label: 'Partners', count: 52 },
-            ],
-            locations: [
-              { label: 'Colombo', count: 140 },
-              { label: 'Bangalore', count: 120 },
-              { label: 'Remote', count: 40 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 188 },
-              { label: 'Sales', count: 62 },
-              { label: 'HR', count: 28 },
-              { label: 'Ops', count: 22 },
-            ],
-          },
-          leaderboard: [
-            { id: 'th1', name: 'Audience A', score: 14 },
-            { id: 'th2', name: 'Audience B', score: 13 },
-            { id: 'th3', name: 'Audience C', score: 12 },
-            { id: 'th4', name: 'Audience D', score: 11 },
-            { id: 'th5', name: 'Audience E', score: 10 },
-          ],
-          admin: { publicDashboard: true, selectedWinners: [] },
-        },
-        {
-          id: 't-4-r-2',
-          name: 'Round 2 – Townhall',
-          mode: 'townhall',
-          quizStartAtMs: baseStart + 22 * 60 * 1000,
-          quizEndAtMs: baseStart + 42 * 60 * 1000,
-          registration: {
-            open: true,
-            invited: 300,
-            accepted: 120,
-            pending: 180,
-            closeAtMs: baseStart + 18 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'LifeCykul', count: 140 },
-              { label: 'ZdotApps', count: 110 },
-              { label: 'Partners', count: 50 },
-            ],
-            locations: [
-              { label: 'Colombo', count: 152 },
-              { label: 'Bangalore', count: 118 },
-              { label: 'Remote', count: 30 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 196 },
-              { label: 'Sales', count: 60 },
-              { label: 'HR', count: 24 },
-              { label: 'Ops', count: 20 },
-            ],
-          },
-          leaderboard: [],
-          admin: { publicDashboard: false, selectedWinners: [] },
-        },
-      ],
-    },
-    {
-      id: 't-3',
-      name: 'Completed Sample Tournament',
-      share: { enabled: true, publicPath: '/public/tournaments/t-3' },
-      rounds: [
-        {
-          id: 't-3-r-1',
-          name: 'Round 1 – Individual',
-          mode: 'individual',
-          quizStartAtMs: baseStart - 120 * 60 * 1000,
-          quizEndAtMs: baseStart - 100 * 60 * 1000,
-          registration: {
-            open: false,
-            invited: 40,
-            accepted: 38,
-            pending: 2,
-            closeAtMs: baseStart - 121 * 60 * 1000,
-          },
-          organisationAnalytics: {
-            organisations: [
-              { label: 'LifeCykul', count: 22 },
-              { label: 'ZdotApps', count: 16 },
-            ],
-            locations: [
-              { label: 'Colombo', count: 14 },
-              { label: 'Bangalore', count: 24 },
-            ],
-            departments: [
-              { label: 'Engineering', count: 20 },
-              { label: 'Sales', count: 10 },
-              { label: 'HR', count: 8 },
-            ],
-          },
-          leaderboard: [
-            { id: 'c1', name: 'Participant A', score: 97 },
-            { id: 'c2', name: 'Participant B', score: 91 },
-            { id: 'c3', name: 'Participant C', score: 85 },
-            { id: 'c4', name: 'Participant D', score: 82 },
-            { id: 'c5', name: 'Participant E', score: 77 },
-          ],
-          admin: { publicDashboard: true, selectedWinners: ['c1', 'c2', 'c3'] },
-        },
-      ],
-    },
-  ])
+        organisationAnalytics: r?.organisationAnalytics ?? r?.organisation_analytics ?? r?.org_analytics ?? { organisations: [], locations: [], departments: [] },
+        leaderboard: r?.leaderboard ?? [],
+        admin: r?.admin ?? { publicDashboard: false, selectedWinners: [] },
+      }
+    })
+
+    const sharePath = raw?.public_path ?? raw?.share?.publicPath ?? raw?.share_path ?? ''
+
+    return {
+      id: String(id ?? name),
+      name,
+      share: { enabled: Boolean(sharePath), publicPath: sharePath || '' },
+      rounds,
+    }
+  }
+
+  useEffect(() => {
+    let mounted = true
+    const controller = new AbortController()
+
+    ;(async () => {
+      setIsLoading(true)
+      setLoadError(null)
+      try {
+        const res = await fetch(`${apiRoot}/quiz_standardization/league/tournaments/`, {
+          method: 'GET',
+          headers: { Accept: 'application/json' },
+          signal: controller.signal,
+        })
+        const payload = await res.json().catch(() => null)
+        if (!res.ok) {
+          const msg = payload?.message || payload?.detail || `Request failed (${res.status})`
+          throw new Error(msg)
+        }
+
+        const data = payload?.data ?? payload?.results ?? payload ?? []
+        const list = Array.isArray(data) ? data : []
+        const normalized = list.map(normalizeTournament).filter(Boolean)
+
+        if (!mounted) return
+        if (normalized.length) setTournaments(normalized)
+      } catch (e) {
+        if (!mounted) return
+        if (e?.name === 'AbortError') return
+        setLoadError(e?.message || 'Failed to load tournaments')
+      } finally {
+        if (!mounted) return
+        setIsLoading(false)
+      }
+    })()
+
+    return () => {
+      mounted = false
+      controller.abort()
+    }
+  }, [apiRoot])
 
   const [expandedTournamentIds, setExpandedTournamentIds] = useState(() => new Set())
 
@@ -427,6 +240,12 @@ export default function Analytics({ organisation }) {
 
   return (
     <div className="analytics-dashboard">
+      {loadError && (
+        <div className="qh-search-row" style={{ paddingBottom: '0px' }}>
+          <div style={{ width: '100%', color: '#ffb4b4' }}>{loadError}</div>
+        </div>
+      )}
+
       <div className="qh-search-row">
         <div className="qh-search">
           <span className="qh-search-icon">🔎</span>
@@ -439,6 +258,12 @@ export default function Analytics({ organisation }) {
         </div>
         <button type="button" className="qh-filter-btn" onClick={() => alert('Filter (dummy)')}>Filter</button>
       </div>
+
+      {isLoading && (
+        <div className="qh-search-row" style={{ paddingTop: '0px' }}>
+          <div style={{ width: '100%', opacity: 0.8 }}>Loading tournaments...</div>
+        </div>
+      )}
 
       <div className="tournament-feed">
         {effectiveTournaments.map((t) => (

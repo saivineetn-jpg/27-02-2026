@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 import '../styles/OrganisationSetupModal.css'
 
@@ -33,8 +33,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         credits: null,
         logo: null,
     })
-
-
 
     const [orgDetails, setOrgDetails] = useState({
 
@@ -123,9 +121,94 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         setSectionEditing(prev => ({ ...prev, [key]: false }))
     }
 
-
-
     const [participants, setParticipants] = useState(organisation?.participants || [])
+
+    const [isParticipantsLoading, setIsParticipantsLoading] = useState(false)
+
+    const [participantsLoadError, setParticipantsLoadError] = useState(null)
+
+    const [participantsReloadNonce, setParticipantsReloadNonce] = useState(0)
+
+    const hasLoadedParticipantsRef = useRef(false)
+
+    const [isDeletingParticipant, setIsDeletingParticipant] = useState(false)
+
+    const [deletingParticipantId, setDeletingParticipantId] = useState(null)
+
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), [])
+
+    const isDev = useMemo(
+        () => Boolean(import.meta?.env?.DEV)
+            || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')),
+        []
+    )
+
+    const apiRoot = useMemo(() => (isDev ? '/api' : `${baseUrl}/api`), [baseUrl, isDev])
+
+    const fetchAllParticipants = async (signal) => {
+        const url = `${apiRoot}/quiz_standardization/participate/all/`
+        const res = await fetch(url, {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            signal,
+        })
+
+        const isJson = (res.headers.get('content-type') || '').includes('application/json')
+        const payload = isJson ? await res.json().catch(() => null) : null
+
+        if (!res.ok) {
+            const message = payload?.message || payload?.detail || `Request failed with status ${res.status}`
+            throw new Error(message)
+        }
+
+        const raw = Array.isArray(payload?.data) ? payload.data : (Array.isArray(payload) ? payload : [])
+        return raw.map((p) => ({
+            id_participant: p?.id_participant,
+            name: p?.name || '',
+            email: p?.email || '',
+            phone: p?.phone || '',
+            organisation: p?.organization || p?.organisation || '',
+            department: p?.department || '',
+            designation: p?.designation || '',
+            location: p?.location || '',
+            expertiseSubjects: typeof p?.expertise_subjects === 'string'
+                ? p.expertise_subjects.split(',').map(s => s.trim()).filter(Boolean)
+                : (Array.isArray(p?.expertiseSubjects) ? p.expertiseSubjects : []),
+            status: (p?.is_active === 0 || p?.is_active === '0')
+                ? 'Inactive'
+                : ((p?.is_active === 1 || p?.is_active === '1') ? 'Active' : (p?.status || 'Active')),
+        }))
+    }
+
+    const retryLoadParticipants = () => {
+        hasLoadedParticipantsRef.current = false
+        setParticipantsLoadError(null)
+        setParticipantsReloadNonce(n => n + 1)
+    }
+
+    useEffect(() => {
+        if (activeTab !== 'participants') return
+        if (hasLoadedParticipantsRef.current) return
+
+        const controller = new AbortController()
+
+        ;(async () => {
+            setIsParticipantsLoading(true)
+            setParticipantsLoadError(null)
+            try {
+                const list = await fetchAllParticipants(controller.signal)
+                setParticipants(list)
+                hasLoadedParticipantsRef.current = true
+            } catch (err) {
+                if (err?.name === 'AbortError') return
+                setParticipantsLoadError(err?.message || 'Failed to load participants')
+            } finally {
+                setIsParticipantsLoading(false)
+            }
+        })()
+
+        return () => controller.abort()
+    }, [activeTab, apiRoot, participantsReloadNonce])
 
     const [newParticipant, setNewParticipant] = useState({
 
@@ -159,7 +242,123 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     const [editingParticipantIndex, setEditingParticipantIndex] = useState(null)
 
+    const deleteParticipant = async (id_participant) => {
 
+        if (!id_participant) throw new Error('Missing participant id')
+
+        const url = `${apiRoot}/quiz_standardization/participate/delete/${id_participant}/`
+
+        const doRequest = async (method) => {
+
+            const response = await fetch(url, {
+
+                method,
+
+                headers: { Accept: 'application/json' },
+
+            })
+
+            const contentType = response.headers.get('content-type') || ''
+
+            if (!response.ok) {
+
+                if (contentType.includes('application/json')) {
+
+                    const data = await response.json().catch(() => null)
+
+                    throw new Error(data?.message || data?.detail || `Request failed with status ${response.status}`)
+
+                }
+
+                const text = await response.text().catch(() => '')
+
+                throw new Error(text || `Request failed with status ${response.status}`)
+
+            }
+
+            if (contentType.includes('application/json')) {
+
+                const data = await response.json().catch(() => null)
+
+                return data?.data || data
+
+            }
+
+        }
+
+        try {
+
+            return await doRequest('DELETE')
+
+        } catch (err) {
+
+            if (err?.message?.includes('405')) {
+
+                return await doRequest('POST')
+
+            }
+
+            throw err
+
+        }
+
+    }
+
+    const removeParticipant = async (index) => {
+
+        const participant = participants?.[index]
+
+        const id = participant?.id_participant
+
+        if (!id) {
+
+            setParticipants(prev => prev.filter((_, i) => i !== index))
+
+            return
+
+        }
+
+        if (isDeletingParticipant) return
+
+        setIsDeletingParticipant(true)
+
+        setDeletingParticipantId(id)
+
+        try {
+
+            await deleteParticipant(id)
+
+            setParticipants(prev => prev.filter((p) => p?.id_participant !== id))
+
+            if (isEditingParticipant && editingParticipantIndex === index) {
+
+                setIsEditingParticipant(false)
+
+                setEditingParticipantIndex(null)
+
+                setNewParticipant({
+
+                    name: '', email: '', phone: '', organisation: '', department: '', designation: '',
+
+                    expertiseSubjects: [], location: '', status: 'Active'
+
+                })
+
+            }
+
+        } catch (err) {
+
+            alert(err?.message || 'Failed to delete participant')
+
+        } finally {
+
+            setIsDeletingParticipant(false)
+
+            setDeletingParticipantId(null)
+
+        }
+
+    }
 
     const handleOrgDetailsChange = (e) => {
 
@@ -168,8 +367,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         setOrgDetails(prev => ({ ...prev, [name]: value }))
 
     }
-
-
 
     const handleLogoUpload = (e) => {
 
@@ -199,8 +396,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     }
 
-
-
     const handleParticipantChange = (e) => {
 
         const { name, value } = e.target
@@ -208,8 +403,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         setNewParticipant(prev => ({ ...prev, [name]: value }))
 
     }
-
-
 
     const handleExpertiseChange = (e) => {
 
@@ -224,8 +417,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         }))
 
     }
-
-
 
     const addDomain = () => {
 
@@ -253,15 +444,11 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     }
 
-
-
     const deleteDomain = (index) => {
 
         setBlacklistedDomains(prev => prev.filter((_, i) => i !== index))
 
     }
-
-
 
     const editDomain = (index) => {
 
@@ -270,8 +457,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         setEditingDomainIndex(index)
 
     }
-
-
 
     const checkDomainAndAdd = (participant, isBulk = false) => {
 
@@ -377,7 +562,151 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     }
 
+    const updateParticipant = async (participant) => {
 
+        const id = participant?.id_participant
+
+        if (!id) {
+
+            throw new Error('Missing participant id')
+
+        }
+
+        const fullName = (participant?.name || '').trim()
+
+        const parts = fullName.split(/\s+/).filter(Boolean)
+
+        const fname = parts[0] || ''
+
+        const lname = parts.slice(1).join(' ') || ''
+
+        const modifiedByRaw = (() => {
+
+            try {
+
+                return localStorage.getItem('modified_by')
+
+                    || localStorage.getItem('user_id')
+
+                    || localStorage.getItem('id_user')
+
+                    || ''
+
+            } catch {
+
+                return ''
+
+            }
+
+        })()
+
+        const modified_by = Number(modifiedByRaw)
+
+        const payload = {
+
+            fname,
+
+            lname,
+
+            phone: participant?.phone || '',
+
+            expertise_sub: Array.isArray(participant?.expertiseSubjects)
+
+                ? participant.expertiseSubjects.join(',')
+
+                : (participant?.expertiseSubjects || ''),
+
+            designation: participant?.designation || '',
+
+            location: participant?.location || '',
+
+            department: participant?.department || '',
+
+            is_active: (participant?.status || 'Active') === 'Active' ? 1 : 0,
+
+            ...(Number.isFinite(modified_by) && modified_by ? { modified_by } : {}),
+
+        }
+
+        const url = `${apiRoot}/quiz_standardization/participate/update/${id}/`
+
+        const doRequest = async (method) => {
+
+            const response = await fetch(url, {
+
+                method,
+
+                headers: {
+
+                    'Content-Type': 'application/json',
+
+                    Accept: 'application/json',
+
+                },
+
+                body: JSON.stringify(payload),
+
+            })
+
+            const contentType = response.headers.get('content-type') || ''
+
+            if (!response.ok) {
+
+                if (contentType.includes('application/json')) {
+
+                    const data = await response.json().catch(() => null)
+
+                    const errors = data?.errors
+
+                    if (errors && typeof errors === 'object') {
+
+                        const firstKey = Object.keys(errors)[0]
+
+                        const firstVal = firstKey ? errors[firstKey] : null
+
+                        const firstMsg = Array.isArray(firstVal) ? firstVal[0] : firstVal
+
+                        throw new Error(firstMsg || `Request failed with status ${response.status}`)
+
+                    }
+
+                    throw new Error(data?.message || data?.detail || `Request failed with status ${response.status}`)
+
+                }
+
+                const text = await response.text().catch(() => '')
+
+                throw new Error(text || `Request failed with status ${response.status}`)
+
+            }
+
+            if (contentType.includes('application/json')) {
+
+                const data = await response.json().catch(() => null)
+
+                return data?.data || data
+
+            }
+
+        }
+
+        try {
+
+            return await doRequest('PUT')
+
+        } catch (err) {
+
+            if (err?.message?.includes('405')) {
+
+                return await doRequest('POST')
+
+            }
+
+            throw err
+
+        }
+
+    }
 
     const createParticipant = async (participant) => {
 
@@ -417,7 +746,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
         }
 
-        const response = await fetch('http://platform-poc.zdotapps.in/api/quiz_standardization/participate/create/', {
+        const response = await fetch(`${apiRoot}/quiz_standardization/participate/create/`, {
 
             method: 'POST',
 
@@ -432,8 +761,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         })
 
         const contentType = response.headers.get('content-type') || ''
-
-
 
         if (!response.ok) {
 
@@ -455,21 +782,15 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                 }
 
-
-
                 throw new Error(data?.message || data?.detail || `Request failed with status ${response.status}`)
 
             }
-
-
 
             const text = await response.text().catch(() => '')
 
             throw new Error(text || `Request failed with status ${response.status}`)
 
         }
-
-
 
         if (contentType.includes('application/json')) {
 
@@ -480,8 +801,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         }
 
     }
-
-
 
     const addParticipant = async () => {
 
@@ -509,11 +828,15 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
             try {
 
-                const created = await createParticipant(participantWithDefaultStatus)
+                const updatedServer = participantWithDefaultStatus?.id_participant
+
+                    ? await updateParticipant(participantWithDefaultStatus)
+
+                    : await createParticipant(participantWithDefaultStatus)
 
                 const updated = [...participants]
 
-                updated[editingParticipantIndex] = { ...participantWithDefaultStatus, ...(created && typeof created === 'object' ? created : {}) }
+                updated[editingParticipantIndex] = { ...participantWithDefaultStatus, ...(updatedServer && typeof updatedServer === 'object' ? updatedServer : {}) }
 
                 setParticipants(updated)
 
@@ -559,9 +882,23 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                 setNewParticipant({
 
-                    name: '', email: '', phone: '', organisation: '', department: '', designation: '',
+                    name: '',
 
-                    expertiseSubjects: [], location: '', status: 'Active'
+                    email: '',
+
+                    phone: '',
+
+                    organisation: '',
+
+                    department: '',
+
+                    designation: '',
+
+                    expertiseSubjects: [],
+
+                    location: '',
+
+                    status: 'Active'
 
                 })
 
@@ -582,8 +919,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         }
 
     }
-
-
 
     const approveParticipant = async () => {
 
@@ -633,8 +968,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     }
 
-
-
     const downloadSampleCSV = () => {
 
         const csvContent = "data:text/csv;charset=utf-8,Name,Email,Phone,Organisation,Department,Location,Designation,ExpertiseSubjects,Status\nJohn Doe,user@example.com,1234567890,ZdotApps,Engineering,Hyderabad,Developer,React;NodeJS,Active";
@@ -655,8 +988,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     }
 
-
-
     const filteredParticipants = participants.filter(p =>
 
         p.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -669,8 +1000,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
     )
 
-
-
     const handleEditParticipant = (index) => {
 
         setNewParticipant(participants[index])
@@ -682,16 +1011,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         setActiveTab('participants')
 
     }
-
-
-
-    const removeParticipant = (index) => {
-
-        setParticipants(prev => prev.filter((_, i) => i !== index))
-
-    }
-
-
 
     const handleSave = async () => {
 
@@ -954,8 +1273,6 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
         }
 
     }
-
-
 
     return (
 
@@ -1688,7 +2005,7 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                                     <option value="Active">Active</option>
 
-                                                    {/* <option value="Inactive">Inactive</option> */}
+                                                    <option value="Inactive">Inactive</option>
 
                                                 </select>
 
@@ -1893,7 +2210,33 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
 
                                 <div className="participants-table">
 
-                                    {filteredParticipants.length > 0 ? (
+                                    {isParticipantsLoading ? (
+
+                                        <div className="empty-state">
+
+                                            <i className="fas fa-users"></i>
+
+                                            <h5>Loading participants...</h5>
+
+                                        </div>
+
+                                    ) : participantsLoadError ? (
+
+                                        <div className="empty-state">
+
+                                            <i className="fas fa-users"></i>
+
+                                            <h5>{participantsLoadError}</h5>
+
+                                            <button className="add-btn" onClick={retryLoadParticipants}>
+
+                                                Retry
+
+                                            </button>
+
+                                        </div>
+
+                                    ) : filteredParticipants.length > 0 ? (
 
                                         <div className="table-responsive">
 
@@ -2002,6 +2345,8 @@ export default function OrganisationSetupModal({ organisation, onClose, onSave, 
                                                                         onClick={() => removeParticipant(index)}
 
                                                                         title="Delete Participant"
+
+                                                                        disabled={isDeletingParticipant && deletingParticipantId === participant?.id_participant}
 
                                                                     >
 
