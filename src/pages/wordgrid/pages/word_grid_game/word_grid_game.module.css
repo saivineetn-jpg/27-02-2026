@@ -1,5 +1,5 @@
 .container {
-  min-height: 100vh;
+  min-height: 100%;
   background: #f6f7f7;
   padding: 14px 14px 22px;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
@@ -451,7 +451,7 @@
 
 @media (min-width: 900px) {
   .container {
-    padding: 22px 24px 26px;
+    padding: 120px 24px 26px;
   }
 
   .container > * {

@@ -426,102 +426,175 @@ function App() {
         <Route
           path="/Sortonymhome"
           element={
-            <SortonymAuthProvider>
-              <DarkModeProvider>
-                <SortonymHome />
-              </DarkModeProvider>
-            </SortonymAuthProvider>
+            <>
+              <Header />
+              <SortonymAuthProvider>
+                <DarkModeProvider>
+                  <SortonymHome />
+                </DarkModeProvider>
+              </SortonymAuthProvider>
+              <Footer />
+            </>
           }
         />
         <Route
           path="/Sortonymgame"
           element={
-            <SortonymAuthProvider>
-              <DarkModeProvider>
-                <SortonymGamePage />
-              </DarkModeProvider>
-            </SortonymAuthProvider>
+            <>
+              <Header />
+              <SortonymAuthProvider>
+                <DarkModeProvider>
+                  <SortonymGamePage />
+                </DarkModeProvider>
+              </SortonymAuthProvider>
+              <Footer />
+            </>
           }
         />
         <Route
           path="/Sortonymresult"
           element={
-            <SortonymAuthProvider>
-              <DarkModeProvider>
-                <SortonymResultPage />
-              </DarkModeProvider>
-            </SortonymAuthProvider>
+            <>
+              <Header />
+              <SortonymAuthProvider>
+                <DarkModeProvider>
+                  <SortonymResultPage />
+                </DarkModeProvider>
+              </SortonymAuthProvider>
+              <Footer />
+            </>
           }
         />
 
         <Route
           path="/wordgrid"
-          element={<WordGridHome identity={identity} onStart={startSession} />}
+          element={
+            <>
+              <Header />
+              <WordGridHome identity={identity} onStart={startSession} />
+              <Footer />
+            </>
+          }
         />
         <Route
           path="/word_grid_game"
           element={
-            <Game
-              sessionId={activeSessionId}
-              onExit={() => navigate("/wordgrid")}
-              onFinish={() => navigate("/word_grid_score")}
-              onRestart={restartSession}
-            />
+            <>
+              <Header />
+              <Game
+                sessionId={activeSessionId}
+                onExit={() => navigate("/wordgrid")}
+                onFinish={() => navigate("/word_grid_score")}
+                onRestart={restartSession}
+              />
+              <Footer />
+            </>
           }
         />
         <Route
           path="/word_grid_score"
           element={
-            <Score
-              identity={identity}
-              sessionId={activeSessionId}
-              onBackHome={() => navigate("/wordgrid")}
-              onRetry={restartSession}
-              onShare={() => navigate("/word_grid_share_result")}
-            />
+            <>
+              <Header />
+              <Score
+                identity={identity}
+                sessionId={activeSessionId}
+                onBackHome={() => navigate("/wordgrid")}
+                onRetry={restartSession}
+                onShare={() => navigate("/word_grid_share_result")}
+              />
+              <Footer />
+            </>
           }
         />
         <Route
           path="/word_grid_share_result"
           element={
-            <ShareResult
-              sessionId={activeSessionId}
-              onBack={() => navigate("/word_grid_score")}
-            />
+            <>
+              <Header />
+              <ShareResult
+                sessionId={activeSessionId}
+                onBack={() => navigate("/word_grid_score")}
+              />
+              <Footer />
+            </>
           }
         />
 
         <Route path="/bull_and_bears" element={<Navigate to="/bull_and_bears_home" replace />} />
-        <Route path="/bull_and_bears_home" element={<BullAndBearsHomePage onPlay={() => navigate('/bull_and_bears_game')} />} />
-        <Route path="/bull_and_bears_game" element={<BullAndBearsGamePage onBack={() => navigate('/bull_and_bears_home')} onFinish={handleFinish} />} />
-        <Route path="/bull_and_bears_result" element={<BullAndBearsResultPage result={bullAndBearsResult} onRestart={() => navigate('/bull_and_bears_game')} onHome={() => navigate('/bull_and_bears_home')} />} />
+        <Route
+          path="/bull_and_bears_home"
+          element={
+            <>
+              <Header />
+              <BullAndBearsHomePage onPlay={() => navigate('/bull_and_bears_game')} />
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/bull_and_bears_game"
+          element={
+            <>
+              <Header />
+              <BullAndBearsGamePage onBack={() => navigate('/bull_and_bears_home')} onFinish={handleFinish} />
+              <Footer />
+            </>
+          }
+        />
+        <Route
+          path="/bull_and_bears_result"
+          element={
+            <>
+              <Header />
+              <BullAndBearsResultPage
+                result={bullAndBearsResult}
+                onRestart={() => navigate('/bull_and_bears_game')}
+                onHome={() => navigate('/bull_and_bears_home')}
+              />
+              <Footer />
+            </>
+          }
+        />
 
         {/* Magrana Game Routes */}
         <Route
           path="/magrana"
           element={
-            <ThemeProvider>
-              <MagranaHomePage />
-            </ThemeProvider>
+            <>
+              <Header />
+              <ThemeProvider>
+                <MagranaHomePage />
+              </ThemeProvider>
+              <Footer />
+            </>
           }
         />
         <Route
           path="/magrana/game"
           element={
-            <ThemeProvider>
-              <MagranaGamePage />
-            </ThemeProvider>
+            <>
+              <Header />
+              <ThemeProvider>
+                <MagranaGamePage />
+              </ThemeProvider>
+              <Footer />
+            </>
           }
         />
         <Route
           path="/magrana/result"
           element={
-            <ThemeProvider>
-              <MagranaResultPage />
-            </ThemeProvider>
+            <>
+              <Header />
+              <ThemeProvider>
+                <MagranaResultPage />
+              </ThemeProvider>
+              <Footer />
+            </>
           }
         />
-    
+
          
       </Routes>
     </>

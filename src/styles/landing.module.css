@@ -11,7 +11,7 @@
   grid-template-columns: 380px 1fr;
   gap: 20px;
   width: 100%;
-  max-width: 100%;
+  max-width: 90%;
   margin: 0 auto;
   padding: 95px 0 0 0;
   box-sizing: border-box;
@@ -213,8 +213,9 @@
 .rightContent {
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 5px; /* adjust space here */
 }
+
 
 /* Hero Section */
 .heroSection {
@@ -226,6 +227,8 @@
   align-items: center;
   justify-content: center;
   position: relative;
+  border-radius: 20px; /* 👈 add this */
+
 }
 
 .heroOverlay {
@@ -403,6 +406,8 @@
   min-height: 850px;
   display: flex;
   align-items: center;
+  border-radius: 20px; 
+  gap: 20px;
 }
 
 .engagementSection .sectionTag {

@@ -32,8 +32,8 @@ body.dark-mode {
 body {
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    /* Strict no scroll */
+    overflow-x: hidden;
+    overflow-y: auto;
     background-color: var(--brand-white);
     color: var(--brand-black);
 }
@@ -53,7 +53,7 @@ body {
     height: 100%;
     max-width: 1200px;
     /* Equal spacing constraint */
-    padding: 24px 40px;
+    padding: 134px 40px;
     display: flex;
     flex-direction: column;
 }
