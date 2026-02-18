@@ -17,10 +17,10 @@
     padding: 20px;
 }
 
-.login-card-container {
+.logincard-container {
     width: 100%;
     max-width: 850px;
-    background: var(--card-bg);
+    background: #1e293b;
     border-radius: 20px;
     overflow: hidden;
     box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
@@ -36,7 +36,7 @@
 
 .brand-name { font-weight: 800; color: #60a5fa; margin-bottom: 0; }
 .brand-subtext { color: rgba(255, 255, 255, 0.8); font-size: 0.9rem; }
-.welcome-title { font-size: 1.1rem; font-weight: 700; }
+.welcome-title { font-size: 1.1rem; font-weight: 700; color: white; }
 .welcome-desc { font-size: 0.85rem; color: rgba(255, 255, 255, 0.7); line-height: 1.4; }
 
 /* Right Form Side */
@@ -69,9 +69,9 @@
 
 /* Form Elements */
 .form-floating > .form-control {
-    background: var(--input-bg) !important;
+    background: white !important;
     border: 1px solid rgba(255,255,255,0.1);
-    color: white;
+    /* color: white; */
     height: 55px; /* Compact height */
 }
 
