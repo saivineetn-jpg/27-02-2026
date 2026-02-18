@@ -23,7 +23,10 @@ export async function requestJson(path, { method = 'GET', body, baseUrl, timeout
     baseUrl ??
     (import.meta.env.DEV
       ? ''
-      : (import.meta.env.VITE_ODDONEOUT_API_BASE_URL ?? import.meta.env.VITE_API_BASE_URL ?? ''))
+      : (import.meta.env.VITE_ODDONEOUT_API_BASE_URL ??
+          import.meta.env.VITE_ODDONEOUT_API_PROXY_TARGET ??
+          import.meta.env.VITE_API_BASE_URL ??
+          ''))
   ).replace(/\/$/, '');
   const url = apiBase ? `${apiBase}${path}` : path;
 
