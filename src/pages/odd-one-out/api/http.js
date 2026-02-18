@@ -33,12 +33,12 @@ export async function requestJson(path, { method = 'GET', body, baseUrl, timeout
   const init = {
     method,
     headers: {
-      'Content-Type': 'application/json',
       Accept: 'application/json',
     },
   };
 
   if (body !== undefined) {
+    init.headers['Content-Type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
 
