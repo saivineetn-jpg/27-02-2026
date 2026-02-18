@@ -61,8 +61,8 @@ const WordGames = () => {
       image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
       link: '#'
     },       {
-      name: 'Yelling Bee',
-      description: 'Play the Yelling Bee game',
+      name: 'Yell and Spell',
+      description: 'Play the Yell and Spell game',
       image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
       link: '#'
     },

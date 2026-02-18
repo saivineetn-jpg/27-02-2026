@@ -1,10 +1,11 @@
 
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CategoryPage.module.css';
-import quizImg from '../assets/Quiz.jpg';
-import wordGamesImg from '../assets/Word_Games.jpg';
-import avLessonsImg from '../assets/AV_Lessons.jpg';
-import pollsImg from '../assets/Polls.jpg';
+const quizImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Quiz.jpg";
+const wordGamesImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Word_Games.jpg";
+const avLessonsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/AV_Lessons.jpg";
+const pollsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Polls.jpg";
+
 
 const GamifiedLearning = () => {
   const navigate = useNavigate();

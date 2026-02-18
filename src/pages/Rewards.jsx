@@ -1,6 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CategoryPage.module.css';
 
+const certificatesImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Certificates.jpg";
+const merchandiseImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Merchandise.jpg";
+const vouchersImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Vouchers.jpg";
+const cashImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Cash.jpg";
+
+
 const Rewards = () => {
   const navigate = useNavigate();
 
@@ -8,25 +14,25 @@ const Rewards = () => {
     {
       name: 'Certificates',
       description: 'Earn achievement certificates',
-      image: 'https://img.icons8.com/color/96/000000/certificate.png',
+      image: certificatesImg
       // status: 'coming-soon'
     },
     {
       name: 'Merchandise',
       description: 'Redeem points for exclusive merchandise',
-      image: 'https://img.icons8.com/color/96/000000/shopping-bag.png',
+      image: merchandiseImg
       // status: 'coming-soon'
     },
     {
       name: 'Vouchers',
       description: 'Get vouchers for various services',
-      image: 'https://img.icons8.com/color/96/000000/voucher.png',
+      image: vouchersImg
       // status: 'coming-soon'
     },
     {
       name: 'Cash',
       description: 'Earn cash rewards',
-      image: 'https://img.icons8.com/color/96/000000/money-bag.png',
+      image: cashImg
       // status: 'coming-soon'
     }
   ];

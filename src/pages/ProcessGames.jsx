@@ -1,5 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CategoryPage.module.css';
+const rankingsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Rankings.jpg";
+const incentivesImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Incentives.jpg";
+const benefitsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Benefits.jpg";
+const clubsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Clubs.jpg";
+
 
 const ProcessGames = () => {
   const navigate = useNavigate();
@@ -8,22 +13,22 @@ const ProcessGames = () => {
   {
     name: 'Rankings',
     description: 'Compete and climb the leaderboards',
-    image: 'https://cdn-icons-png.flaticon.com/512/3135/3135715.png'
+    image: rankingsImg
   },
   {
     name: 'Incentives',
     description: 'Earn rewards for your achievements',
-    image: 'https://cdn-icons-png.flaticon.com/512/2331/2331970.png'
+    image: incentivesImg
   },
   {
     name: 'Benefits',
     description: 'Unlock exclusive benefits',
-    image: 'https://cdn-icons-png.flaticon.com/512/3523/3523887.png'
+    image: benefitsImg
   },
   {
     name: 'Clubs',
     description: 'Join communities and clubs',
-    image: 'https://cdn-icons-png.flaticon.com/512/921/921347.png'
+    image: clubsImg
   }
 ];
 

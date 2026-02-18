@@ -1,6 +1,12 @@
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CategoryPage.module.css';
 
+const liveeventsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Live_Events.jpg";
+const lifestoriesImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Life_Stories.jpg";
+const messagesImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/AV_Messages.jpg";
+const feedbackpollsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Feedback_Polls.jpg";
+
+
 const Communication = () => {
   const navigate = useNavigate();
 
@@ -8,25 +14,25 @@ const Communication = () => {
     {
       name: 'Live Events',
       description: 'Participate in real-time events and webinars',
-      image: 'https://img.icons8.com/color/96/000000/live-tv.png',
+      image: liveeventsImg
       // status: 'coming-soon'
     },
     {
       name: 'Life Stories',
       description: 'Share and discover inspiring stories',
-      image: 'https://img.icons8.com/color/96/000000/storytelling.png',
+      image: lifestoriesImg
       // status: 'coming-soon'
     },
     {
       name: 'AV Messages',
       description: 'Audio-visual communication experiences',
-      image: 'https://img.icons8.com/color/96/000000/video-message.png',
+      image: messagesImg
       // status: 'coming-soon'
     },
     {
       name: 'Feedback Polls',
       description: 'Share your opinions through polls',
-      image: 'https://img.icons8.com/color/96/000000/feedback.png',
+      image: feedbackpollsImg
       // status: 'coming-soon'
     }
   ];

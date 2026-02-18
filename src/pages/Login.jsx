@@ -87,7 +87,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
 
     return (
         <div className="login-page-wrapper">
-            <div className="login-card-container">
+            <div className="logincard-container">
                 <div className="row g-0 h-100">
                     {/* Left Side - Branding */}
                     <div className="col-lg-5 login-branding-side p-4 d-none d-lg-flex flex-column justify-content-end text-white">

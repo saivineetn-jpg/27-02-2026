@@ -1,5 +1,10 @@
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CategoryPage.module.css';
+const brainbitesImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Brain_Bites.jpg";
+const craftsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Crafts.jpg";
+const sportsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Sports.jpg";
+const wellnessImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Wellness.jpg";
+
 
 const Engagement = () => {
   const navigate = useNavigate();
@@ -8,25 +13,25 @@ const Engagement = () => {
     {
       name: 'Brain Bites',
       description: 'Quick mental challenges and puzzles',
-      image: 'https://img.icons8.com/color/96/000000/brain.png',
+      image: brainbitesImg
       // status: 'coming-soon'
     },
     {
       name: 'Arts/Crafts',
       description: 'Express your creativity through art',
-      image: 'https://img.icons8.com/color/96/000000/paint-palette.png',
+      image: craftsImg
       // status: 'coming-soon'
     },
     {
       name: 'Sports',
       description: 'Virtual sports and fitness activities',
-      image: 'https://img.icons8.com/color/96/000000/soccer-ball.png',
+      image: sportsImg
       // status: 'coming-soon'
     },
     {
       name: 'Wellness',
       description: 'Activities for mental and physical well-being',
-      image: 'https://img.icons8.com/color/96/000000/lotus-position.png',
+      image: wellnessImg
       // status: 'coming-soon'
     }
   ];
