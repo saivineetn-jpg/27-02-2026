@@ -23,8 +23,8 @@
   flex-direction: column;
   gap: 20px;
   position: sticky;
-  top: 95px;
-  height: calc(100vh - 95px);
+  top: 160px;
+  height: calc(85vh - 95px);
 }
 
 /* Premium Mobile Feed */
@@ -35,7 +35,6 @@
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: 100%;
   box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.1);
 }
 
@@ -95,7 +94,12 @@
   padding: 16px;
   box-shadow: 0 4px 12px rgba(0,0,0,0.02);
   transition: all 0.2s ease;
+  height: 80vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* ✅ vertical center */
 }
+
 
 .miniPostCard:hover {
   transform: translateY(-2px);
@@ -262,7 +266,7 @@
 }
 
 .heroTitle {
-  font-size: clamp(40px, 6vw, 68px);
+  font-size: clamp(40px, 6vw, 45px);
   color: white;
   font-weight: 800;
   line-height: 1.2;
@@ -337,7 +341,7 @@
 }
 
 .btnArrow {
-  font-size: 20px;
+  font-size: 22px;
   transition: transform 0.3s ease;
 }
 

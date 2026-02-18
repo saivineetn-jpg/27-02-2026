@@ -36,7 +36,7 @@ const Header = () => {
         </div>
 
         <nav className={styles.nav}>
-          <a href="/" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Home</a>
+          {/* <a href="/" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Home</a> */}
           {/* <a href="/careers" className={styles.link}>Careers</a> */}
           <a href="/contact" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Contact</a>
         <a

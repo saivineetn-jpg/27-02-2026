@@ -86,15 +86,15 @@ export default function Home() {
           <section className={styles.heroSection}>
             <div className={styles.heroOverlay}></div>
             <div className={styles.heroContainer}>
-              <div className={styles.heroBadge}>Welcome to LifeCykul</div>
+              {/* <div className={styles.heroBadge}>Welcome to LifeCykul</div> */}
               <h1 className={styles.heroTitle}>
-                Transforming Engagement into impact
+                Employee Engagement.  Reimagined!
               </h1>
               <p className={styles.heroSubtitle}>
                 Connecting <span className={styles.heroHighlight}>Employees</span> 
                 <span className={styles.heroHighlight}></span> through
                 <br />
-                100+ Activities across 30+ Categories
+                100+ Activities Millions of Engagements
               </p>
               <div className={styles.heroStats}>
                 <div className={styles.heroStat}>
@@ -114,7 +114,7 @@ export default function Home() {
               </div>
               <button className={styles.heroBtn} onClick={handleStart}>
                 Get Started Now
-                <span className={styles.btnArrow}>→</span>
+                <span className={styles.btnArrow}>➜</span>
               </button>
             </div>
           </section>
