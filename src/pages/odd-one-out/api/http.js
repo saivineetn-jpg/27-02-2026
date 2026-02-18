@@ -21,9 +21,9 @@ function withTimeout(promise, timeoutMs) {
 export async function requestJson(path, { method = 'GET', body, baseUrl, timeoutMs } = {}) {
   const apiBase = (
     baseUrl ??
-    import.meta.env.VITE_ODDONEOUT_API_PROXY_TARGET ??
-    import.meta.env.VITE_API_BASE_URL ??
-    ''
+    (import.meta.env.DEV
+      ? ''
+      : (import.meta.env.VITE_ODDONEOUT_API_BASE_URL ?? import.meta.env.VITE_API_BASE_URL ?? ''))
   ).replace(/\/$/, '');
   const url = apiBase ? `${apiBase}${path}` : path;
 
