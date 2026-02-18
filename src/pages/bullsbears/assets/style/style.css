@@ -34,7 +34,7 @@ body {
   min-height: 100vh;
 }
 
-.container {
+.Container {
   max-width: 1200px;
   margin: 0 auto;
   padding: 7rem;

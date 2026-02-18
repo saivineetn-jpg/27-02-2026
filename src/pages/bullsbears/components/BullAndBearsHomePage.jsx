@@ -12,7 +12,7 @@ const BullAndBearsHomePage = ({ onPlay }) => {
     ];
 
     return (
-        <div className="container fade-up">
+        <div className="Container fade-up">
             <header className="header">
                 <h1 className="logo">Bulls and Bears</h1>
             </header>
