@@ -1,17 +1,76 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import '../styles/QuestionBank.css';
 
 export default function QuestionBank() {
 
     // --- State Management ---
-    const [questions, setQuestions] = useState([
-        { id: 1, question: "Sample: What is 2+2?", topic: "Math", responseType: "Multiple Choice", difficulty: "Easy", ageGroup: "5 to 15", eventTag: "Beta-Test" }
-    ]);
+    const [questions, setQuestions] = useState([]);
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [editId, setEditId] = useState(null);
     const [showFilters, setShowFilters] = useState(false);
     const [isSaving, setIsSaving] = useState(false);
     const [saveError, setSaveError] = useState(null);
+    const [isLoading, setIsLoading] = useState(false);
+    const [loadError, setLoadError] = useState(null);
+
+    const baseUrl = (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, '');
+    const isDev = Boolean(import.meta?.env?.DEV)
+        || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
+    const apiRoot = isDev ? '/api' : `${baseUrl}/api`;
+
+    const MEDIA_TYPE_OPTIONS = [
+        'Image - Phone',
+        'Image - Web',
+        'Audio',
+        'Video - Phone',
+        'Video - Web',
+    ];
+
+    const acceptForMediaType = (mediaType) => {
+        if (mediaType === 'Audio') return 'audio/*';
+        if (mediaType === 'Video - Phone' || mediaType === 'Video - Web') return 'video/*';
+        if (mediaType === 'Image - Phone' || mediaType === 'Image - Web') return 'image/*';
+        return 'image/*,video/*,audio/*';
+    };
+
+    const fetchQuestions = async () => {
+        setIsLoading(true);
+        setLoadError(null);
+        try {
+            const res = await fetch(`${apiRoot}/quiz_standardization/questions/questions/`, {
+                method: 'GET',
+                headers: { Accept: 'application/json' },
+            });
+            const resp = await res.json().catch(() => null);
+            if (!res.ok) {
+                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                throw new Error(msg);
+            }
+
+            const data = resp?.data || resp?.results || resp || [];
+            const arr = Array.isArray(data) ? data : [];
+            const normalized = arr.map((raw) => ({
+                id: raw?.id_question ?? raw?.id,
+                question: raw?.question_text ?? '',
+                topic: raw?.topic_name ?? raw?.topic ?? '',
+                responseType: raw?.type ?? raw?.response_type_name ?? raw?.grestype_name ?? 'Multiple Choice',
+                difficulty: raw?.difficulty ?? raw?.glevel_name ?? 'Medium',
+                ageGroup: raw?.age_group ?? raw?.respondent_age_category ?? '15 to 22',
+                options: [raw?.option1, raw?.option2, raw?.option3, raw?.option4, raw?.option5].filter(v => v != null),
+                rightAnswerIndex: raw?.right_answer_index,
+            })).filter(q => q?.id != null);
+
+            setQuestions(normalized);
+        } catch (e) {
+            setLoadError(e?.message || 'Failed to load questions');
+        } finally {
+            setIsLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        fetchQuestions();
+    }, [apiRoot]);
 
     // --- Form State (All 13 Fields) ---
     const [formData, setFormData] = useState({
@@ -34,21 +93,6 @@ export default function QuestionBank() {
         isTownhall: "No"
     });
 
-    const MEDIA_TYPE_OPTIONS = [
-        'Image - Phone',
-        'Image - Web',
-        'Audio',
-        'Video - Phone',
-        'Video - Web',
-    ];
-
-    const acceptForMediaType = (mediaType) => {
-        if (mediaType === 'Audio') return 'audio/*';
-        if (mediaType === 'Video - Phone' || mediaType === 'Video - Web') return 'video/*';
-        if (mediaType === 'Image - Phone' || mediaType === 'Image - Web') return 'image/*';
-        return 'image/*,video/*,audio/*';
-    };
-
     // --- Handlers ---
     const handleOpenModal = (q = null) => {
         if (q) {
@@ -58,12 +102,12 @@ export default function QuestionBank() {
                 qMedia: q.qMedia ?? null,
                 qMediaType: q.qMediaType ?? '',
                 responseType: q.responseType ?? 'Multiple Choice',
-                options: q.options ?? ["", "", "", ""],
+                options: (Array.isArray(q.options) ? [...q.options, "", "", "", ""] : ["", "", "", ""]).slice(0, 4),
                 optionMedia: q.optionMedia ?? [null, null, null, null],
                 optionMediaType: q.optionMediaType ?? ["", "", "", ""],
-                rightAnswer: q.rightAnswer ?? '',
+                rightAnswer: q.rightAnswerIndex != null ? String(q.rightAnswerIndex) : '',
                 difficulty: q.difficulty ?? 'Medium',
-                topic: q.topic ?? '',
+                topic: q.topic != null && String(q.topic).trim() ? String(q.topic) : '1',
                 tags: q.tags ?? '',
                 experience: q.experience ?? 'Beginner',
                 ageGroup: q.ageGroup ?? '15 to 22',
@@ -116,12 +160,6 @@ export default function QuestionBank() {
         if (isSaving) return;
         setSaveError(null);
 
-        if (editId) {
-            setQuestions(questions.map(q => q.id === editId ? { ...formData, id: editId } : q));
-            setIsModalOpen(false);
-            return;
-        }
-
         const responseTypeToId = {
             'Multiple Choice': 1,
             'Binary (True/False)': 2,
@@ -132,13 +170,23 @@ export default function QuestionBank() {
             'Multi Select': 7,
         };
 
-        const trimmedOptions = (formData.options || []).slice(0, 5).map(o => (typeof o === 'string' ? o.trim() : o));
+        const trimmedOptions = (formData.options || []).slice(0, 5).map((o) => (typeof o === 'string' ? o.trim() : o));
         const noof_option = Math.max(0, trimmedOptions.filter(Boolean).length);
 
         let right_answer_index = Number.parseInt(formData.rightAnswer, 10);
         if (!Number.isFinite(right_answer_index) || right_answer_index <= 0) {
-            const byTextIndex = trimmedOptions.findIndex(o => o && o === (formData.rightAnswer || '').trim());
+            const byTextIndex = trimmedOptions.findIndex((o) => o && o === (formData.rightAnswer || '').trim());
             right_answer_index = byTextIndex >= 0 ? byTextIndex + 1 : 0;
+        }
+
+        if (!trimmedOptions[0] || !trimmedOptions[1]) {
+            setSaveError('Option 1 and Option 2 are required');
+            return;
+        }
+
+        if (!right_answer_index || right_answer_index < 1 || right_answer_index > 5) {
+            setSaveError('Right Answer is required');
+            return;
         }
 
         const payload = {
@@ -158,16 +206,18 @@ export default function QuestionBank() {
             right_answer_index,
             topic: Number.isFinite(Number.parseInt(formData.topic, 10)) ? Number.parseInt(formData.topic, 10) : 1,
             hints: formData.hintText || null,
-            is_applicable: 1,
+            is_applicable: '1',
+            is_deleted: 0,
         };
 
-        const baseUrl = (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, '');
-        const url = `${baseUrl}/api/quiz_standardization/questions/create-question/`;
+        const url = editId
+            ? `${apiRoot}/quiz_standardization/questions/update-question/${editId}/`
+            : `${apiRoot}/quiz_standardization/questions/create-question/`;
 
         try {
             setIsSaving(true);
             const res = await fetch(url, {
-                method: 'POST',
+                method: editId ? 'PUT' : 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                     Accept: 'application/json',
@@ -181,13 +231,54 @@ export default function QuestionBank() {
                 throw new Error(msg);
             }
 
-            const newId = resp?.id_question ?? Date.now();
-            setQuestions([...questions, { ...formData, id: newId }]);
+            if (editId) {
+                const updatedQuestion = {
+                    id: editId,
+                    question: formData.question,
+                    topic: formData.topic,
+                    responseType: formData.responseType,
+                    difficulty: formData.difficulty,
+                    ageGroup: formData.ageGroup,
+                    options: trimmedOptions.filter(Boolean),
+                    rightAnswerIndex: right_answer_index,
+                };
+
+                setQuestions((prev) => prev.map((q) => (q.id === editId ? { ...q, ...updatedQuestion } : q)));
+                setIsModalOpen(false);
+                setEditId(null);
+                return;
+            }
+
+            const newId = resp?.data?.id_question ?? resp?.id_question ?? Date.now();
+            setQuestions((prev) => [...prev, { ...formData, id: newId }]);
             setIsModalOpen(false);
         } catch (e) {
             setSaveError(e?.message || 'Failed to save question');
         } finally {
             setIsSaving(false);
+        }
+    };
+
+    const handleDelete = async (id) => {
+        if (id == null) return;
+        if (!window.confirm('Delete this question?')) return;
+
+        try {
+            const res = await fetch(`${apiRoot}/quiz_standardization/questions/delete-question/${id}/`, {
+                method: 'DELETE',
+                headers: { Accept: 'application/json' },
+            });
+            const resp = await res.json().catch(() => ({}));
+            if (!res.ok) {
+                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                if (!String(msg).toLowerCase().includes('already deleted')) {
+                    throw new Error(msg);
+                }
+            }
+
+            setQuestions((prev) => prev.filter((q) => q.id !== id));
+        } catch (e) {
+            setLoadError(e?.message || 'Failed to delete question');
         }
     };
 
@@ -235,6 +326,11 @@ export default function QuestionBank() {
 
             {/* 3. TABLE VIEW */}
             <div className="qb-table-container">
+                {loadError && (
+                    <div className="qb-error" style={{ marginBottom: '12px' }}>
+                        {loadError}
+                    </div>
+                )}
                 <table className="qb-table">
                     <thead>
                         <tr>
@@ -247,6 +343,16 @@ export default function QuestionBank() {
                         </tr>
                     </thead>
                     <tbody>
+                        {isLoading && (
+                            <tr>
+                                <td colSpan={6} style={{ padding: '16px', opacity: 0.85 }}>Loading...</td>
+                            </tr>
+                        )}
+                        {!isLoading && questions.length === 0 && (
+                            <tr>
+                                <td colSpan={6} style={{ padding: '16px', opacity: 0.85 }}>No questions found.</td>
+                            </tr>
+                        )}
                         {questions.map(q => (
                             <tr key={q.id}>
                                 <td className="truncate">{q.question}</td>
@@ -256,7 +362,7 @@ export default function QuestionBank() {
                                 <td>{q.ageGroup}</td>
                                 <td style={{ textAlign: 'right' }}>
                                     <button className="table-btn edit" onClick={() => handleOpenModal(q)}><i className="fas fa-edit"></i></button>
-                                    <button className="table-btn delete"><i className="fas fa-trash"></i></button>
+                                    <button className="table-btn delete" onClick={() => handleDelete(q.id)}><i className="fas fa-trash"></i></button>
                                 </td>
                             </tr>
                         ))}

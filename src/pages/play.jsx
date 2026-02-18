@@ -1,6 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import styles from '../styles/play.module.css';
 
+import WinRecordPanel from './WinRecordPanel';
+
 /** 
  * UTILS 
  */
@@ -33,7 +35,7 @@ export default function Play() {
   }, []);
 
   // 1. SCREEN STATE
-  const [screen, setScreen] = useState('tiles'); // tiles, quiz, complete
+  const [screen, setScreen] = useState('tiles'); // tiles, instructions, quiz, complete
 
   // 2. DATA STATE (MOCKING DATABASE)
   const baseNow = useMemo(() => Date.now(), []);
@@ -41,7 +43,7 @@ export default function Play() {
   const [events, setEvents] = useState([
     {
       id: 'ev-1',
-      tournamentTitle: 'Global Tech Cup 2026',
+      tournamentTitle: 'ZdotAPPS Quiz Tournament ICC T20 WC',
       roundTitle: 'Round 1: Logic & Speed',
       mode: 'individual',
       startAtMs: baseNow - 2 * 60 * 1000,
@@ -75,6 +77,39 @@ export default function Play() {
     }
   ]);
 
+  // Player Stats
+  const [playerStats] = useState({
+    totalMatches: 12,
+    wins: 8,
+    winRate: '66.7%',
+    recentMatches: [
+      {
+        id: 1,
+        tournament: 'Global Tech Cup 2026',
+        round: 'Round 1: Logic & Speed',
+        score: 85,
+        leaderboardPosition: 3,
+        status: 'completed'
+      },
+      {
+        id: 2,
+        tournament: 'Company Townhall',
+        round: 'Live Q&A Session',
+        score: 72,
+        leaderboardPosition: 7,
+        status: 'completed'
+      },
+      {
+        id: 3,
+        tournament: 'Word Masters 2026',
+        round: 'Round 2: Wordplay',
+        score: 0,
+        leaderboardPosition: '--',
+        status: 'upcoming'
+      }
+    ]
+  });
+
   // 3. QUIZ SESSION STATE
   const [activeEventId, setActiveEventId] = useState(null);
   const activeEvent = useMemo(() => events.find(e => e.id === activeEventId), [events, activeEventId]);
@@ -83,16 +118,22 @@ export default function Play() {
   const [selectedAnswer, setSelectedAnswer] = useState(null);
   const [score, setScore] = useState(0);
   const [quizStartedAt, setQuizStartedAt] = useState(null);
+  const [quizFlowType, setQuizFlowType] = useState('one-by-one'); // 'one-by-one' or 'one-shot'
   
   // Townhall Specifics
   const [townhallTimerEnds, setTownhallTimerEnds] = useState(null);
   const [townhallLocked, setTownhallLocked] = useState(false);
   const [adminRevealed, setAdminRevealed] = useState(false);
+  
+  // Media replay state
+  const [mediaReplaying, setMediaReplaying] = useState(false);
 
   // 4. MODALS/GATING
   const [gateOpen, setGateOpen] = useState(false);
   const [gateReason, setGateReason] = useState('');
   const [exitWarnOpen, setExitWarnOpen] = useState(false);
+  const [tournamentExitOpen, setTournamentExitOpen] = useState(false);
+  const [tournamentToExit, setTournamentToExit] = useState(null);
 
   // MOCK QUESTIONS
   const questions = useMemo(() => {
@@ -156,13 +197,22 @@ export default function Play() {
 
   const startQuiz = (event) => {
     setActiveEventId(event.id);
+    if (event.mode === 'individual') {
+      setScreen('instructions'); // Show instructions first for individual mode
+    } else {
+      setScreen('quiz');
+      setQuizStartedAt(Date.now());
+      setQuestionIndex(0);
+      setScore(0);
+      startTownhallQuestion();
+    }
+  };
+
+  const handleStartQuiz = () => {
     setScreen('quiz');
     setQuizStartedAt(Date.now());
     setQuestionIndex(0);
     setScore(0);
-    if (event.mode === 'townhall') {
-      startTownhallQuestion();
-    }
   };
 
   const startTownhallQuestion = () => {
@@ -196,56 +246,110 @@ export default function Play() {
     }
   };
 
+  const handleReplayMedia = () => {
+    setMediaReplaying(true);
+    // Simulate media replay - in real implementation, this would replay actual audio/video
+    setTimeout(() => {
+      setMediaReplaying(false);
+      alert('Media replayed successfully! (In real app, audio/video would play again)');
+    }, 1000);
+  };
+
+  const handleTournamentExit = (event) => {
+    setTournamentToExit(event);
+    setTournamentExitOpen(true);
+  };
+
+  const confirmTournamentExit = () => {
+    if (tournamentToExit) {
+      setEvents(prev => prev.filter(item => item.id !== tournamentToExit.id));
+      setTournamentExitOpen(false);
+      setTournamentToExit(null);
+      // In real app, this would also call API to remove player from tournament
+      alert(`You have successfully exited "${tournamentToExit.tournamentTitle}"`);
+    }
+  };
+
+  const cancelTournamentExit = () => {
+    setTournamentExitOpen(false);
+    setTournamentToExit(null);
+  };
+
+  const resetQuizProgress = () => {
+    setQuestionIndex(0);
+    setSelectedAnswer(null);
+    setScore(0);
+    setQuizStartedAt(null);
+    setTownhallLocked(false);
+    setAdminRevealed(false);
+    setMediaReplaying(false);
+  };
+
+  const exitQuiz = () => {
+    resetQuizProgress();
+    setScreen('tiles');
+    setExitWarnOpen(false);
+  };
+
   /**
    * RENDER HELPERS
    */
 
   if (screen === 'tiles') return (
     <div className={styles.page}>
-      <div className={styles.container}>
-        <h1 className={styles.title}>Your Tournaments</h1>
-        <div className={styles.grid}>
-          {events.map(ev => {
-            const status = getEventStatus(ev, nowMs);
-            const isWithin15 = status === 'upcoming' && (ev.startAtMs - nowMs < 15 * 60 * 1000);
-            const isEnabled = status === 'live' && ev.isEligible && !ev.removed;
+      <div style={{ display: 'flex', gap: '20px', maxWidth: '1400px', margin: '0 auto', padding: '20px', alignItems: 'flex-start' }}>
+        <div style={{ flex: 1 }}>
+          <h1 className={styles.title}>Your Tournaments</h1>
+          <div className={styles.grid}>
+            {events.map(ev => {
+              const status = getEventStatus(ev, nowMs);
+              const isWithin15 = status === 'upcoming' && (ev.startAtMs - nowMs < 15 * 60 * 1000);
+              const isEnabled = status === 'live' && ev.isEligible && !ev.removed;
+              
+              // Automatically hide tiles for removed/ineligible players
+              if (ev.removed || !ev.isEligible) {
+                return null; // Don't render the tile at all
+              }
 
-            return (
-              <div key={ev.id} className={`${styles.tile} ${isEnabled ? styles.tileEnabled : styles.tileDisabled}`} onClick={() => tryEnterEvent(ev)}>
-                <div className={styles.tileHeader}>
-                  <div>
-                    <div className={styles.tileTitle}>{ev.roundTitle}</div>
-                    <div className={styles.tileDesc}>{ev.tournamentTitle}</div>
+              return (
+                <div key={ev.id} className={`${styles.tile} ${isEnabled ? styles.tileEnabled : styles.tileDisabled}`} onClick={() => tryEnterEvent(ev)}>
+                  <div className={styles.tileHeader}>
+                    <div>
+                      <div className={styles.tileTitle}>{ev.roundTitle}</div>
+                      <div className={styles.tileDesc}>{ev.tournamentTitle}</div>
+                    </div>
+                    <div className={styles.tileBadge}>{ev.mode.toUpperCase()}</div>
                   </div>
-                  <div className={styles.tileBadge}>{ev.mode.toUpperCase()}</div>
-                </div>
 
-                {isWithin15 ? (
-                  <div className={styles.countdownWrap}>
-                    <div className={styles.countdownLabel}>STARTING SOON</div>
-                    <div className={styles.countdownValue}>{formatDuration(ev.startAtMs - nowMs)}</div>
+                  {isWithin15 ? (
+                    <div className={styles.countdownWrap}>
+                      <div className={styles.countdownLabel}>STARTING SOON</div>
+                      <div className={styles.countdownValue}>{formatDuration(ev.startAtMs - nowMs)}</div>
+                    </div>
+                  ) : (
+                    <div className={styles.tileDesc}>Status: {status.toUpperCase()}</div>
+                  )}
+
+                  <div className={styles.tileActionRow}>
+                     {ev.removed ? (
+                       <span className={styles.badgeBlocked}>Removed from list</span>
+                     ) : (
+                      <button className={styles.tileAction} disabled={!isEnabled}>Enter Round</button>
+                     )}
+                     {status === 'ended' && (
+                       <button className={styles.exitTileBtn} onClick={(e) => {
+                         e.stopPropagation();
+                         handleTournamentExit(ev);
+                       }}>Exit Tournament</button>
+                     )}
                   </div>
-                ) : (
-                  <div className={styles.tileDesc}>Status: {status.toUpperCase()}</div>
-                )}
-
-                <div className={styles.tileActionRow}>
-                   {ev.removed ? (
-                     <span className={styles.badgeBlocked}>Removed from list</span>
-                   ) : (
-                    <button className={styles.tileAction} disabled={!isEnabled}>Enter Round</button>
-                   )}
-                   {status === 'ended' && (
-                     <button className={styles.exitTileBtn} onClick={(e) => {
-                       e.stopPropagation();
-                       setEvents(prev => prev.filter(item => item.id !== ev.id));
-                     }}>Exit Tournament</button>
-                   )}
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
+        
+        <WinRecordPanel playerStats={playerStats} />
       </div>
 
       {/* Gating Modal (Requirement 5) */}
@@ -275,30 +379,138 @@ export default function Play() {
     </div>
   );
 
+  if (screen === 'instructions') return (
+    <div className={styles.page}>
+      <div className={styles.container} style={{ maxWidth: '800px', margin: '0 auto', padding: '40px 20px' }}>
+        <div className={styles.instructionsHeader}>
+          <h1 className={styles.tournamentTitle} style={{ textAlign: 'center', marginBottom: '10px' }}>
+            🏆 {activeEvent.tournamentTitle}
+          </h1>
+          <h2 className={styles.roundTitle} style={{ textAlign: 'center', marginBottom: '30px' }}>
+            📋 {activeEvent.roundTitle}
+          </h2>
+        </div>
+
+        <div className={styles.instructionsCard} style={{ 
+          backgroundColor: '#fff', 
+          border: '2px solid #4caf50', 
+          borderRadius: '12px', 
+          padding: '30px', 
+          boxShadow: '0 4px 12px rgba(0,0,0,0.1)' 
+        }}>
+          <h3 style={{ color: '#2e7d32', marginBottom: '20px', textAlign: 'center' }}>
+            📝 Quiz Instructions
+          </h3>
+          
+          <div className={styles.instructionsContent}>
+            <div style={{ marginBottom: '20px' }}>
+              <strong>📖 General Instructions:</strong>
+              <ul style={{ margin: '10px 0 0 20px', color: '#333' }}>
+                <li>Read each question carefully before answering</li>
+                <li>Once submitted, you cannot go back to previous questions</li>
+                <li>The timer will continue running until you complete all questions</li>
+              </ul>
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <strong>🎯 Scoring Information:</strong>
+              <ul style={{ margin: '10px 0 0 20px', color: '#333' }}>
+                <li>Each correct answer: +10 points</li>
+                <li>Total questions: {questions.length}</li>
+                <li>Total possible score: {questions.length * 10} points</li>
+                <li>No negative marking for wrong answers</li>
+              </ul>
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <strong>⏱️ Time Information:</strong>
+              <ul style={{ margin: '10px 0 0 20px', color: '#333' }}>
+                <li>Quiz duration: 20 minutes</li>
+                <li>Timer starts when you click "Start Quiz"</li>
+                <li>Quiz will auto-submit when time expires</li>
+              </ul>
+            </div>
+
+            <div style={{ marginBottom: '20px' }}>
+              <strong>🔄 Replay Option:</strong>
+              <p style={{ margin: '10px 0 0 0', color: '#333' }}>
+                If a question contains audio or video content, you can replay it using the "Replay Audio/Video" button.
+              </p>
+            </div>
+
+            <div style={{ backgroundColor: '#fff3cd', border: '1px solid #ffc107', borderRadius: '6px', padding: '15px', marginTop: '20px' }}>
+              <strong style={{ color: '#856404' }}>⚠️ Important:</strong>
+              <p style={{ margin: '5px 0 0 0', color: '#856404' }}>
+                Make sure you have a stable internet connection. Your progress will be lost if you exit the quiz midway.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div className={styles.instructionsActions} style={{ textAlign: 'center', marginTop: '30px' }}>
+          <button className={styles.secondaryBtn} onClick={() => setScreen('tiles')} style={{ marginRight: '15px' }}>
+            ← Back to Tournaments
+          </button>
+          <button className={styles.primaryBtn} onClick={handleStartQuiz} style={{ fontSize: '18px', padding: '12px 30px' }}>
+            🚀 Start Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+
   if (screen === 'quiz') return (
     <div className={styles.page}>
       <div className={styles.container}>
         <div className={styles.playHeader}>
           <div className={styles.playTitleBlock}>
-            <div className={styles.tournamentTitle}>{activeEvent.tournamentTitle}</div>
-            <div className={styles.roundTitle}>{activeEvent.roundTitle}</div>
+            <div className={styles.tournamentTitle}>
+              🏆 {activeEvent.tournamentTitle}
+            </div>
+            <div className={styles.roundTitle}>
+              📋 {activeEvent.roundTitle}
+            </div>
+            <div className={styles.modeInfo}>
+              Mode: <strong>{activeEvent.mode === 'individual' ? 'Individual Quiz' : 'Townhall Q&A'}</strong>
+            </div>
           </div>
           <div className={styles.playHeaderRight}>
              <div className={styles.progressPill}>Q {questionIndex + 1} / {questions.length}</div>
              <div className={styles.timerPill}>
-               {activeEvent.mode === 'individual' 
+               ⏱️ {activeEvent.mode === 'individual' 
                  ? formatDuration(activeEvent.endAtMs - nowMs) 
                  : formatDuration(townhallTimerEnds - nowMs)}
              </div>
-             <div className={styles.scorePill}>Score: {score}</div>
-             <button className={styles.secondaryBtn} onClick={() => alert('Replay media (dummy)')}>Replay Audio/Video</button>
-             <button className={styles.dangerBtn} onClick={() => setExitWarnOpen(true)}>Exit</button>
+             <div className={styles.scorePill}>🎯 Score: {score}</div>
+             <button className={styles.secondaryBtn} onClick={handleReplayMedia} disabled={mediaReplaying}>
+               {mediaReplaying ? 'Replaying...' : '🔄 Replay Audio/Video'}
+             </button>
+             <button className={styles.dangerBtn} onClick={() => setExitWarnOpen(true)}>🚪 Exit</button>
           </div>
         </div>
 
         {questionIndex === 0 && <div className={styles.instructions}>{activeEvent.instructions}</div>}
-        <div className={styles.instructions} style={{ marginTop: 10 }}>
-          Scoring: {questions?.[questionIndex]?.scoringRule || activeEvent.scoringRule}
+        
+        {/* One-shot flow total questions display */}
+        {quizFlowType === 'one-shot' && questionIndex === 0 && (
+          <div className={styles.instructions} style={{ backgroundColor: '#f0f8ff', borderColor: '#0066cc' }}>
+            <strong>Total Questions:</strong> {questions.length} questions in this quiz
+          </div>
+        )}
+        
+        {/* Enhanced scoring rules display */}
+        <div className={styles.scoringInfo} style={{ marginTop: 10, backgroundColor: '#fff9e6', border: '1px solid #ffd700', borderRadius: '8px', padding: '12px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '18px' }}>📊</span>
+            <div>
+              <strong>Current Question Scoring:</strong> {questions?.[questionIndex]?.scoringRule || activeEvent.scoringRule}
+              {activeEvent.mode === 'individual' && (
+                <div style={{ fontSize: '12px', color: '#666', marginTop: '4px' }}>
+                  Total Possible Score: {questions.length * 10} points
+                </div>
+              )}
+            </div>
+          </div>
         </div>
 
         <div className={styles.questionCard}>
@@ -339,10 +551,13 @@ export default function Play() {
         <div className={styles.exitOverlay}>
           <div className={styles.exitModal}>
             <h2 className={styles.exitTitle}>Exit Quiz?</h2>
-            <p className={styles.exitBody}>Your progress will be lost if you exit mid-way.</p>
+            <p className={styles.exitBody}>Are you sure you want to exit? Your progress will be lost if you exit mid-way.</p>
+            <div className={styles.exitWarning}>
+              <strong>Warning:</strong> You will lose all your progress and cannot rejoin this quiz session.
+            </div>
             <div className={styles.exitActions}>
-              <button className={styles.dangerBtn} onClick={() => setScreen('tiles')}>Exit Anyway</button>
-              <button className={styles.secondaryBtn} onClick={() => setExitWarnOpen(false)}>Stay</button>
+              <button className={styles.dangerBtn} onClick={exitQuiz}>Exit Anyway</button>
+              <button className={styles.secondaryBtn} onClick={() => setExitWarnOpen(false)}>Stay & Continue</button>
             </div>
           </div>
         </div>

@@ -8,6 +8,9 @@ export default function Team() {
     const roundId = location.state?.roundId;
 
     const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
+    const isDev = Boolean(import.meta?.env?.DEV)
+        || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
+    const apiRoot = isDev ? '/api' : `${baseUrl}/api`;
     const [participants, setParticipants] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [loadError, setLoadError] = useState(null);
@@ -35,11 +38,12 @@ export default function Team() {
             setIsLoading(true);
             setLoadError(null);
             try {
-                const url = `${baseUrl}/api/quiz_standardization/participate/all/`;
+                const url = `${apiRoot}/quiz_standardization/participate/all/`;
                 const res = await fetch(url, {
                     method: 'GET',
                     headers: { Accept: 'application/json' },
                 });
+
                 const resp = await res.json().catch(() => null);
                 if (!res.ok) {
                     const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
@@ -74,7 +78,7 @@ export default function Team() {
 
         load();
         return () => { cancelled = true; };
-    }, [baseUrl]);
+    }, [apiRoot]);
 
     // Get unique values for dropdowns
     const organizations = useMemo(() => [...new Set(participants.map(p => p.organization).filter(Boolean))], [participants]);

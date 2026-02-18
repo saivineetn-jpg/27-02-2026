@@ -22,11 +22,14 @@ export default function TournamentSetup({ draftMode = false }) {
     const hasRestoredSetupRef = useRef(false);
 
     const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
+    const isDev = Boolean(import.meta?.env?.DEV)
+        || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
+    const apiRoot = isDev ? '/api' : `${baseUrl}/api`;
 
     const fetchGamesForRound = async (roundId) => {
         if (!roundId) return;
 
-        const url = `${baseUrl}/api/quiz_standardization/game_master/games/`;
+        const url = `${apiRoot}/quiz_standardization/game_master/games/`;
         setGamesLoadingByRound(prev => ({ ...prev, [roundId]: true }));
         setGamesErrorByRound(prev => ({ ...prev, [roundId]: null }));
 
@@ -687,7 +690,7 @@ export default function TournamentSetup({ draftMode = false }) {
             }),
         };
 
-        const url = `${baseUrl}/api/quiz_standardization/league/create-full-tournament/`;
+        const url = `${apiRoot}/quiz_standardization/league/create-full-tournament/`;
 
         try {
             setIsSubmitting(true);
@@ -1019,6 +1022,20 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                         })}
                                                                     </select>
 
+                                                                    {(round?.gameSetup?.config?.id_game ?? '') !== '' && (
+                                                                        <div style={{ marginTop: '12px' }}>
+                                                                            <label className={styles.label}><i className="fas fa-users me-2"></i>Choose Type</label>
+                                                                            <select
+                                                                                className={styles.input}
+                                                                                value={teamFormation}
+                                                                                onChange={(e) => setTeamFormation(e.target.value)}
+                                                                            >
+                                                                                <option value="individual">Individual</option>
+                                                                                <option value="team">Townhall</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    )}
+
                                                                     {gamesErrorByRound?.[round.id] && (
                                                                         <div className="text-danger small" style={{ marginTop: '6px' }}>
                                                                             {gamesErrorByRound[round.id]}
@@ -1199,6 +1216,20 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                             );
                                                                         })}
                                                                     </select>
+
+                                                                    {(round?.gameSetup?.config?.id_game ?? '') !== '' && (
+                                                                        <div style={{ marginTop: '12px' }}>
+                                                                            <label className={styles.label}><i className="fas fa-users me-2"></i>Choose Type</label>
+                                                                            <select
+                                                                                className={styles.input}
+                                                                                value={teamFormation}
+                                                                                onChange={(e) => setTeamFormation(e.target.value)}
+                                                                            >
+                                                                                <option value="individual">Individual</option>
+                                                                                <option value="team">Townhall</option>
+                                                                            </select>
+                                                                        </div>
+                                                                    )}
 
                                                                     {gamesErrorByRound?.[round.id] && (
                                                                         <div className="text-danger small" style={{ marginTop: '6px' }}>

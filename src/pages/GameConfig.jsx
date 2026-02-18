@@ -6,6 +6,9 @@ export default function GameConfig({ roundData, orgId, onBack, onSave }) {
     const isTownhall = roundData?.gameSetup?.subType === 'townhall';
 
     const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
+    const isDev = Boolean(import.meta?.env?.DEV)
+        || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
+    const apiRoot = isDev ? '/api' : `${baseUrl}/api`;
 
     const [isGenerating, setIsGenerating] = useState(false);
     const [generateError, setGenerateError] = useState(null);
@@ -64,7 +67,7 @@ export default function GameConfig({ roundData, orgId, onBack, onSave }) {
         setGenerateError(null);
         setConfirmError(null);
 
-        const url = `${baseUrl}/api/quiz_standardization/league/setup-game-round/`;
+        const url = `${apiRoot}/quiz_standardization/league/setup-game-round/`;
         const roundId = roundData?.id;
 
         const payload = {
@@ -128,7 +131,7 @@ export default function GameConfig({ roundData, orgId, onBack, onSave }) {
         if (isConfirming) return;
         setConfirmError(null);
 
-        const url = `${baseUrl}/api/quiz_standardization/league/confirm-selection/`;
+        const url = `${apiRoot}/quiz_standardization/league/confirm-selection/`;
         const roundId = roundData?.id;
         const questionIds = (previewQuestions || [])
             .map((q) => Number.parseInt(q?.id, 10))
