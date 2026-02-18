@@ -2,9 +2,9 @@ function resolveUrl(path) {
   if (typeof path !== 'string' || !path) return path
   if (/^https?:\/\//i.test(path)) return path
 
-  const baseUrl = import.meta.env.VITE_BACKEND_URL
+  const baseUrl = import.meta.env.VITE_SORTONYM_BACKEND_URL
   if (!baseUrl) {
-    throw new Error('VITE_BACKEND_URL is required (example: http://platform-poc.zdotapps.in)')
+    throw new Error('VITE_SORTONYM_BACKEND_URL is required (example: http://dev-sortonym.zdotapps.in)')
   }
 
   return new URL(path, baseUrl).toString()

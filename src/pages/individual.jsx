@@ -7,7 +7,7 @@ export default function Individual() {
     const location = useLocation();
     const roundId = location.state?.roundId;
 
-    const baseUrl = useMemo(() => (import.meta?.env?.VITE_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
+    const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
     const [participants, setParticipants] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
     const [loadError, setLoadError] = useState(null);
