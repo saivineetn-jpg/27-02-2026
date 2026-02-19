@@ -10,8 +10,8 @@ const bulls_bearsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.c
 const hangmanImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/hangman.jpg";
 const crosswordImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/crossword.jpg";
 const yell_spellImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/yell_spell.jpg";
-const tambolaImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/tambola.jpg";
-const word_searchImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Word_search.jpg";
+// const tambolaImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/tambola.jpg";
+// const word_searchImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Word_search.jpg";
 
 
 
@@ -77,18 +77,18 @@ const WordGames = () => {
       description: 'Play the Yell and Spell game',
       image: yell_spellImg,
       link: '#'
-    },
-        {
-      name: 'Tambola',
-      description: 'Play the Tambola game',
-      image: tambolaImg,
-      link: '#'
-    },    {
-      name: 'Word Search',
-      description: 'Play the Word Search game',
-      image: word_searchImg,
-      link: '#'
     }
+    //     {
+    //   name: 'Tambola',
+    //   description: 'Play the Tambola game',
+    //   image: tambolaImg,
+    //   link: '#'
+    // },    {
+    //   name: 'Word Search',
+    //   description: 'Play the Word Search game',
+    //   image: word_searchImg,
+    //   link: '#'
+    // }
   ];
 
   const handleWordGameClick = (wordGame) => {
@@ -117,7 +117,7 @@ const WordGames = () => {
 
   return (
     <div className={styles.categoryPageContainer}>
-      <div className={styles.header}>
+      <div className={styles.headerline}>
         <h1 className={styles.title}>Word Games</h1>
         <p className={styles.subtitle}>Challenge your vocabulary and language skills</p>
       </div>
@@ -133,12 +133,12 @@ const WordGames = () => {
 
       <div className={styles.gamesGrid}>
         {wordGames.map((wordGame) => (
-          <div key={wordGame.name} className={styles.gameCard}>
-            <img src={wordGame.image} alt={wordGame.name} className={styles.gameImage} />
-            <h3 className={styles.gameTitle}>{wordGame.name}</h3>
-            <p className={styles.gameDescription}>{wordGame.description}</p>
+          <div key={wordGame.name} className={styles.gamecard}>
+            <img src={wordGame.image} alt={wordGame.name} className={styles.GameImage} />
+            <h3 className={styles.gametitle}>{wordGame.name}</h3>
+            <p className={styles.gamedescription}>{wordGame.description}</p>
             <button
-              className={styles.gameButton}
+              className={styles.gamebutton}
               onClick={() => handleWordGameClick(wordGame)}
             >
               Explore

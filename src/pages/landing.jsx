@@ -22,6 +22,20 @@ const MobileAppTimeline = () => {
 
   return (
     <div className={styles.mobileTimelineWrapper}>
+      <div className={styles.timelineTop}>
+        <div className={styles.timelineStatusBar}>
+          <span className={styles.timelineTime}>10:42</span>
+          <span className={styles.timelineStatusRight}>📶  📡  🔋</span>
+        </div>
+        <div className={styles.timelineAppHeader}>
+          <span className={styles.timelineAppTitle}>LifeCykul</span>
+          <span className={styles.timelineAppIcons}>🔔</span>
+        </div>
+        <div className={styles.timelineTabs}>
+          <button type="button" className={`${styles.timelineTab} ${styles.timelineTabActive}`}>Following</button>
+          <button type="button" className={styles.timelineTab}>My Activities</button>
+        </div>
+      </div>
       <div className={styles.scrollWindow}>
         <div className={styles.scrollTrack}>
           {feedItems.map((post, index) => (
@@ -78,39 +92,25 @@ export default function Home() {
   return (
     <div className={styles.pageBackground}>
       <div className={styles.masterGrid}>
-        <aside className={styles.leftSide}>
-          <MobileAppTimeline />
-        </aside>
         <main className={styles.rightContent}>
           {/* Hero Section - Full Width */}
           <section className={styles.heroSection}>
             <div className={styles.heroOverlay}></div>
+            <div className={styles.heroTimeline}>
+              <MobileAppTimeline />
+            </div>
             <div className={styles.heroContainer}>
               {/* <div className={styles.heroBadge}>Welcome to LifeCykul</div> */}
               <h1 className={styles.heroTitle}>
                 Employee Engagement.  Reimagined!
               </h1>
-              <p className={styles.heroSubtitle}>
-                Connecting <span className={styles.heroHighlight}>Employees</span> 
-                <span className={styles.heroHighlight}></span> through
-                <br />
-                100+ Activities Millions of Engagements
-              </p>
-              <div className={styles.heroStats}>
-                <div className={styles.heroStat}>
-                  <span className={styles.statNumber}>100+</span>
-                  <span className={styles.statLabel}>Activities</span>
-                </div>
-                <div className={styles.heroStatDivider}></div>
-                <div className={styles.heroStat}>
-                  <span className={styles.statNumber}>30+</span>
-                  <span className={styles.statLabel}>Categories</span>
-                </div>
-                <div className={styles.heroStatDivider}></div>
-                <div className={styles.heroStat}>
-                  <span className={styles.statNumber}>10k+</span>
-                  <span className={styles.statLabel}>Happy Users</span>
-                </div>
+              <div className={styles.heroMessage}>
+                <p className={styles.heroMessageLine}>
+                  Hundreds of organizations are benefiting from this already.
+                </p>
+                <p className={styles.heroMessageLine}>
+                  You too can engage your employees through an exciting range of activities.
+                </p>
               </div>
               <button className={styles.heroBtn} onClick={handleStart}>
                 Get Started Now
@@ -119,7 +119,6 @@ export default function Home() {
             </div>
           </section>
 
-      
           {/* Engagement Section - Alternating Layout */}
           <section className={styles.engagementSection}>
             <div className={styles.sectionContainer}>
