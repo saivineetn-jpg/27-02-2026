@@ -29,6 +29,7 @@ import Explore from './pages/Explore';
 import WordGames from './pages/WordGames';
 import OrganisationSetupModal from './components/OrganisationSetupModal';
 import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
+import About from './pages/About';
 
 import './App.css';
 
@@ -206,6 +207,17 @@ function App() {
             </>
           }
         />
+        <Route
+  path="/about"
+  element={
+    <>
+      <Header />
+      <About />
+      <Footer />
+    </>
+  }
+/>
+
 
         <Route
           path="/contact"

@@ -523,9 +523,18 @@
   .digitalImageWrapper {
     height: 280px;
   }
+
+  .digitalImage {
+    width: 100%;
+    max-width: 100%;
+  }
 }
 
 @media (max-width: 640px) {
+  .masterGrid {
+    padding: 95px 12px 0 12px;
+  }
+
   .heroSection {
     min-height: 500px;
   }
@@ -571,5 +580,10 @@
 
   .digitalImageWrapper {
     height: 240px;
+  }
+
+  .digitalImage {
+    width: 100%;
+    max-width: 100%;
   }
 }

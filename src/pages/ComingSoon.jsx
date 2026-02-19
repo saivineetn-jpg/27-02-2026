@@ -35,12 +35,13 @@ const ComingSoon = () => {
 
         <p className={styles.featureName}>{formattedFeatureName}</p>
 
-        <button
-          className={styles.backButton}
-          onClick={() => navigate(-1)}
-        >
-          ← Back to Categories
-        </button>
+  <button
+  className={styles.backButton}
+  onClick={() => navigate(-1)}
+>
+  <span className={styles.arrow}>←</span> Back to Categories
+</button>
+
       </div>
     </section>
   );

@@ -29,6 +29,10 @@ export default function Footer() {
         <div className={styles.linksCol}>
           <h4></h4>
           {/* <a href="/">Home</a> */}
+           <a href="#">Request a Demo</a>
+            <a href="#">Case Studies</a>
+            <a href="#">Pricing</a>
+            <a href="#">About Us</a>
           <a href="/contact">Contact</a>
         </div>
       </div>
