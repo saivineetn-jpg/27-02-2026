@@ -677,6 +677,16 @@ export default function TournamentSetup({ draftMode = false }) {
                 const participants = r?.participants?.type === 'individual' ? getRoundParticipantsForApi(r) : [];
                 const teams = r?.participants?.type === 'team' ? getRoundTeamsForApi(r) : [];
 
+                const savedConfig = r?.gameSetup?.config || {};
+                const savedPreviewQuestions = Array.isArray(savedConfig?.previewQuestions) ? savedConfig.previewQuestions : [];
+                const question_ids = savedPreviewQuestions
+                    .map((q) => Number.parseInt(q?.id, 10))
+                    .filter((id) => Number.isFinite(id));
+
+                const total_quiz_time = Number.parseInt(savedConfig?.totalTime, 10);
+                const ques_time = Number.parseInt(savedConfig?.timePerQuestion, 10);
+                const diff_order = (savedConfig?.diffOrder || '').toString().toLowerCase() === 'yes' ? 1 : 0;
+
                 return {
                     round_number: idx + 1,
                     round_name: r?.name,
@@ -686,6 +696,16 @@ export default function TournamentSetup({ draftMode = false }) {
                     ...(Array.isArray(teams) && teams.length > 0 ? { teams } : {}),
                     schedule,
                     reminders: reminderPayload,
+                    ...(Array.isArray(question_ids) && question_ids.length > 0
+                        ? {
+                            questions: {
+                                question_ids,
+                                ...(Number.isFinite(total_quiz_time) ? { total_quiz_time } : {}),
+                                ...(Number.isFinite(ques_time) ? { ques_time } : {}),
+                                diff_order,
+                            },
+                        }
+                        : {}),
                 };
             }),
         };
@@ -727,6 +747,39 @@ export default function TournamentSetup({ draftMode = false }) {
                     resp?.detail ||
                     (rawText ? rawText : `Request failed (${res.status})`);
                 throw new Error(`Request failed (${res.status}): ${msg}`);
+            }
+
+            try {
+                localStorage.setItem('last_created_tournament_response', JSON.stringify(resp));
+            } catch {
+                // ignore storage failures
+            }
+
+            try {
+                const createdRounds =
+                    (Array.isArray(resp?.rounds) && resp.rounds) ||
+                    (Array.isArray(resp?.data?.rounds) && resp.data.rounds) ||
+                    (Array.isArray(resp?.tournament?.rounds) && resp.tournament.rounds) ||
+                    [];
+
+                if (Array.isArray(createdRounds) && createdRounds.length > 0) {
+                    setRounds((prev) => {
+                        const next = Array.isArray(prev) ? [...prev] : [];
+                        return next.map((r, idx) => {
+                            const roundNumber = idx + 1;
+                            const match = createdRounds.find((cr) => Number(cr?.round_number) === roundNumber) || createdRounds[idx];
+                            const id_tround = match?.id_tround ?? match?.round_id ?? match?.id_round ?? null;
+                            if (!id_tround) return r;
+                            return {
+                                ...r,
+                                id_tround,
+                                round_number: match?.round_number ?? roundNumber,
+                            };
+                        });
+                    });
+                }
+            } catch {
+                // ignore mapping failures
             }
 
             if (draftMode) {
@@ -1031,7 +1084,7 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                                 onChange={(e) => setTeamFormation(e.target.value)}
                                                                             >
                                                                                 <option value="individual">Individual</option>
-                                                                                <option value="team">Townhall</option>
+                                                                                <option value="team">Team</option>
                                                                             </select>
                                                                         </div>
                                                                     )}
@@ -1170,7 +1223,7 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                 <label className={styles.label}>Choose Type</label>
                                                                 <select
                                                                     className={styles.input}
-                                                                    defaultValue=""
+                                                                    value={round?.participants?.type || 'individual'}
                                                                     onChange={(e) => {
                                                                         const type = e.target.value;
                                                                         if (type === 'individual') {
@@ -1188,7 +1241,6 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                         }
                                                                     }}
                                                                 >
-                                                                    <option value="" disabled>Choose Type</option>
                                                                     <option value="individual">Individual</option>
                                                                     <option value="team">Team</option>
                                                                 </select>

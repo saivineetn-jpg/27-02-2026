@@ -190,24 +190,25 @@ export default function QuestionBank() {
         }
 
         const payload = {
-            id_grestype: responseTypeToId[formData.responseType] ?? 1,
+            id_grestype: Number.parseInt(responseTypeToId[formData.responseType] ?? 1, 10),
             id_glevel: 2,
             id_exptype: 1,
             id_respcat: 1,
-            question_text: formData.question,
+            question_text: (formData.question || '').toString(),
             media_file: null,
             eligible_marks: 5,
             option1: trimmedOptions[0] || '',
             option2: trimmedOptions[1] || '',
-            option3: trimmedOptions[2] || null,
-            option4: trimmedOptions[3] || null,
-            option5: trimmedOptions[4] || null,
-            noof_option: noof_option || 4,
-            right_answer_index,
+            option3: trimmedOptions[2] || '',
+            option4: trimmedOptions[3] || '',
+            option5: trimmedOptions[4] || '',
+            noof_option: Number.parseInt(noof_option, 10),
+            right_answer_index: Number.parseInt(right_answer_index, 10),
             topic: Number.isFinite(Number.parseInt(formData.topic, 10)) ? Number.parseInt(formData.topic, 10) : 1,
-            hints: formData.hintText || null,
+            hints: formData.hintText ? String(formData.hintText) : '',
             is_applicable: '1',
-            is_deleted: 0,
+            is_deleted: '0',
+            is_delete: '0',
         };
 
         const url = editId
@@ -216,6 +217,12 @@ export default function QuestionBank() {
 
         try {
             setIsSaving(true);
+            try {
+                console.log('[create-question] url:', url);
+                console.log('[create-question] payload:', payload);
+                console.log('[create-question] payload(json):', JSON.stringify(payload));
+            } catch {
+            }
             const res = await fetch(url, {
                 method: editId ? 'PUT' : 'POST',
                 headers: {
@@ -225,9 +232,25 @@ export default function QuestionBank() {
                 body: JSON.stringify(payload),
             });
 
-            const resp = await res.json().catch(() => null);
+            const rawText = await res.text().catch(() => '');
+            const resp = (() => {
+                if (!rawText) return null;
+                try {
+                    return JSON.parse(rawText);
+                } catch {
+                    return { message: rawText };
+                }
+            })();
+
+            try {
+                console.log('[create-question] status:', res.status);
+                console.log('[create-question] response:', resp);
+                console.log('[create-question] response(json):', JSON.stringify(resp));
+                if (!res.ok) console.log('[create-question] rawText:', rawText);
+            } catch {
+            }
             if (!res.ok) {
-                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                const msg = resp?.error || resp?.message || resp?.detail || `Request failed (${res.status})`;
                 throw new Error(msg);
             }
 

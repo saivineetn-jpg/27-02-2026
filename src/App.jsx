@@ -140,7 +140,7 @@ function App() {
     return userRole === 'player' ? 'play' : 'analytics';
   }, [userRole]);
 
-  // Navigation handlers
+   // Navigation handlers
   const handleGetStarted = () => navigate('/login');
   const handleLogin = () => navigate('/login');
   const handleSignup = () => navigate('/login');
@@ -162,12 +162,13 @@ function App() {
 
   const handleLoginSuccess = (user) => {
     const nextRole = user?.role || '';
+    const apiUser = user?.user || user || {};
     setUserRole(nextRole);
 
     setRegistrationData({
       admin: {
-        name: user?.name || user?.email?.split('@')?.[0] || 'Admin',
-        email: user?.email || ''
+        name: apiUser?.name || apiUser?.email?.split('@')?.[0] || 'Admin',
+        email: apiUser?.email || ''
       },
       organisationName: '',
       organisationLogo: null,
@@ -350,7 +351,7 @@ function App() {
         />
 
         {/* Dashboard Routes */}
-        <Route
+         <Route
           path="/dashboard"
           element={
             <TournamentDashboard

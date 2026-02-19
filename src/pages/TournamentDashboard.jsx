@@ -59,6 +59,10 @@ export default function TournamentDashboard({
             setActiveMenu('play');
             return;
         }
+        if (child === 'app-settings' || child === 'app-settings-admin' || child === 'app-settings-player') {
+            setActiveMenu('App Settings');
+            return;
+        }
 
         // Default fallback
         setActiveMenu(userRole === 'player' ? 'play' : 'organisation');
@@ -162,7 +166,34 @@ export default function TournamentDashboard({
                     icon: 'fas fa-bell',
                     action: () => {},
                     status: 'disabled'
-                }
+                },  {
+    id: 'App Settings',
+    label: 'App Settings',
+    icon: 'fas fa-cog',
+    status: 'active',
+    children: [
+        {
+            id: 'general-settings',
+            label: 'League Tile',
+            icon: 'fas fa-trophy',
+            action: () => navigate('/dashboard/app-settings'),
+            status: 'active'
+        },
+        {
+            id: 'role-settings',
+            label: 'App Tile',
+            icon: 'fas fa-cube',
+            action: () => navigate(
+                userRole === 'admin'
+                    ? '/dashboard/app-settings-admin'
+                    : '/dashboard/app-settings-player'
+            ),
+            status: 'active'
+        }
+    ]
+}
+
+                  
             ];
 
     const effectiveMenuItems = userRole === 'player' ? [] : menuItems;

@@ -4,15 +4,13 @@ import '../styles/Login.css'
 
 export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
     const [mobile, setMobile] = useState('')
+
     const [isLoading, setIsLoading] = useState(false)
     const [error, setError] = useState('')
     const location = useLocation()
 
     useEffect(() => {
-        const params = new URLSearchParams(location.search || '')
-        const type = (params.get('type') || '').toLowerCase()
-        if (type === 'admin') setMobile('9999999991')
-        if (type === 'player') setMobile('8888888881')
+        setMobile('')
     }, [location.search])
 
     const handleSubmit = async (e) => {
@@ -21,37 +19,30 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
         setIsLoading(true)
 
         try {
-            // const resp = await fetch('http://platform-poc.zdotapps.in/quiz_standardization/api/accounts/login/', {
-            //     method: 'POST',
-            //     headers: {
-            //         'Content-Type': 'application/json',
-            //     },
-            //     body: JSON.stringify({
-            //         mobile: (mobile || '').trim(),
-            //         whichapp: '1',
-            //     }),
-            // })
-
-            // const data = await resp.json().catch(() => null)
-
-            // if (!resp.ok) {
-            //     const message = (data && (data.message || data.detail)) || 'Login failed'
-            //     throw new Error(message)
-            // }
-
-            // if (!data || data.status !== 'success') {
-            //     const message = (data && data.message) || 'Login failed'
-            //     throw new Error(message)
-            // }
-
             const trimmedMobile = (mobile || '').trim()
-            const isPlayerLogin = trimmedMobile === '8888888881'
-            const data = {
-                status: 'success',
-                role_id: isPlayerLogin ? 2 : 1,
-                role_name: isPlayerLogin ? 'player' : 'admin',
-                token: { access: 'mock-access-token', refresh: 'mock-refresh-token' },
-                phone: trimmedMobile,
+            if (!trimmedMobile) throw new Error('Please enter mobile number')
+
+            const resp = await fetch('/api/quiz_standardization/accounts/login/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    mobile: trimmedMobile,
+                    whichapp: '1',
+                }),
+            })
+
+            const data = await resp.json().catch(() => null)
+
+            if (!resp.ok) {
+                const message = (data && (data.message || data.detail)) || 'Login failed'
+                throw new Error(message)
+            }
+
+            if (!data || data.status !== 'success') {
+                const message = (data && data.message) || 'Login failed'
+                throw new Error(message)
             }
 
             const access = data?.token?.access
@@ -59,7 +50,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
             const roleIdRaw = data?.role_id
             const roleId = Number(roleIdRaw)
             const roleName = (data?.role_name || '').toString().trim().toLowerCase()
-            const role = roleId === 2 || roleName === 'player' ? 'player' : 'admin'
+            const role = roleId === 2 || roleName === 'player' || roleName === 'user' ? 'player' : 'admin'
 
             try {
                 if (access) localStorage.setItem('accessToken', access)
@@ -87,7 +78,7 @@ export default function Login({ onLoginSuccess, onBackToHome, onGoToSignup }) {
 
     return (
         <div className="login-page-wrapper">
-            <div className="logincard-container">
+            <div className="login-card-container">
                 <div className="row g-0 h-100">
                     {/* Left Side - Branding */}
                     <div className="col-lg-5 login-branding-side p-4 d-none d-lg-flex flex-column justify-content-end text-white">

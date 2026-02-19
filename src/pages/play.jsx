@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import styles from '../styles/play.module.css';
 
 import WinRecordPanel from './WinRecordPanel';
+import Header from '../components/Header/Header';
 
 /** 
  * UTILS 
@@ -27,6 +28,39 @@ const getEventStatus = (event, nowMs) => {
  */
 export default function Play() {
   const [nowMs, setNowMs] = useState(Date.now());
+
+  const [isPlayerRole] = useState(() => {
+    try {
+      return (localStorage.getItem('userRole') || '').toLowerCase() === 'player';
+    } catch {
+      return false;
+    }
+  });
+
+  const [playerInitials] = useState(() => {
+    try {
+      const raw = localStorage.getItem('user');
+      const user = raw ? JSON.parse(raw) : null;
+      const name = (user?.name || user?.email || '').toString().trim();
+      if (!name) return 'AU';
+      const parts = name.split(/\s+/).filter(Boolean);
+      const initials = `${(parts[0]?.[0] || '').toUpperCase()}${(parts[1]?.[0] || '').toUpperCase()}`.trim();
+      return initials || (name[0] || 'A').toUpperCase();
+    } catch {
+      return 'AU';
+    }
+  });
+
+  const [tournamentsLoading, setTournamentsLoading] = useState(false);
+  const [tournamentsError, setTournamentsError] = useState('');
+
+  const [questionsLoading, setQuestionsLoading] = useState(false);
+  const [questionsError, setQuestionsError] = useState('');
+  const [lastQuestionsRoundId, setLastQuestionsRoundId] = useState(null);
+
+  const [submitLoading, setSubmitLoading] = useState(false);
+  const [submitError, setSubmitError] = useState('');
+  const [submittedScore, setSubmittedScore] = useState(null);
 
   // Global Timer Ticker
   useEffect(() => {
@@ -77,6 +111,109 @@ export default function Play() {
     }
   ]);
 
+  useEffect(() => {
+    let cancelled = false;
+
+    const loadMyTournaments = async () => {
+      setTournamentsError('');
+      setTournamentsLoading(true);
+
+      try {
+        let user = null;
+        try {
+          user = JSON.parse(localStorage.getItem('user') || 'null');
+        } catch {
+          user = null;
+        }
+
+        const participantId = user?.participant_id;
+        if (!participantId) {
+          throw new Error('Participant not found. Please login as player.');
+        }
+
+        const resp = await fetch('/api/quiz_standardization/participate/my-tournaments/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            participant_id: participantId,
+          }),
+        });
+
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) {
+          const message = (data && (data.message || data.detail)) || 'Failed to load tournaments';
+          throw new Error(message);
+        }
+
+        const tournaments = Array.isArray(data?.tournaments) ? data.tournaments : [];
+        const mappedEvents = tournaments.flatMap((t) => {
+          const rounds = Array.isArray(t?.rounds) ? t.rounds : [];
+          if (!rounds.length) {
+            return [
+              {
+                id: `t-${t?.id_tournament ?? Math.random().toString(16).slice(2)}`,
+                tournamentTitle: t?.tournament_name || 'Tournament',
+                roundTitle: 'Round',
+                mode: 'individual',
+                startAtMs: Date.now() - 60 * 1000,
+                endAtMs: Date.now() + 60 * 60 * 1000,
+                requiresCheckIn: false,
+                requiresRSVP: false,
+                rsvp: 'accepted',
+                checkedIn: true,
+                allowLateEntry: true,
+                isEligible: true,
+                removed: false,
+                instructions: 'Answer all questions. You have one attempt.',
+                scoringRule: '+10 per correct answer',
+              },
+            ];
+          }
+
+          return rounds.map((r) => ({
+            id: `t-${t?.id_tournament}-r-${r?.id_tround}`,
+            tournamentTitle: t?.tournament_name || 'Tournament',
+            roundTitle: r?.round_name ? `Round ${r?.round_number}: ${r.round_name}` : `Round ${r?.round_number || ''}`,
+            mode: 'individual',
+            startAtMs: Date.now() - 60 * 1000,
+            endAtMs: Date.now() + 60 * 60 * 1000,
+            requiresCheckIn: false,
+            requiresRSVP: false,
+            rsvp: 'accepted',
+            checkedIn: true,
+            allowLateEntry: true,
+            isEligible: true,
+            removed: false,
+            instructions: 'Answer all questions. You have one attempt.',
+            scoringRule: '+10 per correct answer',
+            id_tournament: t?.id_tournament,
+            id_tround: r?.id_tround,
+            round_number: r?.round_number,
+          }));
+        });
+
+        if (!cancelled) {
+          setEvents(mappedEvents);
+        }
+      } catch (e) {
+        if (!cancelled) {
+          setTournamentsError(e?.message || 'Failed to load tournaments');
+        }
+      } finally {
+        if (!cancelled) {
+          setTournamentsLoading(false);
+        }
+      }
+    };
+
+    loadMyTournaments();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   // Player Stats
   const [playerStats] = useState({
     totalMatches: 12,
@@ -119,6 +256,7 @@ export default function Play() {
   const [score, setScore] = useState(0);
   const [quizStartedAt, setQuizStartedAt] = useState(null);
   const [quizFlowType, setQuizFlowType] = useState('one-by-one'); // 'one-by-one' or 'one-shot'
+  const [answerSheet, setAnswerSheet] = useState([]);
   
   // Townhall Specifics
   const [townhallTimerEnds, setTownhallTimerEnds] = useState(null);
@@ -135,8 +273,7 @@ export default function Play() {
   const [tournamentExitOpen, setTournamentExitOpen] = useState(false);
   const [tournamentToExit, setTournamentToExit] = useState(null);
 
-  // MOCK QUESTIONS
-  const questions = useMemo(() => {
+  const [questions, setQuestions] = useState(() => {
     return Array.from({ length: 20 }).map((_, idx) => {
       const n = idx + 1
       return {
@@ -147,14 +284,14 @@ export default function Play() {
         scoringRule: '+10 per correct answer'
       }
     })
-  }, []);
+  });
 
   /**
    * LOGIC HANDLERS
    */
 
   // Entry gating (no auth required, just eligibility checks)
-  const tryEnterEvent = (event) => {
+  const tryEnterEvent = async (event) => {
     const status = getEventStatus(event, nowMs);
 
     if (!event.isEligible || event.removed) {
@@ -192,6 +329,65 @@ export default function Play() {
     }
 
     // Pass all checks
+    setQuestionsError('');
+
+    const roundId = event?.id_tround;
+    if (roundId) {
+      setLastQuestionsRoundId(roundId);
+      setQuestionsLoading(true);
+      try {
+        const resp = await fetch('/api/quiz_standardization/participate/round/questions/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            round_id: roundId,
+          }),
+        });
+
+        const data = await resp.json().catch(() => null);
+        try {
+          console.log('[round/questions] round_id:', roundId);
+          console.log('[round/questions] status:', resp.status);
+          console.log('[round/questions] response:', data);
+        } catch {
+        }
+        if (!resp.ok) {
+          const message = (data && (data.message || data.detail)) || 'Failed to load questions';
+          throw new Error(message);
+        }
+
+        const apiQuestions = Array.isArray(data?.questions) ? data.questions : [];
+        const mappedQuestions = apiQuestions.map((q) => {
+          const options = [q?.option1, q?.option2, q?.option3, q?.option4, q?.option5].filter(Boolean);
+          const rightIndex1Based = Number(q?.right_answer_index);
+          const correct = Number.isFinite(rightIndex1Based) ? Math.max(0, rightIndex1Based - 1) : 0;
+          return {
+            id: q?.id_trquestion ?? `q-${Math.random().toString(16).slice(2)}`,
+            text: q?.question_text || '',
+            options,
+            correct,
+            scoringRule: '+10 per correct answer',
+            id_trquestion: q?.id_trquestion,
+          };
+        });
+
+        if (mappedQuestions.length) {
+          setQuestions(mappedQuestions);
+        } else {
+          throw new Error('No questions found for this round');
+        }
+      } catch (e) {
+        setQuestionsError(e?.message || 'Failed to load questions');
+        setGateReason(e?.message || 'Failed to load questions');
+        setGateOpen(true);
+        return;
+      } finally {
+        setQuestionsLoading(false);
+      }
+    }
+
     startQuiz(event);
   };
 
@@ -231,7 +427,25 @@ export default function Play() {
     }
   }, [nowMs, screen, townhallTimerEnds, activeEvent, townhallLocked]);
 
-  const handleNext = () => {
+  const handleNext = async () => {
+    setSubmitError('');
+
+    const currentQuestion = questions?.[questionIndex];
+    const questionId = currentQuestion?.id_trquestion ?? currentQuestion?.id;
+
+    let nextAnswerSheet = Array.isArray(answerSheet) ? [...answerSheet] : [];
+
+    if (questionId !== undefined && questionId !== null && selectedAnswer !== null) {
+      const selectedOption1Based = Number(selectedAnswer) + 1;
+
+      const idx = nextAnswerSheet.findIndex((a) => a?.question_id === questionId);
+      const row = { question_id: questionId, selected_option: selectedOption1Based };
+      if (idx >= 0) nextAnswerSheet[idx] = row;
+      else nextAnswerSheet.push(row);
+
+      setAnswerSheet(nextAnswerSheet);
+    }
+
     // Scoring
     const isCorrect = selectedAnswer === questions[questionIndex].correct;
     const points = activeEvent.mode === 'individual' ? 10 : 5;
@@ -242,7 +456,61 @@ export default function Play() {
       setSelectedAnswer(null);
       if (activeEvent.mode === 'townhall') startTownhallQuestion();
     } else {
-      setScreen('complete');
+      const roundId = activeEvent?.id_tround;
+
+      let user = null;
+      try {
+        user = JSON.parse(localStorage.getItem('user') || 'null');
+      } catch {
+        user = null;
+      }
+      const participantId = user?.participant_id;
+
+      if (!roundId || !participantId) {
+        setSubmittedScore(null);
+        setSubmitError('Missing round or participant. Please login again.');
+        setScreen('complete');
+        return;
+      }
+
+      const startedAt = quizStartedAt || Date.now();
+      const timeTakenSeconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
+
+      setSubmitLoading(true);
+      try {
+        const payload = {
+          round_id: roundId,
+          participant_id: participantId,
+          time_taken: timeTakenSeconds,
+          answers: nextAnswerSheet,
+        };
+
+        const resp = await fetch('/api/quiz_standardization/participate/submit/', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(payload),
+        });
+
+        const data = await resp.json().catch(() => null);
+        if (!resp.ok) {
+          const message = (data && (data.message || data.detail)) || 'Submit failed';
+          throw new Error(message);
+        }
+
+        if (data && typeof data.score !== 'undefined' && data.score !== null) {
+          setSubmittedScore(Number(data.score));
+        } else {
+          setSubmittedScore(null);
+        }
+      } catch (e) {
+        setSubmittedScore(null);
+        setSubmitError(e?.message || 'Submit failed');
+      } finally {
+        setSubmitLoading(false);
+        setScreen('complete');
+      }
     }
   };
 
@@ -280,6 +548,9 @@ export default function Play() {
     setSelectedAnswer(null);
     setScore(0);
     setQuizStartedAt(null);
+    setAnswerSheet([]);
+    setSubmittedScore(null);
+    setSubmitError('');
     setTownhallLocked(false);
     setAdminRevealed(false);
     setMediaReplaying(false);
@@ -297,9 +568,35 @@ export default function Play() {
 
   if (screen === 'tiles') return (
     <div className={styles.page}>
+      {isPlayerRole ? (
+        <Header
+          title="Player Arena"
+          showNewButton={false}
+          showSearch={false}
+          userInitials={playerInitials}
+        />
+      ) : null}
+
       <div style={{ display: 'flex', gap: '20px', maxWidth: '1400px', margin: '0 auto', padding: '20px', alignItems: 'flex-start' }}>
         <div style={{ flex: 1 }}>
           <h1 className={styles.title}>Your Tournaments</h1>
+          {tournamentsLoading ? (
+            <div className={styles.tileDesc} style={{ marginBottom: 10 }}>Loading tournaments...</div>
+          ) : null}
+          {tournamentsError ? (
+            <div className={styles.tileDesc} style={{ marginBottom: 10, color: 'crimson' }}>{tournamentsError}</div>
+          ) : null}
+          {questionsLoading ? (
+            <div className={styles.tileDesc} style={{ marginBottom: 10 }}>Loading questions...</div>
+          ) : null}
+          {questionsError ? (
+            <div className={styles.tileDesc} style={{ marginBottom: 10, color: 'crimson' }}>{questionsError}</div>
+          ) : null}
+          {lastQuestionsRoundId ? (
+            <div className={styles.tileDesc} style={{ marginBottom: 10 }}>
+              Round Id: {lastQuestionsRoundId}
+            </div>
+          ) : null}
           <div className={styles.grid}>
             {events.map(ev => {
               const status = getEventStatus(ev, nowMs);
@@ -381,6 +678,15 @@ export default function Play() {
 
   if (screen === 'instructions') return (
     <div className={styles.page}>
+      {isPlayerRole ? (
+        <Header
+          title="Player Arena"
+          showNewButton={false}
+          showSearch={false}
+          userInitials={playerInitials}
+        />
+      ) : null}
+
       <div className={styles.container} style={{ maxWidth: '800px', margin: '0 auto', padding: '40px 20px' }}>
         <div className={styles.instructionsHeader}>
           <h1 className={styles.tournamentTitle} style={{ textAlign: 'center', marginBottom: '10px' }}>
@@ -461,6 +767,15 @@ export default function Play() {
 
   if (screen === 'quiz') return (
     <div className={styles.page}>
+      {isPlayerRole ? (
+        <Header
+          title="Player Arena"
+          showNewButton={false}
+          showSearch={false}
+          userInitials={playerInitials}
+        />
+      ) : null}
+
       <div className={styles.container}>
         <div className={styles.playHeader}>
           <div className={styles.playTitleBlock}>
@@ -533,8 +848,8 @@ export default function Play() {
                {activeEvent.mode === 'townhall' && (
                  <button className={styles.secondaryBtn} onClick={() => setAdminRevealed(true)}>Show Answer (Admin)</button>
                )}
-               <button className={styles.primaryBtn} disabled={selectedAnswer === null} onClick={handleNext}>
-                 {activeEvent.mode === 'townhall' ? 'Submit Reply' : 'Next Question'}
+               <button className={styles.primaryBtn} disabled={selectedAnswer === null || submitLoading} onClick={handleNext}>
+                 {submitLoading ? 'Submitting...' : (activeEvent.mode === 'townhall' ? 'Submit Reply' : 'Next Question')}
                </button>
             </div>
 
@@ -567,6 +882,15 @@ export default function Play() {
 
   if (screen === 'complete') return (
     <div className={styles.page}>
+      {isPlayerRole ? (
+        <Header
+          title="Player Arena"
+          showNewButton={false}
+          showSearch={false}
+          userInitials={playerInitials}
+        />
+      ) : null}
+
       <div className={styles.container} style={{ textAlign: 'center', paddingTop: 100 }}>
         <div className={styles.completion}>
           <h1 className={styles.completionTitle}>
@@ -575,10 +899,17 @@ export default function Play() {
           <p className={styles.completionSub}>
             {activeEvent.mode === 'individual' ? 'Your performance was:' : 'Your response has been recorded.'}
           </p>
+          {submitLoading ? (
+            <div className={styles.tileDesc} style={{ marginTop: 10 }}>Submitting your answers...</div>
+          ) : null}
+          {submitError ? (
+            <div className={styles.tileDesc} style={{ marginTop: 10, color: 'crimson' }}>{submitError}</div>
+          ) : null}
+
           {activeEvent.mode === 'individual' && (
             <>
-              <div className={styles.scoreBig}>{score}</div>
-              <div className={styles.adjective}>{score >= 20 ? 'EXCELLENT' : 'GOOD JOB'}</div>
+              <div className={styles.scoreBig}>{submittedScore !== null ? submittedScore : score}</div>
+              <div className={styles.adjective}>{(submittedScore !== null ? submittedScore : score) >= 20 ? 'EXCELLENT' : 'GOOD JOB'}</div>
             </>
           )}
           <div style={{marginTop: 30}}>

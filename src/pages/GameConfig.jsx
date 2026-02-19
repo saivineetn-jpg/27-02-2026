@@ -68,7 +68,7 @@ export default function GameConfig({ roundData, orgId, onBack, onSave }) {
         setConfirmError(null);
 
         const url = `${apiRoot}/quiz_standardization/league/setup-game-round/`;
-        const roundId = roundData?.id;
+        const roundId = roundData?.id_tround ?? roundData?.round_id ?? roundData?.id_round ?? roundData?.id;
 
         const payload = {
             id_org: Number.isFinite(Number.parseInt(orgId, 10)) ? Number.parseInt(orgId, 10) : 1,
@@ -132,7 +132,7 @@ export default function GameConfig({ roundData, orgId, onBack, onSave }) {
         setConfirmError(null);
 
         const url = `${apiRoot}/quiz_standardization/league/confirm-selection/`;
-        const roundId = roundData?.id;
+        const roundId = roundData?.id_tround ?? roundData?.round_id ?? roundData?.id_round ?? roundData?.id;
         const questionIds = (previewQuestions || [])
             .map((q) => Number.parseInt(q?.id, 10))
             .filter((id) => Number.isFinite(id));
