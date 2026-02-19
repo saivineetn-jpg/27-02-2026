@@ -110,8 +110,8 @@ const ResultPage = () => {
         };
     }, []);
 
-    const handlePlayAgain = () => navigate('/Sortonym-Gamepage');
-    const handleExit = () => navigate('/Sortonym-home');
+    const handlePlayAgain = () => navigate('/wordgames/Sortonymgame');
+    const handleExit = () => navigate('/wordgames/Sortonymhome');
     const handleShare = async () => {
         const text = `I scored ${score.toFixed(1)}/20 in the Sortonym Challenge! 🎯`;
 

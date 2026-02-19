@@ -1,199 +1,284 @@
 import React from 'react';
+import { Trophy, Star, Clock, Target, Zap, Home, RotateCcw } from 'lucide-react';
+import { motion } from 'framer-motion';
 import '../../bullsbears/assets/style/style.css';
+
 const BullAndBearsResultPage = ({ result, onRestart, onHome }) => {
     const timeBonus = result?.timeLeft ? Math.floor(result.timeLeft * 10) : 0;
-    const attemptsBonus = result?.attempts ? Math.max(0, (5 - result.attempts) * 100) : 0; // UPDATED to 5
+    const attemptsBonus = result?.attempts ? Math.max(0, (5 - result.attempts) * 100) : 0;
     const hintsPenalty = result?.hintsUsed ? (result.hintsUsed * 50) : 0;
 
     return (
-        <div className="container fade-up" style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '80vh' }}>
-            {/* <motion.div initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', damping: 10 }}>
-                {result?.status === 'win' ? (
-                    <Trophy size={120} color="var(--primary)" style={{ marginBottom: '2rem' }} />
-                ) : (
-                    <Star size={120} color="var(--text-muted)" style={{ marginBottom: '2rem' }} />
-                )}
-            </motion.div> */}
-
-            <div
-                className="card"
+        <div className="bab-container bab-fade-up" style={{
+            height: '100vh',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            overflow: 'hidden'
+        }}>
+            <motion.div
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                transition={{ duration: 0.5, ease: "easeOut" }}
                 style={{
-                    maxWidth: '500px',
-                    width: '100%',
-                    padding: '2rem',
-                    marginBottom: '2rem',
-                    background: result?.status === 'win'
-                        ? 'linear-gradient(135deg, #fef3c7 0%, #fde68a 100%)'
-                        : 'linear-gradient(135deg, #f3f4f6 0%, #e5e7eb 100%)',
-                    border: result?.status === 'win' ? '3px solid #f59e0b' : '3px solid #d1d5db'
+                    width: '90%',
+                    maxWidth: '450px',
+                    textAlign: 'center'
                 }}
             >
-                <h1 style={{
-                    fontSize: '2.5rem',
-                    fontWeight: 800,
-                    marginBottom: '1rem',
-                    color: result?.status === 'win' ? '#92400e' : '#374151'
-                }}>
+                {/* Status Icon */}
+                <motion.div
+                    initial={{ scale: 0 }}
+                    animate={{ scale: 1 }}
+                    transition={{ delay: 0.2, type: "spring", damping: 10 }}
+                    style={{
+                        width: '100px',
+                        height: '100px',
+                        margin: '0 auto 1.5rem',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        background: result?.status === 'win' ? 'var(--primary)' : '#6b7280',
+                        boxShadow: '0 10px 25px rgba(0, 184, 76, 0.3)'
+                    }}
+                >
+                    {result?.status === 'win' ? (
+                        <Trophy size={50} color="white" />
+                    ) : (
+                        <Clock size={50} color="white" />
+                    )}
+                </motion.div>
+
+                {/* Title */}
+                <motion.h1
+                    initial={{ opacity: 0, y: -20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.3 }}
+                    style={{
+                        fontSize: '2.5rem',
+                        fontWeight: 800,
+                        marginBottom: '0.5rem',
+                        color: result?.status === 'win' ? 'var(--primary)' : '#374151',
+                        textShadow: result?.status === 'win' ? '0 2px 4px rgba(0, 184, 76, 0.2)' : 'none'
+                    }}
+                >
                     {result?.status === 'win' ? '🎉 Victory!' : result?.reason === 'time' ? '⏰ Time Up!' : '💪 Nice Try!'}
-                </h1>
+                </motion.h1>
 
-                <div style={{
-                    background: result?.status === 'win' ? '#fff' : '#f9fafb',
-                    padding: '1.5rem',
-                    borderRadius: '1rem',
-                    marginBottom: '1.5rem',
-                    border: `2px solid ${result?.status === 'win' ? '#f59e0b' : '#d1d5db'}`
-                }}>
-                    <div style={{ fontSize: '1.5rem', fontWeight: 700, marginBottom: '0.5rem', color: '#111827' }}>
-                        The word was: <span style={{ color: 'var(--primary)' }}>{result?.word || 'BEARED'}</span>
-                    </div>
-                    <div style={{ fontSize: '1.1rem', color: '#6b7280' }}>
-                        {result?.status === 'win'
-                            ? `Guessed in ${result.attempts} ${result.attempts === 1 ? 'attempt' : 'attempts'}!`
-                            : result?.reason === 'time'
-                                ? `You ran out of time!`
-                                : `Better luck next time!`}
-                    </div>
-                </div>
-
-                {result?.score !== undefined && (
-                    <div style={{
-                        background: result?.status === 'win' ? '#065f46' : '#1f2937',
-                        color: 'white',
+                {/* Word Display */}
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.4 }}
+                    style={{
+                        background: 'white',
                         padding: '1.5rem',
                         borderRadius: '1rem',
-                        marginBottom: '1.5rem'
-                    }}>
-                        <div style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '0.5rem' }}>
-                            {result.score}
-                        </div>
-                        <div style={{ fontSize: '0.9rem', opacity: 0.9 }}>TOTAL SCORE</div>
+                        marginBottom: '1.5rem',
+                        border: '2px solid var(--primary)',
+                        boxShadow: '0 4px 15px rgba(0, 184, 76, 0.1)'
+                    }}
+                >
+                    <div style={{ fontSize: '1.2rem', fontWeight: 600, marginBottom: '0.5rem', color: '#6b7280' }}>
+                        The word was:
                     </div>
-                )}
+                    <div style={{
+                        fontSize: '2rem',
+                        fontWeight: 800,
+                        color: 'var(--primary)',
+                        letterSpacing: '2px',
+                        textTransform: 'uppercase'
+                    }}>
+                        {result?.word || 'BEARED'}
+                    </div>
+                </motion.div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '1rem', marginBottom: '1.5rem' }}>
-                    <div style={{ textAlign: 'center' }}>
+                {/* Score Card */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.5 }}
+                    style={{
+                        background: 'var(--primary)',
+                        color: 'white',
+                        padding: '2rem',
+                        borderRadius: '1rem',
+                        marginBottom: '1.5rem',
+                        boxShadow: '0 8px 25px rgba(0, 184, 76, 0.3)',
+                        position: 'relative',
+                        overflow: 'hidden'
+                    }}
+                >
+                    <div style={{
+                        position: 'absolute',
+                        top: '-50%',
+                        right: '-50%',
+                        width: '200%',
+                        height: '200%',
+                        background: 'radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%)'
+                    }} />
+
+                    <div style={{ position: 'relative', zIndex: 1 }}>
+                        <div style={{ fontSize: '3rem', fontWeight: 900, marginBottom: '0.5rem', lineHeight: 1 }}>
+                            {result?.score || 0}
+                        </div>
+                        <div style={{ fontSize: '1rem', opacity: 0.9, fontWeight: 600 }}>
+                            TOTAL SCORE
+                        </div>
+                    </div>
+                </motion.div>
+
+                {/* Stats Grid */}
+                <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ delay: 0.6 }}
+                    style={{
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, 1fr)',
+                        gap: '1rem',
+                        marginBottom: '2rem'
+                    }}
+                >
+                    <div style={{
+                        background: 'white',
+                        padding: '1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid var(--primary-light)',
+                        boxShadow: '0 2px 8px rgba(0, 184, 76, 0.1)'
+                    }}>
                         <div style={{
-                            background: 'var(--primary-light)',
-                            width: '50px',
-                            height: '50px',
+                            width: '40px',
+                            height: '40px',
                             borderRadius: '50%',
+                            background: 'var(--primary-light)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             margin: '0 auto 0.5rem',
                             color: 'var(--primary)'
                         }}>
-                            A
+                            <Target size={20} />
                         </div>
-                        <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#374151' }}>
+                        <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#374151' }}>
                             {result?.attempts || 0}
                         </div>
-                        <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>Attempts</div>
+                        <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Attempts</div>
                     </div>
 
-                    <div style={{ textAlign: 'center' }}>
+                    <div style={{
+                        background: 'white',
+                        padding: '1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid var(--primary-light)',
+                        boxShadow: '0 2px 8px rgba(0, 184, 76, 0.1)'
+                    }}>
                         <div style={{
-                            background: '#dbeafe',
-                            width: '50px',
-                            height: '50px',
+                            width: '40px',
+                            height: '40px',
                             borderRadius: '50%',
+                            background: 'var(--primary-light)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             margin: '0 auto 0.5rem',
-                            color: '#1e40af'
+                            color: 'var(--primary)'
                         }}>
-                            T
+                            <Clock size={20} />
                         </div>
-                        <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#374151' }}>
+                        <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#374151' }}>
                             {result?.timeLeft ? `${Math.floor(result.timeLeft / 60)}:${(result.timeLeft % 60).toString().padStart(2, '0')}` : '0:00'}
                         </div>
-                        <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>Time Left</div>
+                        <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Time Left</div>
                     </div>
 
-                    <div style={{ textAlign: 'center' }}>
+                    <div style={{
+                        background: 'white',
+                        padding: '1rem',
+                        borderRadius: '0.75rem',
+                        border: '1px solid var(--primary-light)',
+                        boxShadow: '0 2px 8px rgba(0, 184, 76, 0.1)'
+                    }}>
                         <div style={{
-                            background: '#fce7f3',
-                            width: '50px',
-                            height: '50px',
+                            width: '40px',
+                            height: '40px',
                             borderRadius: '50%',
+                            background: 'var(--primary-light)',
                             display: 'flex',
                             alignItems: 'center',
                             justifyContent: 'center',
                             margin: '0 auto 0.5rem',
-                            color: '#be185d'
+                            color: 'var(--primary)'
                         }}>
-                            H
+                            <Zap size={20} />
                         </div>
-                        <div style={{ fontSize: '1.25rem', fontWeight: 700, color: '#374151' }}>
+                        <div style={{ fontSize: '1.5rem', fontWeight: 700, color: '#374151' }}>
                             {result?.hintsUsed || 0}
                         </div>
-                        <div style={{ fontSize: '0.8rem', color: '#6b7280' }}>Hints Used</div>
+                        <div style={{ fontSize: '0.75rem', color: '#6b7280' }}>Hints Used</div>
                     </div>
-                </div>
+                </motion.div>
 
-                {result?.score !== undefined && (
-                    <div style={{
-                        background: '#f9fafb',
-                        padding: '1rem',
-                        borderRadius: '0.5rem',
-                        fontSize: '0.85rem',
-                        color: '#6b7280',
-                        border: '1px solid #e5e7eb'
-                    }}>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-                            <span>Time Bonus:</span>
-                            <span style={{ fontWeight: 600, color: '#059669' }}>+{timeBonus}</span>
-                        </div>
-                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.25rem' }}>
-                            <span>Attempts Bonus:</span>
-                            <span style={{ fontWeight: 600, color: '#059669' }}>+{attemptsBonus}</span>
-                        </div>
-                        {hintsPenalty > 0 && (
-                            <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                                <span>Hints Penalty:</span>
-                                <span style={{ fontWeight: 600, color: '#dc2626' }}>-{hintsPenalty}</span>
-                            </div>
-                        )}
-                    </div>
-
-
-                )}
-
-                <div style={{ display: 'flex', gap: '1rem', flexWrap: 'wrap', justifyContent: 'center' }}>
-                    <button
-                        className="card primary"
+                {/* Action Buttons */}
+                <motion.div
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.7 }}
+                    style={{ display: 'flex', gap: '1rem', justifyContent: 'center' }}
+                >
+                    <motion.button
                         style={{
-                            padding: '1rem 2rem',
+                            flex: 1,
+                            padding: '1rem 1.5rem',
+                            background: 'var(--primary)',
+                            color: 'white',
+                            border: 'none',
+                            borderRadius: '0.75rem',
+                            fontSize: '1rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
-                            gap: '0.5rem'
+                            justifyContent: 'center',
+                            gap: '0.5rem',
+                            boxShadow: '0 4px 15px rgba(0, 184, 76, 0.3)',
+                            transition: 'all 0.2s ease'
                         }}
                         onClick={onRestart}
+                        whileHover={{ scale: 1.05, boxShadow: '0 6px 20px rgba(0, 184, 76, 0.4)' }}
+                        whileTap={{ scale: 0.95 }}
                     >
+                        <RotateCcw size={18} />
                         Play Again
-                    </button>
+                    </motion.button>
 
-                    <button
-                        className="card"
+                    <motion.button
                         style={{
-                            padding: '1rem 2rem',
+                            flex: 1,
+                            padding: '1rem 1.5rem',
+                            background: 'white',
+                            color: 'var(--primary)',
+                            border: '2px solid var(--primary)',
+                            borderRadius: '0.75rem',
+                            fontSize: '1rem',
+                            fontWeight: 600,
+                            cursor: 'pointer',
                             display: 'flex',
                             alignItems: 'center',
+                            justifyContent: 'center',
                             gap: '0.5rem',
-                            background: '#f3f4f6',
-                            color: '#374151',
-                            border: '2px solid #d1d5db'
+                            transition: 'all 0.2s ease'
                         }}
                         onClick={onHome}
+                        whileHover={{ scale: 1.05, background: 'var(--primary-light)' }}
+                        whileTap={{ scale: 0.95 }}
                     >
+                        <Home size={18} />
                         Home
-                    </button>
-                </div>
-            </div>
-
-
+                    </motion.button>
+                </motion.div>
+            </motion.div>
         </div>
     );
 };

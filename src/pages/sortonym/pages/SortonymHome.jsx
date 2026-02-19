@@ -118,7 +118,7 @@ function HomePage() {
         <div className="hero-center-action">
           {/* MAIN CIRCLE */}
           <div className="hero-circle-green-wrapper">
-            <div className="hero-circle-green" onClick={() => navigate('/Sortonym-Gamepage')}>
+            <div className="hero-circle-green" onClick={() => navigate('/wordgames/Sortonymgame')}>
               <div className="inner-white-circle">
                 <div className="play-button-solid">
                   <PlayIconLarge />

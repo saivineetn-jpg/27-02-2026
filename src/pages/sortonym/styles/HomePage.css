@@ -44,6 +44,7 @@ body {
     background-color: var(--background);
     /* Subtle Mint Radial Glow centered */
     background-image: radial-gradient(circle at 50% 30%, rgba(230, 244, 238, 0.6) 0%, transparent 60%);
+    padding: 0 0 12px;
 }
 
 /* FLOATING THEME TOGGLE */
@@ -78,19 +79,19 @@ body {
 .layout-container-green {
     width: 100%;
     max-width: 1400px;
-    min-height: 100vh;
-    margin: 0 auto;
-    padding: 20px;
+    min-height: calc(100vh - 160px);
+    margin: 73px auto;
+    padding: 14px 20px;
     display: flex;
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    gap: 20px;
+    gap: 12px;
 }
 
 /* LEVEL SELECTOR SLIDER - SCALED UP */
 .level-selector-container {
-    margin-top: 5px;
+    margin-top: 0;
     width: 320px;
     display: flex;
     flex-direction: column;
@@ -150,7 +151,7 @@ body {
 /* BRAND HEADER (Top position) - SCALED UP */
 .brand-header {
     text-align: center;
-    margin-top: 20px;
+    margin-top: 6px;
 }
 
 .brand-header h1 {
@@ -175,7 +176,7 @@ body {
     flex-direction: column;
     justify-content: center;
     align-items: center;
-    flex-grow: 1;
+    flex-grow: 0;
     /* Take up middle space */
 }
 
@@ -188,7 +189,7 @@ body {
     transform: scale(1);
     /* Scale reset */
     z-index: 10;
-    margin: 5px 0;
+    margin: 0;
     /* Tighter margin */
     display: flex;
     justify-content: center;
@@ -277,9 +278,171 @@ body {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     /* 4 columns to fit in 2 rows */
-    gap: 10px;
+    gap: 8px;
     width: 100%;
-    margin-top: 10px;
+    margin-top: 6px;
+}
+
+/* Height-based compaction for higher zoom (110% / 125% / 150%) */
+@media (max-height: 820px) {
+    .layout-container-green {
+        min-height: calc(100vh - 140px);
+        padding: 12px 18px;
+        gap: 10px;
+    }
+
+    .brand-header h1 {
+        font-size: 28px;
+    }
+
+    .brand-header .hero-subtitle {
+        font-size: 16px;
+    }
+
+    .hero-circle-green-wrapper {
+        width: 168px;
+        height: 168px;
+    }
+
+    .inner-white-circle {
+        width: 186px;
+        height: 186px;
+    }
+
+    .play-button-solid {
+        width: 150px;
+        height: 150px;
+    }
+
+    .level-selector-container {
+        width: 300px;
+    }
+
+    .level-label {
+        font-size: 18px;
+        margin-bottom: 12px;
+    }
+}
+
+@media (max-height: 740px) {
+    .layout-container-green {
+        min-height: calc(100vh - 120px);
+        padding: 10px 16px;
+        gap: 8px;
+    }
+
+    .brand-header h1 {
+        font-size: 24px;
+    }
+
+    .brand-header .hero-subtitle {
+        font-size: 14px;
+    }
+
+    .hero-circle-green-wrapper {
+        width: 150px;
+        height: 150px;
+    }
+
+    .inner-white-circle {
+        width: 168px;
+        height: 168px;
+    }
+
+    .play-button-solid {
+        width: 135px;
+        height: 135px;
+    }
+
+    .play-button-solid span {
+        font-size: 12px;
+    }
+
+    .level-selector-container {
+        width: 280px;
+    }
+
+    .level-label {
+        font-size: 16px;
+        margin-bottom: 10px;
+    }
+
+    .feature-grid-green {
+        gap: 6px;
+        margin-top: 4px;
+    }
+
+    .feature-card-green {
+        padding: 12px;
+        max-height: 78px;
+    }
+
+    .icon-box-green {
+        width: 32px;
+        height: 32px;
+        margin-bottom: 6px;
+    }
+
+    .feature-card-green h3 {
+        font-size: 14px;
+        margin: 0 0 4px;
+    }
+
+    .feature-card-green p {
+        font-size: 12px;
+        line-height: 1.25;
+    }
+}
+
+@media (max-height: 680px) {
+    .layout-container-green {
+        min-height: calc(100vh - 110px);
+        padding: 8px 14px;
+        gap: 6px;
+    }
+
+    .floating-theme-toggle {
+        top: 12px;
+        right: 12px;
+    }
+
+    .theme-toggle-btn-large {
+        width: 40px;
+        height: 40px;
+        font-size: 20px;
+    }
+
+    .brand-header {
+        margin-top: 2px;
+    }
+
+    .brand-header h1 {
+        font-size: 22px;
+    }
+
+    .hero-circle-green-wrapper {
+        width: 140px;
+        height: 140px;
+    }
+
+    .inner-white-circle {
+        width: 156px;
+        height: 156px;
+    }
+
+    .play-button-solid {
+        width: 124px;
+        height: 124px;
+    }
+
+    .level-selector-container {
+        width: 260px;
+    }
+
+    .feature-card-green {
+        padding: 10px;
+        max-height: 72px;
+    }
 }
 
 @keyframes fadeInUp {

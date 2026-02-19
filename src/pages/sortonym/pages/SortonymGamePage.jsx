@@ -1,13 +1,13 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext.jsx";
-import { startGame, submitGame } from "../api/gameApi.js";
-import SoftPopup from "../components/SoftPopup/SoftPopup.jsx";
-import "../styles/game.css";
-import Timer from "../components/Timer.jsx";
-import WordTile from "../components/WordTile.jsx";
-import TargetZone from "../components/TargetZone.jsx";
-import GameButton from "../components/GameButton.jsx";
+import { useAuth } from "../../sortonym/auth/AuthContext.jsx";
+import { startGame, submitGame } from "../../sortonym/api/gameApi.js";
+import SoftPopup from "../../sortonym/components/SoftPopup/SoftPopup.jsx";
+import "../../sortonym/styles/game.css";
+import Timer from "../../sortonym/components/Timer.jsx";
+import WordTile from "../../sortonym/components/WordTile.jsx";
+import TargetZone from "../../sortonym/components/TargetZone.jsx";
+import GameButton from "../../sortonym/components/GameButton.jsx";
 
 function GamePage() {
     const { member } = useAuth();
@@ -138,7 +138,7 @@ function GamePage() {
 
         try {
             const res = await submitGame(submissionData);
-            navigate('/Sortonym-resultpage', {
+            navigate('/wordgames/Sortonymresult', {
                 state: {
                     results: {
                         score: res.score || 0,
@@ -348,7 +348,7 @@ function GamePage() {
     };
 
     const handleExit = () => {
-        navigate('/Sortonym-home');
+        navigate('/wordgames/SortonymHome');
     };
 
     const formatTime = (seconds) => {

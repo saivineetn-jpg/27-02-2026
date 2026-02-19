@@ -94,8 +94,8 @@ const WordGames = () => {
   const handleWordGameClick = (wordGame) => {
     if (wordGame.name === 'Word Grid') {
       navigate('/wordgames/wordgrid');
-    // } else if (wordGame.name === 'Odd One Out') {
-    //   navigate('/odd-one-out');
+    } else if (wordGame.name === 'Odd One Out') {
+      navigate('/wordgames/odd-one-out');
     } else if (wordGame.name === 'Sortonym') {
       navigate('/wordgames/Sortonymhome');
     } else if (wordGame.name === 'Bulls and Bears') {
