@@ -237,7 +237,7 @@
   display: block;
 }
 
-.tambolaBadge {
+/* .tambolaBadge {
   background: linear-gradient(135deg, #a31d53, #c2185b);
   color: white;
   padding: 4px 10px;
@@ -249,7 +249,7 @@
   left: 12px;
   letter-spacing: 0.5px;
   box-shadow: 0 2px 8px rgba(163, 29, 83, 0.3);
-}
+} */
 
 .miniPostActions {
   display: flex;

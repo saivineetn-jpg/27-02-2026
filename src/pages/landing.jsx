@@ -55,7 +55,7 @@ const MobileAppTimeline = () => {
                   alt="Timeline"
                   className={styles.miniPostImage}
                 />
-                <div className={styles.tambolaBadge}>TAMBOLA</div>
+                {/* <div className={styles.tambolaBadge}>TAMBOLA</div> */}
               </div>
 
               <div className={styles.miniPostActions}>
