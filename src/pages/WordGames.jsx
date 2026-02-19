@@ -2,6 +2,18 @@ import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import styles from '../styles/CategoryPage.module.css';
 
+const wordgridImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Word_Grid.jpg";
+const sortonymImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/sortonym.jpg";
+const oddoneoutImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/oddoneout.jpg";
+const magranaImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/magrana.jpg";
+const bulls_bearsImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/bulls_bears.jpg";
+const hangmanImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/hangman.jpg";
+const crosswordImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/crossword.jpg";
+const yell_spellImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/yell_spell.jpg";
+const tambolaImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/tambola.jpg";
+const word_searchImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/Word_search.jpg";
+
+
 
 const WordGames = () => {
   const navigate = useNavigate();
@@ -23,58 +35,58 @@ const WordGames = () => {
     {
       name: 'Word Grid',
       description: 'Play the Word Grid game',
-      image: 'https://img.icons8.com/color/96/000000/word.png',
+      image: wordgridImg,
       link: '/wordgrid'
     },
     {
       name: 'Sortonym',
       description: 'Play the Sortonym game',
-      image: 'https://images.unsplash.com/photo-1454165804606-c3d57bc86b40',
+      image: sortonymImg,
       link: ''
     },
     {
       name: 'Odd One Out',
       description: 'Find the odd one out',
-      image: 'https://img.icons8.com/color/96/000000/question-mark.png',
+      image: oddoneoutImg,
       link: ''
     },
     {
       name: 'Magrana',
       description: 'Play the Magrana game',
-      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      image: magranaImg,
       link: '/magrana'
     },
         {
       name: 'Bulls and Bears',
       description: 'Play the Bulls and Bears game',
-      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      image: bulls_bearsImg,
       link: '/bull_and_bears_home'
     },
         {
       name: 'Hangman',
       description: 'Play the Hangman game',
-      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      image: hangmanImg,
       link: '#'
     },    {
       name: 'Crossword',
       description: 'Play the Crossword game',
-      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      image: crosswordImg,
       link: '#'
     },       {
       name: 'Yell and Spell',
       description: 'Play the Yell and Spell game',
-      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      image: yell_spellImg,
       link: '#'
     },
         {
       name: 'Tambola',
       description: 'Play the Tambola game',
-      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      image: tambolaImg,
       link: '#'
     },    {
       name: 'Word Search',
       description: 'Play the Word Search game',
-      image: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b',
+      image: word_searchImg,
       link: '#'
     }
   ];
@@ -82,8 +94,8 @@ const WordGames = () => {
   const handleWordGameClick = (wordGame) => {
     if (wordGame.name === 'Word Grid') {
       navigate('/wordgrid');
-    } else if (wordGame.name === 'Odd One Out') {
-      navigate('/odd-one-out');
+    // } else if (wordGame.name === 'Odd One Out') {
+    //   navigate('/odd-one-out');
     } else if (wordGame.name === 'Sortonym') {
       navigate('/Sortonymhome');
     } else if (wordGame.name === 'Bulls and Bears') {
