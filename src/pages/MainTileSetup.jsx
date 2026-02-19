@@ -18,6 +18,12 @@ const SubTileDetails = () => {
     setTiles([...tiles, newTile]);
     setSubFormData({ name: '', order: '', action: '', category: '', reward: '', trend: '', stations: '' });
   };
+const organizations = [
+  "Company A",
+  "Company B",
+  "Non-Profit Org",
+  "Educational Institute",
+];
 
   return (
     <div className={styles.container}>
@@ -153,15 +159,22 @@ const MainTileSetup = () => {
 
         <form className={styles.modernGrid} onSubmit={handleSave}>
           {/* 1. Organization Details */}
-          <div className={styles.inputWrapper}>
-            <label>Organization Details</label>
-            <input 
-                type="text" 
-                placeholder="Enter Company/Org Name" 
-                value={formData.orgDetails} 
-                onChange={(e) => setFormData({...formData, orgDetails: e.target.value})}
-            />
-          </div>
+        <div className={styles.inputWrapper}>
+  <label>Organization Details</label>
+  <select
+    value={formData.orgDetails}
+    onChange={(e) =>
+      setFormData({ ...formData, orgDetails: e.target.value })
+    }
+  >
+    <option value="">Select Organization</option>
+    <option value="Company A">Company A</option>
+    <option value="Company B">Company B</option>
+    <option value="Non-Profit Org">Non-Profit Org</option>
+    <option value="Educational Institute">Educational Institute</option>
+  </select>
+</div>
+
 
           {/* 2. Category */}
           <div className={styles.inputWrapper}>
