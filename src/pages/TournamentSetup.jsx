@@ -782,14 +782,23 @@ export default function TournamentSetup({ draftMode = false }) {
                 // ignore mapping failures
             }
 
-            if (draftMode) {
-                try {
-                    localStorage.removeItem(DRAFT_STORAGE_KEY);
-                } catch {
-                    // ignore storage failures
-                }
+            try {
+                localStorage.removeItem(SETUP_STORAGE_KEY);
+            } catch {
+                // ignore storage failures
             }
 
+            try {
+                localStorage.removeItem(DRAFT_STORAGE_KEY);
+            } catch {
+                // ignore storage failures
+            }
+
+            // Force a refresh so the dashboard and any cached lists reflect the newly created tournament
+            if (typeof window !== 'undefined') {
+                window.location.assign('/dashboard');
+                return;
+            }
             navigate('/dashboard');
         } catch (e) {
             setSubmitError(e?.message || 'Failed to create tournament');

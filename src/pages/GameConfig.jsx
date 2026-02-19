@@ -1,89 +1,129 @@
-import React, { useMemo, useState } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import styles from '../styles/game-config.module.css';
-import QuestionPreviewTable from './QuestionPreviewTable'; // Import the table
+import QuestionPreviewTable from './QuestionPreviewTable';
 
-export default function GameConfig({ roundData, orgId, onBack, onSave }) {
+export default function GameConfig({ roundData, onBack, onSave }) {
     const isTownhall = roundData?.gameSetup?.subType === 'townhall';
+    const [questionsList, setQuestionsList] = useState([]);
+    const [isProcessing, setIsProcessing] = useState(false);
+    const [fetchError, setFetchError] = useState(null);
+    const [totalItemsFromApi, setTotalItemsFromApi] = useState(0);
+    const [lastAppliedFilters, setLastAppliedFilters] = useState(null);
 
-    const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
-    const isDev = Boolean(import.meta?.env?.DEV)
-        || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1'));
-    const apiRoot = isDev ? '/api' : `${baseUrl}/api`;
-
-    const [isGenerating, setIsGenerating] = useState(false);
-    const [generateError, setGenerateError] = useState(null);
-    const [isConfirming, setIsConfirming] = useState(false);
-    const [confirmError, setConfirmError] = useState(null);
-    const [previewQuestions, setPreviewQuestions] = useState([]);
-    const [setupResponse, setSetupResponse] = useState(null);
-
-    // State to toggle between Form and Preview
-    const [viewMode, setViewMode] = useState('form');
+    const [pageSize, setPageSize] = useState(10);
+    const [pageIndex, setPageIndex] = useState(0);
 
     const [config, setConfig] = useState({
-        source: 'fresh',
-        totalQuestions: 10,
-
-        totalTime: '',
-        timePerQuestion: '',
+        source: 'fresh', totalQuestions: 10, topics: [], age_group: '',
         contentTypes: { text: true, video: false, audio: false },
-        difficulty: { easy: '', medium: '', hard: '' },
-        responses: { mcq: '', trueFalse: '' },
-        topics: [],
-        diffQuestions: 'no',
-        diffOrder: 'no',
+        diff: { easy: '', med: '', hard: '' },
+        resp: { mcq: '', tf: '' },
+        diffQuestions: 'no', diffOrder: 'no',
         scoring: { right: '', partial: '', wrong: '' },
-        pauseTime: '',
-        bonusPoints: 'no',
-        triggerMode: 'manual'
+        totalTime: '', timePerQ: '',
+        townhall: { pause: '', bonus: 'no', trigger: 'manual' }
     });
 
-    const normalizePreviewQuestions = (resp) => {
-        const list =
-            resp?.questions ||
-            resp?.data?.questions ||
-            resp?.data ||
-            resp?.results ||
-            [];
+    const baseUrl = useMemo(
+        () => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''),
+        []
+    );
+    const isDev = useMemo(
+        () => Boolean(import.meta?.env?.DEV)
+            || (typeof window !== 'undefined' && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')),
+        []
+    );
+    const apiRoot = useMemo(() => (isDev ? '/api' : `${baseUrl}/api`), [baseUrl, isDev]);
 
-        if (!Array.isArray(list)) return [];
+    const normalizePreviewQuestions = useCallback((raw) => {
+        const list = Array.isArray(raw)
+            ? raw
+            : (Array.isArray(raw?.data?.questions) ? raw.data.questions
+                : (Array.isArray(raw?.data) ? raw.data
+                    : (Array.isArray(raw?.results) ? raw.results
+                        : (Array.isArray(raw?.questions) ? raw.questions : []))));
 
-        return list.map((q, idx) => ({
-            id: q?.id ?? q?.id_question ?? q?.question_id ?? idx,
-            question: q?.question ?? q?.question_text ?? q?.text ?? '',
-            topic: q?.topic ?? q?.topic_name ?? q?.subject ?? '',
-            responseType: q?.responseType ?? q?.response_type ?? q?.type ?? '',
-            rightAnswer: q?.rightAnswer ?? q?.right_answer ?? q?.answer ?? '',
-            difficulty: q?.difficulty ?? q?.difficulty_level ?? q?.diff ?? '',
-            experience: q?.experience ?? q?.exp ?? '',
-            ageGroup: q?.ageGroup ?? q?.age_group ?? q?.age ?? '',
-            isTownhall: q?.isTownhall ?? q?.is_townhall ?? q?.townhall ?? '',
-            _raw: q,
-        }));
-    };
+        return (list || []).map((q, idx) => {
+            const id = q?.id ?? q?.question_id ?? q?.id_question ?? idx;
+            const question = q?.question ?? q?.question_text ?? q?.questionText ?? '';
+            const topic = q?.topic ?? q?.topic_name ?? q?.topicName ?? '';
+            const responseType = q?.responseType ?? q?.question_type ?? q?.question_type_name ?? q?.type ?? '';
+            const rightAnswer = q?.rightAnswer ?? q?.right_answer ?? q?.answer ?? '';
+            const difficulty = q?.difficulty_name ?? q?.difficulty ?? q?.difficulty_level ?? q?.diff ?? '';
+            const experience = q?.experience ?? q?.exp ?? '';
+            const ageGroup = q?.ageGroup ?? q?.age_group ?? '';
+            const isTownhallValue = q?.isTownhall ?? q?.is_townhall ?? (isTownhall ? 'Yes' : 'No');
 
-    const handleGenerateQuestions = async () => {
-        if (isGenerating) return;
-        setGenerateError(null);
-        setConfirmError(null);
+            return {
+                id,
+                question,
+                topic,
+                responseType,
+                rightAnswer,
+                difficulty,
+                experience,
+                ageGroup,
+                isTownhall: isTownhallValue,
+            };
+        });
+    }, [isTownhall]);
 
+    const buildFiltersPayload = useCallback(() => {
+        const payload = {};
+
+        // topics: backend expects array of ids, eg [1,3]
+        if (Array.isArray(config.topics)) {
+            const t = config.topics
+                .map((v) => Number.parseInt(v, 10))
+                .filter((v) => Number.isFinite(v));
+            if (t.length > 0) payload.topics = t;
+        }
+
+        // age_group: backend expects numeric (based on sample)
+        if (config.age_group !== '' && config.age_group != null) {
+            const ag = Number.parseInt(config.age_group, 10);
+            if (Number.isFinite(ag)) payload.age_group = ag;
+        }
+
+        // difficulty_levels: backend expects object with counts, eg { easy: 1, medium: 1 }
+        const easy = Number.parseInt(config?.diff?.easy, 10);
+        const medium = Number.parseInt(config?.diff?.med, 10);
+        const hard = Number.parseInt(config?.diff?.hard, 10);
+        const difficulty_levels = {
+            ...(Number.isFinite(easy) && easy > 0 ? { easy } : {}),
+            ...(Number.isFinite(medium) && medium > 0 ? { medium } : {}),
+            ...(Number.isFinite(hard) && hard > 0 ? { hard } : {}),
+        };
+        if (Object.keys(difficulty_levels).length > 0) payload.difficulty_levels = difficulty_levels;
+
+        // question_types: backend expects array, eg ["MCQ"]
+        const types = [];
+        const mcq = Number.parseInt(config?.resp?.mcq, 10);
+        const tf = Number.parseInt(config?.resp?.tf, 10);
+        if (Number.isFinite(mcq) && mcq > 0) types.push('MCQ');
+        if (Number.isFinite(tf) && tf > 0) types.push('TF');
+        if (types.length > 0) payload.question_types = types;
+
+        return payload;
+    }, [config]);
+
+    const fetchQuestionsPage = useCallback(async ({ filters, page, pageSize: size }) => {
         const url = `${apiRoot}/quiz_standardization/league/setup-game-round/`;
-        const roundId = roundData?.id_tround ?? roundData?.round_id ?? roundData?.id_round ?? roundData?.id;
+        setIsProcessing(true);
+        setFetchError(null);
+
+        const normalizedTotalQuestions = Number.parseInt(config?.totalQuestions, 10);
 
         const payload = {
-            id_org: Number.isFinite(Number.parseInt(orgId, 10)) ? Number.parseInt(orgId, 10) : 1,
-            round_id: roundId,
-            round_number: roundData?.round_number,
-            round_name: roundData?.name,
-            id_game: roundData?.gameSetup?.config?.id_game ?? null,
-            game_setup: {
-                ...(roundData?.gameSetup || {}),
-                config,
-            },
+            ...(filters || {}),
+            page,
+            page_size: size,
+            ...(Number.isFinite(normalizedTotalQuestions) && normalizedTotalQuestions > 0
+                ? { total_questions: normalizedTotalQuestions, totalQuestions: normalizedTotalQuestions }
+                : {}),
         };
 
         try {
-            setIsGenerating(true);
             const res = await fetch(url, {
                 method: 'POST',
                 headers: {
@@ -99,387 +139,287 @@ export default function GameConfig({ roundData, orgId, onBack, onSave }) {
                 try {
                     return JSON.parse(rawText);
                 } catch {
-                    return { message: rawText };
+                    return null;
                 }
             })();
 
             if (!res.ok) {
-                const msg = resp?.error || resp?.message || resp?.detail || `Request failed (${res.status})`;
+                const msg = resp?.error || resp?.message || resp?.detail || (rawText ? rawText : `Request failed (${res.status})`);
                 throw new Error(msg);
             }
 
-            setSetupResponse(resp);
             const normalized = normalizePreviewQuestions(resp);
-            setPreviewQuestions(normalized);
-
-            try {
-                localStorage.setItem(`round_${roundId}_setup_game_round_response`, JSON.stringify(resp));
-                localStorage.setItem(`round_${roundId}_preview_questions`, JSON.stringify(normalized));
-            } catch {
-                // ignore storage failures
-            }
-
-            setViewMode('preview');
+            const total = Number.parseInt(
+                resp?.pagination?.total_count ?? resp?.total_count ?? resp?.count ?? resp?.total ?? normalized.length,
+                10
+            );
+            setQuestionsList(normalized);
+            setTotalItemsFromApi(Number.isFinite(total) && total >= 0 ? total : normalized.length);
         } catch (e) {
-            setGenerateError(e?.message || 'Failed to generate questions');
+            setQuestionsList([]);
+            setTotalItemsFromApi(0);
+            setFetchError(e?.message || 'Failed to fetch questions');
         } finally {
-            setIsGenerating(false);
+            setIsProcessing(false);
         }
+    }, [apiRoot, config?.totalQuestions, normalizePreviewQuestions]);
+
+    const handleApplyFilters = async () => {
+        const filters = buildFiltersPayload();
+        setLastAppliedFilters(filters);
+        setPageIndex(0);
+
+        const requestedTotal = Number.parseInt(config?.totalQuestions, 10);
+        const nextPageSize = (Number.isFinite(requestedTotal) && requestedTotal > 0)
+            ? Math.max(1, requestedTotal)
+            : pageSize;
+
+        if (nextPageSize !== pageSize) setPageSize(nextPageSize);
+
+        await fetchQuestionsPage({
+            filters,
+            page: 1,
+            pageSize: nextPageSize,
+        });
     };
 
-    const handleConfirmSelection = async () => {
-        if (isConfirming) return;
-        setConfirmError(null);
+    useEffect(() => {
+        setPageIndex(0);
+    }, [pageSize]);
 
-        const url = `${apiRoot}/quiz_standardization/league/confirm-selection/`;
-        const roundId = roundData?.id_tround ?? roundData?.round_id ?? roundData?.id_round ?? roundData?.id;
-        const questionIds = (previewQuestions || [])
-            .map((q) => Number.parseInt(q?.id, 10))
-            .filter((id) => Number.isFinite(id));
+    const totalItems = Number.isFinite(totalItemsFromApi) && totalItemsFromApi > 0
+        ? totalItemsFromApi
+        : questionsList.length;
 
-        const payload = {
-            id_org: Number.isFinite(Number.parseInt(orgId, 10)) ? Number.parseInt(orgId, 10) : 1,
-            round_id: roundId,
-            round_number: roundData?.round_number,
-            round_name: roundData?.name,
-            id_game: roundData?.gameSetup?.config?.id_game ?? null,
-            setup_ref: setupResponse?.setup_ref || setupResponse?.setup_id || setupResponse?.id || null,
-            question_ids: questionIds,
-        };
+    const totalPages = useMemo(() => {
+        if (!totalItems) return 1;
+        return Math.max(1, Math.ceil(totalItems / pageSize));
+    }, [pageSize, totalItems]);
 
-        try {
-            setIsConfirming(true);
-            try {
-                console.log('[confirm-selection] url:', url);
-                console.log('[confirm-selection] payload:', payload);
-            } catch {
-                // ignore logging failures
-            }
-            const res = await fetch(url, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    Accept: 'application/json',
-                },
-                body: JSON.stringify(payload),
-            });
+    useEffect(() => {
+        if (pageIndex > totalPages - 1) setPageIndex(totalPages - 1);
+    }, [pageIndex, totalPages]);
 
-            const rawText = await res.text().catch(() => '');
-            const resp = (() => {
-                if (!rawText) return null;
-                try {
-                    return JSON.parse(rawText);
-                } catch {
-                    return { message: rawText };
-                }
-            })();
+    const pagedQuestions = useMemo(() => questionsList, [questionsList]);
 
-            if (!res.ok) {
-                const msg =
-                    resp?.error ||
-                    resp?.message ||
-                    resp?.detail ||
-                    (rawText ? rawText : null) ||
-                    (resp ? JSON.stringify(resp) : null) ||
-                    `Request failed (${res.status})`;
-                throw new Error(`Request failed (${res.status}): ${msg}`);
-            }
+    const startRow = totalItems === 0 ? 0 : (pageIndex * pageSize) + 1;
+    const endRow = totalItems === 0 ? 0 : Math.min(totalItems, (pageIndex + 1) * pageSize);
 
-            try {
-                localStorage.setItem(`round_${roundId}_confirm_selection_response`, JSON.stringify(resp));
-                localStorage.setItem(`round_${roundId}_confirmed_question_ids`, JSON.stringify(questionIds));
-            } catch {
-                // ignore storage failures
-            }
-
-            onSave({
-                ...config,
-                previewQuestions: previewQuestions,
-                setupResponse: setupResponse,
-                confirmResponse: resp,
-                isConfirmed: true,
-            });
-        } catch (e) {
-            setConfirmError(e?.message || 'Failed to confirm selection');
-        } finally {
-            setIsConfirming(false);
-        }
-    };
-
-    // REDIRECT LOGIC: If viewMode is preview, show the table
-    if (viewMode === 'preview') {
-        return (
-            <QuestionPreviewTable
-                questions={previewQuestions}
-                onBack={() => setViewMode('form')}
-                onConfirm={handleConfirmSelection}
-                isConfirming={isConfirming}
-                confirmError={confirmError}
-            />
-        );
-    }
+    useEffect(() => {
+        if (!lastAppliedFilters) return;
+        fetchQuestionsPage({
+            filters: lastAppliedFilters,
+            page: pageIndex + 1,
+            pageSize,
+        });
+    }, [fetchQuestionsPage, lastAppliedFilters, pageIndex, pageSize]);
 
     return (
-        <div className={styles.container}>
-            <div className={styles.formCard}>
-                {/* Header Section */}
-                <div className={styles.header}>
-                    <button className={styles.backLink} onClick={onBack}>
-                        <i className="fas fa-arrow-left"></i> Back to Tournament Setup
-                    </button>
-                    <h1 className={styles.title}>
-                        {roundData?.gameSetup?.type?.charAt(0).toUpperCase() + roundData?.gameSetup?.type?.slice(1)} {roundData?.gameSetup?.subType?.charAt(0).toUpperCase() + roundData?.gameSetup?.subType?.slice(1)} Setup
-                    </h1>
-                    <p className={styles.subtitle}>Configure {roundData?.gameSetup?.subType} parameters for {roundData?.name}</p>
-                </div>
-
-                <div className={styles.formSection}>
-                    {/* 0. Options Selection */}
-                    <div className={styles.field}>
-                        <label className={styles.label}>Options Source</label>
-                        <div className={styles.radioGroup}>
-                            <label className={styles.radioLabel}>
-                                <input type="radio" name="source" value="previous" checked={config.source === 'previous'} onChange={(e) => setConfig({ ...config, source: e.target.value })} />
-                                <span>Pick Questions from previous Event</span>
-                            </label>
-                            <label className={styles.radioLabel}>
-                                <input type="radio" name="source" value="fresh" checked={config.source === 'fresh'} onChange={(e) => setConfig({ ...config, source: e.target.value })} />
-                                <span>Create fresh set</span>
-                            </label>
-                        </div>
-                    </div>
-
-                    <div className={styles.grid2}>
-                        {/* 1. Total Questions */}
-                        <div className={styles.field}>
-                            <label className={styles.label}>1. Total Questions</label>
-                            <input
-                                type="number"
-                                className={styles.input}
-                                value={config.totalQuestions}
-                                onChange={(e) => setConfig({ ...config, totalQuestions: e.target.value })}
-                                placeholder="e.g. 20"
-                            />
-                        </div>
-                        {/* 2. Content Types */}
-                        <div className={styles.field}>
-                            <label className={styles.label}>2. Questions can have</label>
-                            <div className={styles.checkboxGroup}>
-                                <label className={styles.checkboxLabel}>
-                                    <input type="checkbox" checked={config.contentTypes.text} onChange={(e) => setConfig({ ...config, contentTypes: { ...config.contentTypes, text: e.target.checked } })} />
-                                    <span className={styles.checkboxBox}></span> Text
-                                </label>
-                                <label className={styles.checkboxLabel}>
-                                    <input type="checkbox" checked={config.contentTypes.video} onChange={(e) => setConfig({ ...config, contentTypes: { ...config.contentTypes, video: e.target.checked } })} />
-                                    <span className={styles.checkboxBox}></span> Video
-                                </label>
-                                <label className={styles.checkboxLabel}>
-                                    <input type="checkbox" checked={config.contentTypes.audio} onChange={(e) => setConfig({ ...config, contentTypes: { ...config.contentTypes, audio: e.target.checked } })} />
-                                    <span className={styles.checkboxBox}></span> Audio
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* 3. Difficulty proportions */}
-                    <div className={styles.field}>
-                        <label className={styles.label}>3. Difficulty Level Proportions</label>
-                        <div className={styles.grid3}>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.subLabel}>Easy</label>
-                                <input type="number" className={styles.input} value={config.difficulty.easy} onChange={(e) => setConfig({ ...config, difficulty: { ...config.difficulty, easy: e.target.value } })} />
-                            </div>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.subLabel}>Medium</label>
-                                <input type="number" className={styles.input} value={config.difficulty.medium} onChange={(e) => setConfig({ ...config, difficulty: { ...config.difficulty, medium: e.target.value } })} />
-                            </div>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.subLabel}>Hard</label>
-                                <input type="number" className={styles.input} value={config.difficulty.hard} onChange={(e) => setConfig({ ...config, difficulty: { ...config.difficulty, hard: e.target.value } })} />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* 4. Type of responses */}
-                    <div className={styles.field}>
-                        <label className={styles.label}>4. Type of Responses (Number of Q's)</label>
-                        <div className={styles.grid2}>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.subLabel}>MCQ</label>
-                                <input type="number" className={styles.input} value={config.responses.mcq} onChange={(e) => setConfig({ ...config, responses: { ...config.responses, mcq: e.target.value } })} />
-                            </div>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.subLabel}>True / False</label>
-                                <input type="number" className={styles.input} value={config.responses.trueFalse} onChange={(e) => setConfig({ ...config, responses: { ...config.responses, trueFalse: e.target.value } })} />
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className={styles.grid2}>
-                        {/* 5. Topics */}
-                        <div className={styles.field}>
-                            <label className={styles.label}>5. Topics (Multi Select)</label>
-                            <select className={styles.input} onChange={(e) => setConfig({ ...config, topics: [e.target.value] })}>
-                                <option>Select Topics...</option>
-                                <option>Technology</option>
-                                <option>General Knowledge</option>
-                            </select>
-                        </div>
-                        {/* 6. Diff Qs */}
-                        <div className={styles.field}>
-                            <label className={styles.label}>6. Set different questions for each participant?</label>
-                            <div className={styles.radioGroup}>
-                                <label className={styles.radioLabel}>
-                                    <input type="radio" name="diffQ" checked={config.diffQuestions === 'yes'} onChange={() => setConfig({ ...config, diffQuestions: 'yes' })} />
-                                    <span>Yes</span>
-                                </label>
-                                <label className={styles.radioLabel}>
-                                    <input type="radio" name="diffQ" checked={config.diffQuestions === 'no'} onChange={() => setConfig({ ...config, diffQuestions: 'no' })} />
-                                    <span>No</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div className={styles.grid2}>
-                        {/* 9. Order */}
-                        <div className={styles.field}>
-                            <label className={styles.label}>9. Set different order for each participant?</label>
-                            <div className={styles.radioGroup}>
-                                <label className={styles.radioLabel}>
-                                    <input type="radio" name="order" checked={config.diffOrder === 'yes'} onChange={() => setConfig({ ...config, diffOrder: 'yes' })} />
-                                    <span>Yes</span>
-                                </label>
-                                <label className={styles.radioLabel}>
-                                    <input type="radio" name="order" checked={config.diffOrder === 'no'} onChange={() => setConfig({ ...config, diffOrder: 'no' })} />
-                                    <span>No</span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* 10. Scoring Logic */}
-                    <div className={styles.field}>
-                        <label className={styles.label}>10. Scoring Logic (Marks)</label>
-                        <div className={styles.scoringGrid}>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.scoreLabel} style={{ color: '#10b981' }}>
-                                    <i className="fas fa-check-circle"></i> Fully Right
-                                </label>
-                                <input type="number" className={styles.input} placeholder="0" value={config.scoring.right} onChange={(e) => setConfig({ ...config, scoring: { ...config.scoring, right: e.target.value } })} />
-                            </div>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.scoreLabel} style={{ color: '#f59e0b' }}>
-                                    <i className="fas fa-dot-circle"></i> Partial Right
-                                </label>
-                                <input type="number" className={styles.input} placeholder="0" value={config.scoring.partial} onChange={(e) => setConfig({ ...config, scoring: { ...config.scoring, partial: e.target.value } })} />
-                            </div>
-                            <div className={styles.inputGroup}>
-                                <label className={styles.scoreLabel} style={{ color: '#ef4444' }}>
-                                    <i className="fas fa-times-circle"></i> Wrong Ans
-                                </label>
-                                <input type="number" className={styles.input} placeholder="0" value={config.scoring.wrong} onChange={(e) => setConfig({ ...config, scoring: { ...config.scoring, wrong: e.target.value } })} />
-                            </div>
-                        </div>
-                    </div>
-
-                    {/* Timing Fields - Last */}
-                    <div className={styles.grid2}>
-                        <div className={styles.field}>
-                            <label className={styles.label}>11. Total Time to complete Quiz (Mins)</label>
-                            <input
-                                type="number"
-                                className={styles.input}
-                                value={config.totalTime}
-                                onChange={(e) => setConfig({ ...config, totalTime: e.target.value })}
-                                placeholder="e.g. 30"
-                            />
-                        </div>
-                        <div className={styles.field}>
-                            <label className={styles.label}>12. Time for each Question (Optional Secs)</label>
-                            <input
-                                type="number"
-                                className={styles.input}
-                                value={config.timePerQuestion}
-                                onChange={(e) => setConfig({ ...config, timePerQuestion: e.target.value })}
-                                placeholder="e.g. 60"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Townhall Specifics (13-15) */}
-                {isTownhall && (
-                    <div className={styles.formSection} style={{ borderTop: '1px solid #334155', paddingTop: '3rem' }}>
-                        <div className={styles.field}>
-                            <label className={styles.label}>Townhall Specific Parameters</label>
-                            <div className={styles.grid2}>
-                                <div className={styles.field}>
-                                    <label className={styles.labelSmall}>13. Time for pause between questions (Secs)</label>
-                                    <input type="number" className={styles.input} value={config.pauseTime} onChange={(e) => setConfig({ ...config, pauseTime: e.target.value })} />
-                                </div>
-                                <div className={styles.field}>
-                                    <label className={styles.labelSmall}>14. Bonus Points</label>
-                                    <div className={styles.radioGroup}>
-                                        <label className={styles.radioLabel}>
-                                            <input type="radio" name="bonus" checked={config.bonusPoints === 'yes'} onChange={() => setConfig({ ...config, bonusPoints: 'yes' })} />
-                                            <span>Allowed</span>
-                                        </label>
-                                        <label className={styles.radioLabel}>
-                                            <input type="radio" name="bonus" checked={config.bonusPoints === 'no'} onChange={() => setConfig({ ...config, bonusPoints: 'no' })} />
-                                            <span>Not Allowed</span>
-                                        </label>
-                                    </div>
-                                </div>
-                                <div className={styles.field}>
-                                    <label className={styles.labelSmall}>15. Trigger next question</label>
-                                    <div className={styles.radioGroup}>
-                                        <label className={styles.radioLabel}>
-                                            <input type="radio" name="trigger" checked={config.triggerMode === 'automatic'} onChange={() => setConfig({ ...config, triggerMode: 'automatic' })} />
-                                            <span>Automatic</span>
-                                        </label>
-                                        <label className={styles.radioLabel}>
-                                            <input type="radio" name="trigger" checked={config.triggerMode === 'manual'} onChange={() => setConfig({ ...config, triggerMode: 'manual' })} />
-                                            <span>Manual</span>
-                                        </label>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                )}
-
-                <div className={styles.infoFooter}>
-                    <i className="fas fa-database"></i>
-                    Questions will be displayed from the Question Bank matching the <strong>{roundData?.gameSetup?.type}</strong> category.
-                </div>
-
-                <div className={styles.actions}>
-                    <button className={styles.btnGhost} onClick={onBack}>Cancel</button>
-                    {/* REDIRECT TRIGGER: This button now switches the view mode */}
-                    <button className={styles.btnPrimary} onClick={handleGenerateQuestions} disabled={isGenerating}>
-                        {isGenerating ? 'Generating...' : 'Generate Questions'}
-                    </button>
-                </div>
-
-                {generateError && (
-                    <div style={{ marginTop: '12px', color: '#fca5a5', fontSize: '0.9rem' }}>
-                        {generateError}
-                    </div>
-                )}
-
-                {confirmError && (
-                    <div style={{ marginTop: '12px', color: '#fca5a5', fontSize: '0.9rem' }}>
-                        {confirmError}
-                    </div>
-                )}
-
-                {isConfirming && (
-                    <div style={{ marginTop: '12px', color: '#cbd5e1', fontSize: '0.9rem' }}>
-                        Saving selection...
-                    </div>
-                )}
+        <div className={styles.assessment_wrapper}>
+            <div className={styles.page_title}>
+                <i className="fas fa-cog"></i> Game Configuration & Setup
             </div>
+
+            {/* SECTION 1: ALL FILTERS (White Card) */}
+            <section className={styles.filter_card}>
+                <div className={styles.filter_card_header}>Filters</div>
+
+                <div className={styles.filter_grid}>
+                    {/* Row 1 */}
+                   
+                    <div className={styles.field_group}>
+                        <label>1. Total Questions</label>
+                        <input type="number" value={config.totalQuestions} onChange={e => setConfig({ ...config, totalQuestions: e.target.value })} />
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>2. Content Types</label>
+                        <div className={styles.checkbox_row}>
+                            <label><input type="checkbox" defaultChecked /> Text</label>
+                            <label><input type="checkbox" /> Video</label>
+                        </div>
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>5. Topics (Multi)</label>
+                        <input
+                            type="text"
+                            value={Array.isArray(config.topics) ? config.topics.join(',') : ''}
+                            placeholder="e.g. 1,3"
+                            onChange={(e) => {
+                                const raw = (e.target.value || '').trim();
+                                if (!raw) {
+                                    setConfig({ ...config, topics: [] });
+                                    return;
+                                }
+                                const parts = raw
+                                    .split(',')
+                                    .map((s) => s.trim())
+                                    .filter(Boolean);
+                                setConfig({ ...config, topics: parts });
+                            }}
+                        />
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>Age Group</label>
+                        <input
+                            type="number"
+                            value={config.age_group}
+                            placeholder="e.g. 2"
+                            onChange={(e) => setConfig({ ...config, age_group: e.target.value })}
+                        />
+                    </div>
+
+                    {/* Row 2: Difficulty Proportions */}
+                    <div className={styles.field_group}>
+                        <label>3. Difficulty (E / M / H %)</label>
+                        <div className={styles.triple_input}>
+                            <input
+                                type="number"
+                                placeholder="E"
+                                value={config.diff.easy}
+                                onChange={(e) => setConfig({ ...config, diff: { ...config.diff, easy: e.target.value } })}
+                            />
+                            <input
+                                type="number"
+                                placeholder="M"
+                                value={config.diff.med}
+                                onChange={(e) => setConfig({ ...config, diff: { ...config.diff, med: e.target.value } })}
+                            />
+                            <input
+                                type="number"
+                                placeholder="H"
+                                value={config.diff.hard}
+                                onChange={(e) => setConfig({ ...config, diff: { ...config.diff, hard: e.target.value } })}
+                            />
+                        </div>
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>4. Resp Types (MCQ / TF)</label>
+                        <div className={styles.double_input}>
+                            <input
+                                type="number"
+                                placeholder="MCQ"
+                                value={config.resp.mcq}
+                                onChange={(e) => setConfig({ ...config, resp: { ...config.resp, mcq: e.target.value } })}
+                            />
+                            <input
+                                type="number"
+                                placeholder="TF"
+                                value={config.resp.tf}
+                                onChange={(e) => setConfig({ ...config, resp: { ...config.resp, tf: e.target.value } })}
+                            />
+                        </div>
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>6. Different Qs per User</label>
+                        <select><option>No</option><option>Yes</option></select>
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>9. Different Order per User</label>
+                        <select><option>No</option><option>Yes</option></select>
+                    </div>
+
+                    {/* Row 3: Scoring & Timing */}
+                    <div className={styles.field_group}>
+                        <label>10. Scoring (R / P / W)</label>
+                        <div className={styles.triple_input}>
+                            <input type="number" placeholder="R" />
+                            <input type="number" placeholder="P" />
+                            <input type="number" placeholder="W" />
+                        </div>
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>11. Total Time (Mins)</label>
+                        <input type="number" placeholder="e.g. 30" />
+                    </div>
+                    <div className={styles.field_group}>
+                        <label>12. Time per Question (Secs)</label>
+                        <input type="number" placeholder="e.g. 60" />
+                    </div>
+
+                    {/* Townhall specific if needed */}
+                    {isTownhall && (
+                        <div className={styles.field_group}>
+                            <label>15. Trigger Mode</label>
+                            <select><option>Manual</option><option>Automatic</option></select>
+                        </div>
+                    )}
+                </div>
+
+                <div className={styles.filter_actions}>
+                    <button
+                        className={styles.btn_clear}
+                        onClick={() => {
+                            setQuestionsList([]);
+                            setTotalItemsFromApi(0);
+                            setFetchError(null);
+                            setLastAppliedFilters(null);
+                            setPageIndex(0);
+                        }}
+                    >
+                        Clear Filters
+                    </button>
+                    <button className={styles.btn_apply} onClick={handleApplyFilters} disabled={isProcessing}>
+                        {isProcessing ? 'Loading…' : 'Apply Filters'}
+                    </button>
+                </div>
+            </section>
+
+            {/* SECTION 2: TABLE (Blue Header Card) */}
+            <section className={styles.table_card}>
+                <div className={styles.blue_header_bar}>
+                    <span>Question Preview Mapping</span>
+
+                </div>
+
+                <div className={styles.table_toolbar}>
+                    <div className={styles.row_selector}>
+                        <span>Rows:</span>
+                        <select
+                            value={pageSize}
+                            onChange={(e) => {
+                                const next = Number.parseInt(e.target.value, 10);
+                                setPageSize(Number.isFinite(next) && next > 0 ? next : 10);
+                            }}
+                        >
+                            <option value={10}>10</option>
+                            <option value={20}>20</option>
+                            <option value={50}>50</option>
+                            <option value={100}>100</option>
+                        </select>
+                    </div>
+                    <div className={styles.pagination_right}>
+                        <span className={styles.pagination_meta}>Showing {startRow}-{endRow} of {totalItems}</span>
+                        <button
+                            className={styles.pagination_btn}
+                            type="button"
+                            onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                            disabled={pageIndex === 0}
+                        >
+                            Prev
+                        </button>
+                        <span className={styles.pagination_meta}>Page {pageIndex + 1} / {totalPages}</span>
+                        <button
+                            className={styles.pagination_btn}
+                            type="button"
+                            onClick={() => setPageIndex((p) => Math.min(totalPages - 1, p + 1))}
+                            disabled={pageIndex >= totalPages - 1}
+                        >
+                            Next
+                        </button>
+                    </div>
+                </div>
+
+                <div className={styles.table_viewport}>
+                    {questionsList.length > 0 ? (
+                        <QuestionPreviewTable questions={pagedQuestions} />
+                    ) : (
+                        <div className={styles.empty_state}>
+                            <i className="fas fa-database"></i>
+                            <p>{fetchError ? fetchError : 'No data selected. Adjust the configuration filters above and click Apply.'}</p>
+                        </div>
+                    )}
+                </div>
+            </section>
         </div>
     );
 }
