@@ -38,7 +38,7 @@ const Rewards = () => {
   ];
 
   const handleRewardClick = (reward) => {
-    navigate(`/coming-soon/${reward.name.toLowerCase().replace(' ', '-')}`);
+    navigate(`/wordgames/coming-soon/${reward.name.toLowerCase().replace(' ', '-')}`);
   };
 
   return (

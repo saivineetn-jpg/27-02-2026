@@ -38,7 +38,7 @@ const Communication = () => {
   ];
 
   const handleActivityClick = (activity) => {
-    navigate(`/coming-soon/${activity.name.toLowerCase().replace(' ', '-')}`);
+    navigate(`/wordgames/coming-soon/${activity.name.toLowerCase().replace(' ', '-')}`);
   };
 
   return (

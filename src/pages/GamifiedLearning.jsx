@@ -42,7 +42,7 @@ const GamifiedLearning = () => {
       return;
     }
     // For all other games, redirect to coming soon
-    navigate(`/coming-soon/${game.name.toLowerCase().replace(/\s+/g, '-')}`);
+    navigate(`/wordgames/coming-soon/${game.name.toLowerCase().replace(/\s+/g, '-')}`);
     return;
   };
 

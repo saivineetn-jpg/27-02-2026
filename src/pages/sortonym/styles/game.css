@@ -28,49 +28,68 @@
 
 /* Header */
 .game-header-compact {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     padding: 10px 16px;
     background: var(--brand-white);
     border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    height: 64px;
+    min-height: 64px;
     flex-shrink: 0;
 }
 
-.header-left {
-    flex: 1;
+.game-top {
     display: flex;
+    justify-content: space-between;
     align-items: center;
-    min-width: 0;
-}
-
-.header-right {
-    flex: 1;
-    align-items: center;
-    min-width: 0;
-}
-
-.header-right {
-    justify-content: flex-end;
-}
-
-.header-center {
-    flex: 0 0 auto;
-    margin: 0 10px;
-    display: flex;
-    justify-content: center;
+    width: 100%;
 }
 
 .header-player {
+    flex: 1;
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     font-size: 14px;
     font-weight: 600;
     color: var(--cool-gray);
-    flex-shrink: 1;
-    min-width: 0;
+    min-width: 60px;
+    /* Ensure space for player */
+}
+
+.center-header {
+    flex: 2;
+    /* Give more space to center */
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.target-label {
+    font-size: 10px;
+    letter-spacing: 1.5px;
+    color: var(--slate-gray);
+    font-weight: 700;
+    margin-bottom: 2px;
+    text-transform: uppercase;
+    display: block;
+    /* Ensure it takes a line */
+}
+
+.target-word {
+    font-size: 28px;
+    /* Desktop size */
+    font-weight: 900;
+    color: var(--brand-black);
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.header-right {
+    flex: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
 }
 
 .header-player i {
@@ -126,6 +145,7 @@
     border: 1px solid #FCD34D;
     white-space: nowrap;
     transition: all 0.2s;
+    cursor: pointer;
 }
 
 .header-timer {
@@ -141,37 +161,14 @@
     box-shadow: 0 2px 8px rgba(0, 166, 63, 0.2);
 }
 
-.header-level {
-    text-align: right;
-    font-size: 11px;
-    font-weight: 800;
-    text-transform: uppercase;
-    color: var(--slate-gray);
-    flex-shrink: 0;
-    min-width: 80px;
-}
-
-.best-score-display {
-    text-align: right;
-    display: flex;
-    flex-direction: column;
-}
-
-.best-label {
-    font-size: 9px;
-    opacity: 0.7;
-    margin-bottom: -2px;
-}
-
-.best-value {
-    font-size: 13px;
-    font-weight: 800;
-    color: var(--brand-green);
-}
-
 @media (max-width: 768px) {
     .game-header-compact {
-        padding: 5px 24px;
+        padding: 8px 12px;
+    }
+
+    .game-top {
+        gap: 8px;
+        /* Reduce gap between sections */
     }
 
     .header-player i {
@@ -181,28 +178,53 @@
     }
 
     .player-name-text {
-        max-width: 70px;
-        font-size: 13px;
+        max-width: 0;
+        /* Hide name on strictly mobile if needed, or set small width */
+        width: 0;
+        opacity: 0;
+        margin: 0;
+        /* Hiding name on mobile to save space for word */
     }
 
-    .round-count-badge {
-        font-size: 10px;
-        padding: 2px 6px;
+    .header-player {
+        justify-content: flex-start;
+        flex: 0;
+        /* Don't take extra space */
+        min-width: auto;
+    }
+
+    .center-header {
+        flex: 1;
+        width: 100%;
+        /* Take remaining space */
+    }
+
+    .target-label {
+        font-size: 9px;
+        letter-spacing: 1px;
+    }
+
+    .target-word {
+        font-size: 20px;
+        /* Much smaller to fit */
+    }
+
+    .header-right {
+        gap: 8px;
+        flex: 0;
+        /* Don't expand unnecessarily */
     }
 
     .header-timer {
-        font-size: 14px;
-        padding: 6px 12px;
-        min-width: 65px;
+        font-size: 12px;
+        padding: 4px 8px;
+        min-width: 45px;
     }
 
     .hint-control-btn {
-        padding: 5px 10px;
+        padding: 4px 8px;
         font-size: 12px;
-    }
-
-    .header-level {
-        min-width: 60px;
+        gap: 4px;
     }
 }
 
@@ -452,109 +474,137 @@
     .game-play-area {
         height: 100%;
         display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 32px;
-        align-items: stretch;
+        grid-template-columns: 320px 1fr 540px;
+        /* Word Bank (wider) | Center | Drop Zones */
+        gap: 28px;
+        align-items: start;
     }
 
-    /* Column Headers & Containers */
-    .drop-zone {
+    /* Left Column - Word Bank */
+    .source-zone-container {
+        order: 0;
+        /* Reset for desktop */
         height: 100%;
         display: flex;
         flex-direction: column;
-        background: white !important;
-        border-radius: 20px !important;
-        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06) !important;
-        border: 2px solid #e5e7eb !important;
+        background: white;
+        border-radius: 16px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
         overflow: hidden;
-        min-height: 480px;
+        /* Ensure rounded corners clip content */
+        border: 1px solid #e2e8f0;
     }
 
-    .drop-zone.synonyms {
-        border-color: #22c55e !important;
-        background: #f0fdf4 !important;
-    }
-
-    .drop-zone.antonyms {
-        border-color: #f59e0b !important;
-        background: #fffbeb !important;
-    }
-
-    .source-zone {
-        border-color: #cbd5e1 !important;
-    }
-
-    .zone-header {
-        padding: 20px 24px;
-        border-bottom: 2px solid rgba(0, 0, 0, 0.05);
-        background: rgba(255, 255, 255, 0.5);
-        font-size: 14px;
-        font-weight: 800;
-        text-transform: uppercase;
+    .source-header {
+        padding: 18px 20px;
+        border-bottom: 1px solid #f1f5f9;
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-bottom: 0px;
+        background: #f8fafc;
     }
 
-    .zone-content,
     .source-pool {
         flex: 1;
         overflow-y: auto;
-        padding: 24px;
+        padding: 16px;
         display: grid;
         grid-template-columns: 1fr 1fr;
-        gap: 16px;
+        gap: 10px;
         align-content: start;
+        grid-auto-rows: min-content;
+        /* Custom Scrollbar for better visibility */
         scrollbar-width: thin;
         scrollbar-color: #cbd5e1 transparent;
     }
 
-    .source-pool {
-        grid-template-columns: 1fr 1fr;
-        /* Keep 2 cols for words */
+    /* Webkit Scrollbar */
+    .source-pool::-webkit-scrollbar {
+        width: 6px;
     }
 
-    /* Fix heights to prevent over-scrolling on main page */
-    .game-board {
-        height: calc(100vh - 180px);
-        /* Adjust based on header+footer */
-        overflow: hidden;
-        padding: 24px 48px;
+    .source-pool::-webkit-scrollbar-track {
+        background: transparent;
     }
 
-    .game-container {
-        height: 100%;
+    .source-pool::-webkit-scrollbar-thumb {
+        background-color: #cbd5e1;
+        border-radius: 20px;
     }
 
-    /* Word Tile Scaling */
-    .word-card,
-    .word-chip {
-        min-height: 50px;
-        font-size: 14px;
-        padding: 10px 15px;
-        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    .word-card {
+        padding: 13px 20px;
+        font-size: 14.5px;
+        font-weight: 700;
+        text-align: center;
+        min-height: 44px;
         display: flex;
         align-items: center;
         justify-content: center;
     }
 
-    /* Footer Centering */
+    /* Center Column - Anchor Word (Large) */
+    .anchor-word-text {
+        font-size: 32px;
+    }
+
+    .anchor-zone-container {
+        order: 0;
+        /* Reset for desktop */
+    }
+
+    .target-zones-container {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        height: 100%;
+        order: 0;
+        /* Reset for desktop */
+    }
+
+    /* Right Column - Drop Zones (SIDE BY SIDE) */
+    .game-play-area>.target-zones-container {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+        height: 100%;
+        align-content: start;
+    }
+
+    .drop-zone {
+        min-height: 380px;
+        height: auto;
+        padding: 0;
+    }
+
+    .zone-header {
+        font-size: 13px;
+        padding: 14px 16px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        margin-bottom: 0;
+    }
+
+    .zone-content {
+        padding: 16px;
+        min-height: 300px;
+    }
+
+    /* Footer */
     .game-footer-controls {
-        position: fixed;
-        bottom: 0;
-        width: 100%;
-        background: white;
-        padding: 20px;
+        position: static;
+        box-shadow: none;
+        padding: 16px 32px;
+        gap: 16px;
         display: flex;
         justify-content: center;
-        gap: 20px;
-        border-top: 1px solid #e5e7eb;
     }
 
     .btn {
-        min-width: 180px;
-        padding: 14px 40px;
+        padding: 12px 40px;
+        font-size: 14px;
+        width: auto;
+        min-width: 200px;
     }
 
     /* Scrollbar */
@@ -888,19 +938,75 @@
     .game-board {
         max-width: 1600px;
         margin: 0 auto;
-        padding: 30px 48px;
-        height: calc(100vh - 200px);
+        padding: 40px 60px;
     }
 
     /* Balanced 3-Column Grid */
     .game-play-area {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: 350px 1fr 680px;
+        gap: 40px;
+        align-items: start;
+    }
+
+    /* 1. Left Column: Word Bank */
+    .source-zone-container {
+        width: 100%;
+        max-width: 350px;
+    }
+
+    .source-pool {
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+    }
+
+    .word-card {
+        padding: 16px 24px;
+        font-size: 16px;
+    }
+
+    /* 2. Center Column: Anchor Word */
+    .anchor-word-text {
+        font-size: 48px;
+        margin-bottom: 16px;
+    }
+
+    .anchor-label {
+        font-size: 14px;
+        letter-spacing: 2px;
+        margin-bottom: 12px;
+    }
+
+    .anchor-word-section p {
+        font-size: 16px;
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    /* 3. Right Column: Drop Zones */
+    .game-play-area>.target-zones-container {
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
         gap: 32px;
-        height: 100%;
     }
 
     .drop-zone {
-        min-height: 500px;
+        flex: 1;
+        width: 320px;
+        min-height: 450px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .zone-content {
+        flex: 1;
+        padding: 24px;
+    }
+
+    .word-chip {
+        padding: 12px 16px;
+        font-size: 15px;
     }
 }
 
@@ -974,18 +1080,95 @@
 
     .game-board {
         max-width: 1800px;
+        /* Wider container */
+        margin: 0 auto;
         padding: 20px 60px;
-        height: calc(100vh - 220px);
     }
 
     /* 3-Column Grid */
     .game-play-area {
-        grid-template-columns: repeat(3, 1fr);
+        display: grid;
+        grid-template-columns: 500px 1fr 900px;
+        /* Much wider columns */
         gap: 40px;
+        align-items: start;
+    }
+
+    /* 1. Left Column: Word Bank */
+    .source-zone-container {
+        width: 100%;
+        max-width: 480px;
+        /* Significantly wider */
+        padding: 0;
+        /* Let inner content handle padding if needed, or keep standard */
+    }
+
+    /* Increase Word Bank inner padding/height if container allows */
+    .source-pool {
+        gap: 16px;
+        grid-template-columns: 1fr 1fr;
+        /* Keep 2 cols but they will be wide */
+        padding: 30px;
+        /* More internal breathing room */
+        min-height: 650px;
+        /* Taller */
+    }
+
+    .word-card {
+        font-size: 18px;
+        /* Larger text */
+        padding: 14px 20px;
+        border-radius: 30px;
+        /* Rounder */
+    }
+
+    /* 2. Center Column: Anchor Word */
+    .anchor-zone-container {
+        margin-top: 30px;
+        /* Lower down */
+        text-align: center;
+    }
+
+    .anchor-word-text {
+        font-size: 48px;
+        /* Specific size requested */
+        margin-bottom: 20px;
+    }
+
+    /* 3. Right Column: Drop Zones */
+    .game-play-area>.target-zones-container {
+        display: flex;
+        flex-direction: row;
+        justify-content: center;
+        gap: 60px;
+        /* Much wider gap */
+        width: 100%;
     }
 
     .drop-zone {
-        min-height: 600px;
+        width: 420px;
+        /* Wider boxes */
+        min-height: 650px;
+        /* Taller boxes */
+        padding: 30px;
+        border-radius: 24px;
+        display: flex;
+        flex-direction: column;
+    }
+
+    .zone-header {
+        font-size: 20px;
+        /* Larger headers */
+        margin-bottom: 20px;
+    }
+
+    .zone-title {
+        font-size: 18px;
+    }
+
+    .word-chip {
+        font-size: 16px;
+        padding: 12px 20px;
     }
 }
 
@@ -1277,12 +1460,12 @@
     html,
     body {
         height: 100%;
-        overflow-x: hidden;
-        overflow-y: auto;
+        overflow: hidden;
         /* No outer scroll */
     }
 
     .game-page.playing-mode {
+        background-color: #f5f7f6;
         height: 100vh;
         display: flex;
         flex-direction: column;

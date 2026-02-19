@@ -45,7 +45,7 @@ const Home = () => {
                     {/* --- Row 1: Primary + 2 Standard --- */}
                     {/* 1. Let's Play (Green) */}
                     <div
-                        onClick={() => navigate('/magrana/game')}
+                        onClick={() => navigate('/wordgames/magrana/game')}
                         className="hp-tile hp-tilePrimary"
                     >
                         <div className="hp-tileIcon hp-tileIconPrimary">

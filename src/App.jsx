@@ -90,14 +90,14 @@ function App() {
 
   const handleFinish = (nextResult) => {
     setBullAndBearsResult(nextResult);
-    navigate('/bull_and_bears_result');
+    navigate('/wordgames/bull_and_bears_result');
   };
 
   useEffect(() => {
     if (!wordGridPendingNav) return;
     if (!activeSessionId) return;
     setWordGridPendingNav(false);
-    navigate('/word_grid_game');
+    navigate('/wordgames/word_grid_game');
   }, [activeSessionId, navigate, wordGridPendingNav]);
 
   const startSession = async () => {
@@ -331,7 +331,7 @@ function App() {
         />
 
         <Route
-          path="/coming-soon/:featureName"
+          path="/wordgames/coming-soon/:featureName"
           element={
             <>
               <Header />
@@ -401,7 +401,7 @@ function App() {
 
         {/* Odd One Out Game Routes */}
         <Route
-          path="/odd-one-out"
+          path="/wordgames/odd-one-out"
           element={
             <AuthProvider>
               <AppLayout />
@@ -444,7 +444,7 @@ function App() {
 
         {/* Sortonym Game Routes */}
         <Route
-          path="/Sortonymhome"
+          path="/wordgames/Sortonymhome"
           element={
             <>
               <Header />
@@ -458,7 +458,7 @@ function App() {
           }
         />
         <Route
-          path="/Sortonymgame"
+          path="/wordgames/Sortonymgame"
           element={
             <>
               <Header />
@@ -472,7 +472,7 @@ function App() {
           }
         />
         <Route
-          path="/Sortonymresult"
+          path="/wordgames/Sortonymresult"
           element={
             <>
               <Header />
@@ -487,7 +487,7 @@ function App() {
         />
 
         <Route
-          path="/wordgrid"
+          path="/wordgames/wordgrid"
           element={
             <>
               <Header />
@@ -497,14 +497,14 @@ function App() {
           }
         />
         <Route
-          path="/word_grid_game"
+          path="/wordgames/word_grid_game"
           element={
             <>
               <Header />
               <Game
                 sessionId={activeSessionId}
-                onExit={() => navigate("/wordgrid")}
-                onFinish={() => navigate("/word_grid_score")}
+                onExit={() => navigate("/wordgames/wordgrid")}
+                onFinish={() => navigate("/wordgames/word_grid_score")}
                 onRestart={restartSession}
               />
               <Footer />
@@ -512,65 +512,65 @@ function App() {
           }
         />
         <Route
-          path="/word_grid_score"
+          path="/wordgames/word_grid_score"
           element={
             <>
               <Header />
               <Score
                 identity={identity}
                 sessionId={activeSessionId}
-                onBackHome={() => navigate("/wordgrid")}
+                onBackHome={() => navigate("/wordgames/wordgrid")}
                 onRetry={restartSession}
-                onShare={() => navigate("/word_grid_share_result")}
+                onShare={() => navigate("/wordgames/word_grid_share_result")}
               />
               <Footer />
             </>
           }
         />
         <Route
-          path="/word_grid_share_result"
+          path="/wordgames/word_grid_share_result"
           element={
             <>
               <Header />
               <ShareResult
                 sessionId={activeSessionId}
-                onBack={() => navigate("/word_grid_score")}
+                onBack={() => navigate("/wordgames/word_grid_score")}
               />
               <Footer />
             </>
           }
         />
 
-        <Route path="/bull_and_bears" element={<Navigate to="/bull_and_bears_home" replace />} />
+        <Route path="/bull_and_bears" element={<Navigate to="/wordgames/bull_and_bears_home" replace />} />
         <Route
-          path="/bull_and_bears_home"
+          path="/wordgames/bull_and_bears_home"
           element={
             <>
               <Header />
-              <BullAndBearsHomePage onPlay={() => navigate('/bull_and_bears_game')} />
+              <BullAndBearsHomePage onPlay={() => navigate('/wordgames/bull_and_bears_game')} />
               <Footer />
             </>
           }
         />
         <Route
-          path="/bull_and_bears_game"
+          path="/wordgames/bull_and_bears_game"
           element={
             <>
               <Header />
-              <BullAndBearsGamePage onBack={() => navigate('/bull_and_bears_home')} onFinish={handleFinish} />
+              <BullAndBearsGamePage onBack={() => navigate('/wordgames/bull_and_bears_home')} onFinish={handleFinish} />
               <Footer />
             </>
           }
         />
         <Route
-          path="/bull_and_bears_result"
+          path="/wordgames/bull_and_bears_result"
           element={
             <>
               <Header />
               <BullAndBearsResultPage
                 result={bullAndBearsResult}
-                onRestart={() => navigate('/bull_and_bears_game')}
-                onHome={() => navigate('/bull_and_bears_home')}
+                onRestart={() => navigate('/wordgames/bull_and_bears_game')}
+                onHome={() => navigate('/wordgames/bull_and_bears_home')}
               />
               <Footer />
             </>
@@ -579,7 +579,7 @@ function App() {
 
         {/* Magrana Game Routes */}
         <Route
-          path="/magrana"
+          path="/wordgames/magrana"
           element={
             <>
               <Header />
@@ -591,7 +591,7 @@ function App() {
           }
         />
         <Route
-          path="/magrana/game"
+          path="/wordgames/magrana/game"
           element={
             <>
               <Header />
@@ -603,7 +603,7 @@ function App() {
           }
         />
         <Route
-          path="/magrana/result"
+          path="/wordgames/magrana/result"
           element={
             <>
               <Header />

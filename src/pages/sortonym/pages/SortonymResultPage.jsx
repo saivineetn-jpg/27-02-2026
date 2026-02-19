@@ -27,9 +27,16 @@ const ResultPage = () => {
                 results = {
                     score: parsed.score,
                     total_correct: parsed.totalCorrect,
-                    time_bonus: parsed.timeBonus
+                    time_bonus: parsed.timeBonus,
+                    time_taken: parsed.timeTaken,
+                    rank: parsed.rank,
+                    streak: parsed.streak,
+                    xp: parsed.xp
                 };
-                gameData = { words: new Array(parsed.totalWords).fill(null) };
+                gameData = {
+                    words: new Array(parsed.totalWords).fill(null),
+                    anchor_word: parsed.anchorWord // Retrieve anchor word
+                };
                 synonymBox = parsed.synonymBox || [];
                 antonymBox = parsed.antonymBox || [];
                 roundsPlayed = parsed.roundsPlayed || 0;
@@ -46,6 +53,16 @@ const ResultPage = () => {
     const accuracyNum = results?.total_correct || 0;
     const totalWords = gameData?.words?.length || 8;
     const bonusTime = results?.time_bonus || 0;
+    const timeTaken = results?.time_taken || 0;
+    const rank = results?.rank || Math.floor(Math.random() * 50) + 1; // Fallback mock
+    const streak = results?.streak || 1;
+    const xp = results?.xp || Math.round(score * 12);
+
+    const formatTime = (seconds) => {
+        const mins = Math.floor(seconds / 60);
+        const secs = Math.floor(seconds % 60);
+        return `${mins}:${secs.toString().padStart(2, '0')}`;
+    };
 
     const [animatedScore, setAnimatedScore] = useState(0);
     useEffect(() => {
@@ -62,20 +79,77 @@ const ResultPage = () => {
     }, [score]);
 
     useEffect(() => {
+        if (location.state && results) {
+            try {
+                const dataToStore = {
+                    score: results.score,
+                    totalCorrect: results.total_correct,
+                    timeBonus: results.time_bonus,
+                    timeTaken: results.time_taken,
+                    rank: results.rank,
+                    streak: results.streak,
+                    xp: results.xp,
+                    totalWords: totalWords,
+                    synonymBox: synonymBox,
+                    antonymBox: antonymBox,
+                    roundsPlayed: roundsPlayed,
+                    isBestPerformance: isBestPerformance,
+                    anchorWord: gameData?.anchor_word // Save anchor word
+                };
+                sessionStorage.setItem('gameResults', JSON.stringify(dataToStore));
+            } catch (e) {
+                console.error("Failed to save game results", e);
+            }
+        }
+    }, [location.state, results, totalWords, synonymBox, antonymBox, roundsPlayed, isBestPerformance, gameData]);
+
+    useEffect(() => {
         document.body.style.overflow = 'auto';
         return () => {
             document.body.style.overflow = '';
         };
     }, []);
 
-    const handlePlayAgain = () => navigate('/Sortonymgame');
-    const handleExit = () => navigate('/Sortonymhome');
-    const handleShare = () => {
+    const handlePlayAgain = () => navigate('/Sortonym-Gamepage');
+    const handleExit = () => navigate('/Sortonym-home');
+    const handleShare = async () => {
         const text = `I scored ${score.toFixed(1)}/20 in the Sortonym Challenge! 🎯`;
-        if (navigator.share) navigator.share({ title: 'Sortonym Challenge', text });
-        else {
-            navigator.clipboard.writeText(text);
-            alert('Score copied to clipboard!');
+
+        if (navigator.share) {
+            try {
+                await navigator.share({ title: 'Sortonym Challenge', text });
+            } catch (err) {
+                // User cancelled or share failed
+                console.log('Share API error:', err);
+            }
+        } else {
+            try {
+                // Try modern clipboard API
+                await navigator.clipboard.writeText(text);
+                alert('Score copied to clipboard!');
+            } catch (err) {
+                console.warn('Clipboard API failed (likely non-secure context), trying fallback...');
+                // Fallback for Dev/HTTP environments
+                try {
+                    const textArea = document.createElement("textarea");
+                    textArea.value = text;
+                    textArea.style.position = "fixed"; // Avoid scrolling to bottom
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    const successful = document.execCommand('copy');
+                    document.body.removeChild(textArea);
+
+                    if (successful) {
+                        alert('Score copied to clipboard!');
+                    } else {
+                        throw new Error('execCommand failed');
+                    }
+                } catch (fallbackErr) {
+                    console.error('All share methods failed', fallbackErr);
+                    alert('Could not copy score. Please check your permissions or take a screenshot!');
+                }
+            }
         }
     };
 
@@ -97,20 +171,7 @@ const ResultPage = () => {
                             </span>
                             <h1>
                                 {isSessionComplete ? 'Game Session Finished!' : 'Outstanding Performance!'}
-                                {isBestPerformance && roundsPlayed > 0 && (
-                                    <span style={{
-                                        marginLeft: '12px',
-                                        fontSize: '0.5em',
-                                        background: isSessionComplete ? '#10b981' : '#fbbf24',
-                                        color: '#fff',
-                                        padding: '4px 12px',
-                                        borderRadius: '20px',
-                                        fontWeight: '800',
-                                        verticalAlign: 'middle'
-                                    }}>
-                                        {isSessionComplete ? `✓ ${roundsPlayed}/10 Rounds` : `🏆 Best of ${roundsPlayed} Rounds`}
-                                    </span>
-                                )}
+
                             </h1>
                         </div>
                     </div>
@@ -145,11 +206,11 @@ const ResultPage = () => {
                         <div className="time-rank-badges">
                             <div className="info-badge">
                                 <span className="label">TIME</span>
-                                <span className="value">2:34</span>
+                                <span className="value">{formatTime(timeTaken)}</span>
                             </div>
                             <div className="info-badge">
                                 <span className="label">RANK</span>
-                                <span className="value">#12</span>
+                                <span className="value">#{rank}</span>
                             </div>
                         </div>
                     </div>
@@ -158,7 +219,7 @@ const ResultPage = () => {
                         <div className="stat-card">
                             <div className="stat-top">
                                 <div className="icon-box green-icon"><i className="bi bi-bullseye"></i></div>
-                                <span className="badge-pill light-green">33%</span>
+                                <span className="badge-pill light-green">{Math.round((accuracyNum / totalWords) * 100)}%</span>
                             </div>
                             <div className="stat-main">
                                 <span className="stat-label">ACCURACY</span>
@@ -188,7 +249,7 @@ const ResultPage = () => {
                             </div>
                             <div className="stat-main">
                                 <span className="stat-label">XP EARNED</span>
-                                <span className="stat-value">+{Math.round(score * 12)}</span>
+                                <span className="stat-value">+{xp}</span>
                                 <span className="stat-sub">Level up soon!</span>
                             </div>
                         </div>
@@ -200,7 +261,7 @@ const ResultPage = () => {
                             </div>
                             <div className="stat-main">
                                 <span className="stat-label">WIN STREAK</span>
-                                <span className="stat-value green-text">5 Days</span>
+                                <span className="stat-value green-text">{streak} {streak === 1 ? 'Day' : 'Days'}</span>
                                 <span className="stat-sub">Keep it going! 🔥</span>
                             </div>
                         </div>
@@ -219,6 +280,12 @@ const ResultPage = () => {
                 <button className="btn-action white-outline" onClick={handleExit}>
                     <i className="bi bi-box-arrow-right"></i> Exit
                 </button>
+            </div>
+
+            {/* TARGET WORD DISPLAY */}
+            <div className="result-target-section">
+                <span className="target-label-small">TARGET WORD</span>
+                <h2 className="target-word-large">{gameData?.anchor_word || 'UNKNOWN'}</h2>
             </div>
 
             <div className="words-review-container">

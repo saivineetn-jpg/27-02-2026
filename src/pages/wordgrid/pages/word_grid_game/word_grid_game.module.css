@@ -1,5 +1,5 @@
 .container {
-  min-height: 100%;
+  min-height: 100vh;
   background: #f6f7f7;
   padding: 14px 14px 22px;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;

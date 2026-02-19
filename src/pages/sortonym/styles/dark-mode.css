@@ -1,20 +1,57 @@
 /* Dark Mode Styles */
+
+
+/* 1. Global Dark Theme Variables & Base */
+
 body.dark-mode {
   background-color: #0f1419;
   color: #e7e9ea;
 }
 
-/* Dark Mode for Landing Page */
-body.dark-mode .landing-shell {
+
+body.dark-mode .brand-header h1 {
+  color: #ffffff;
+}
+
+body.dark-mode .brand-header .hero-subtitle {
+  color: #9CA3AF;
+}
+
+body.dark-mode .game-master-card {
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+  border: 1px solid #2f3336;
+}
+
+body.dark-mode .feature-card-green {
+  background-color: #1c2330;
+  border: 1px solid #2f3336;
+}
+
+body.dark-mode .feature-card-green h3 {
+  color: #e7e9ea;
+}
+
+body.dark-mode .feature-card-green p {
+  color: #8f90a6;
+}
+
+body.dark-mode .feature-card-green:hover {
+  background-color: #2f3336;
+  border-color: #00A63F;
+}
+
+/* 3. Game Page Specific Overrides */
+body.dark-mode .game-page.playing-mode {
   background-color: #0f1419;
   color: #e7e9ea;
 }
 
+
 body.dark-mode .landing-topbar {
+
   background: #1c2330;
   border-bottom: 1px solid #2f3336;
 }
-
 body.dark-mode .topbar-logo-text {
   color: #e7e9ea;
 }
@@ -555,10 +592,86 @@ body.dark-mode .stat-box {
 body.dark-mode .stat-value {
   color: #00A63F;
 }
+body.dark-mode .target-word {
+  color: #ffffff;
+}
+
+body.dark-mode .target-label {
+  color: #8f90a6;
+}
+
+body.dark-mode .game-board {
+  background: #0f1419;
+}
+
+body.dark-mode .source-zone-container,
+body.dark-mode .drop-zone {
+  background: #1c2330;
+  border-color: #2f3336;
+}
+
+body.dark-mode .synonym-zone {
+  background: rgba(34, 197, 94, 0.05);
+  border-color: rgba(34, 197, 94, 0.3);
+}
+
+body.dark-mode .antonym-zone {
+  background: rgba(239, 68, 68, 0.05);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+
+body.dark-mode .zone-header {
+  color: #e7e9ea;
+}
+
+body.dark-mode .zone-placeholder {
+  color: #53565A;
+}
+
+body.dark-mode .game-footer-controls {
+  background: #1c2330;
+  border-top: 1px solid #2f3336;
+}
+
+body.dark-mode .btn-exit {
+  background: transparent;
+  color: #e7e9ea;
+  border-color: #e7e9ea;
+}
+
+body.dark-mode .btn-exit:hover {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* 4. Result Page Specific Overrides */
+body.dark-mode .result-dashboard-container {
+  background-color: #0f1419;
+}
+
+body.dark-mode .result-main-card {
+  background-color: #1c2330;
+  box-shadow: none;
+  border: 1px solid #2f3336;
+}
+
+body.dark-mode .score-circle-panel {
+  background-color: #161b22;
+  /* Slightly darker inner panel */
+}
+
+body.dark-mode .score-value-text .score-label {
+  color: #8f90a6;
+}
+
+body.dark-mode .stat-card {
+  background-color: #161b22;
+  border: 1px solid #2f3336;
+}
 
 body.dark-mode .stat-label {
   color: #8f90a6;
 }
+
 
 body.dark-mode .download-button {
   background-color: #00A63F;
@@ -978,4 +1091,43 @@ body.dark-mode .daily-challenge-results-countdown-label {
 /* Dark Mode transitions */
 body.dark-mode * {
   transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+body.dark-mode .stat-value {
+  color: #e7e9ea;
+}
+
+body.dark-mode .review-column.green-header,
+body.dark-mode .review-column.red-header {
+  /* Keep headers colorful but maybe dim them slightly or keep as is */
+}
+
+body.dark-mode .review-list {
+  background-color: #161b22;
+  border: 1px solid #2f3336;
+}
+
+body.dark-mode .review-item {
+  border-bottom: 1px solid #2f3336;
+}
+
+body.dark-mode .review-item .word {
+  color: #e7e9ea;
+}
+
+body.dark-mode .item-text .status-label {
+  color: #8f90a6;
+}
+
+/* 5. Common UI Elements */
+body.dark-mode .level-slider {
+  background: #2f3336;
+}
+
+body.dark-mode .level-slider::-webkit-slider-thumb {
+  border-color: #1c2330;
+}
+
+body.dark-mode .level-ticks {
+  color: #8f90a6;
 }

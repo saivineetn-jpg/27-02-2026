@@ -63,7 +63,7 @@ export function useWordGridLogic() {
       setActiveSessionId(session.id);
       setActiveLevel(session.level);
 
-      navigate("/word_grid_game");
+      navigate("/wordgames/word_grid_game");
     } catch (e) {
       setLastError(e?.message || "Failed to start session");
     } finally {
@@ -81,7 +81,7 @@ export function useWordGridLogic() {
       setActiveSessionId(session.id);
       setActiveLevel(session.level);
 
-      navigate("/word_grid_game");
+      navigate("/wordgames/word_grid_game");
     } catch (e) {
       setLastError(e?.message || "Failed to restart session");
     }

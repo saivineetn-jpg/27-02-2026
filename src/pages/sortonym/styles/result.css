@@ -43,10 +43,10 @@ body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 24px;
+    gap: 13px;
     font-family: 'Outfit', sans-serif;
     max-width: 1000px;
-    margin: 100px auto;
+    margin: 0 auto;
 }
 
 /* --- TOP CARD --- */
@@ -215,7 +215,7 @@ body {
 }
 
 .score-num {
-    font-size: 3rem;
+    font-size: 2.5rem;
     font-weight: 900;
     color: var(--dash-text-main);
     line-height: 1;
@@ -407,6 +407,49 @@ body {
 
 .white-outline:hover {
     background: #f9fafb;
+}
+
+/* --- TARGET WORD SECTION --- */
+.result-target-section {
+    text-align: center;
+    margin-bottom: 24px;
+    animation: fadeInUp 0.5s ease-out forwards 0.2s;
+    opacity: 0;
+
+    /* Colorful Background */
+    background: linear-gradient(135deg, var(--dash-green), var(--dash-accent-teal));
+    padding: 24px;
+    border-radius: 16px;
+    box-shadow: 0 10px 25px rgba(0, 166, 63, 0.25);
+}
+
+.target-label-small {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: rgba(255, 255, 255, 0.9);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+}
+
+.target-word-large {
+    font-size: 2.8rem;
+    font-weight: 900;
+    color: white;
+    margin: 0;
+    line-height: 1.1;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* Dark Mode Support - Keep colorful background, just ensure text is white */
+body.dark-mode .target-word-large {
+    color: white;
+}
+
+body.dark-mode .target-label-small {
+    color: rgba(255, 255, 255, 0.8);
 }
 
 /* --- REVIEW SECTION --- */

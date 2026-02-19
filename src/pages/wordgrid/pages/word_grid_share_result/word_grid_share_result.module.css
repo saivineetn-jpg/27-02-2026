@@ -1,5 +1,5 @@
 .page {
-  min-height: 100%;
+  min-height: 100vh;
   background: #ffffff;
   padding: 14px 14px 24px;
   font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;

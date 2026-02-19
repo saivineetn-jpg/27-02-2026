@@ -36,7 +36,7 @@ const WordGames = () => {
       name: 'Word Grid',
       description: 'Play the Word Grid game',
       image: wordgridImg,
-      link: '/wordgrid'
+      link: '/wordgames/wordgrid'
     },
     {
       name: 'Sortonym',
@@ -54,13 +54,13 @@ const WordGames = () => {
       name: 'Magrana',
       description: 'Play the Magrana game',
       image: magranaImg,
-      link: '/magrana'
+      link: '/wordgames/magrana'
     },
         {
       name: 'Bulls and Bears',
       description: 'Play the Bulls and Bears game',
       image: bulls_bearsImg,
-      link: '/bull_and_bears_home'
+      link: '/wordgames/bull_and_bears_home'
     },
         {
       name: 'Hangman',
@@ -93,13 +93,13 @@ const WordGames = () => {
 
   const handleWordGameClick = (wordGame) => {
     if (wordGame.name === 'Word Grid') {
-      navigate('/wordgrid');
+      navigate('/wordgames/wordgrid');
     // } else if (wordGame.name === 'Odd One Out') {
     //   navigate('/odd-one-out');
     } else if (wordGame.name === 'Sortonym') {
-      navigate('/Sortonymhome');
+      navigate('/wordgames/Sortonymhome');
     } else if (wordGame.name === 'Bulls and Bears') {
-      navigate('/bull_and_bears_home');
+      navigate('/wordgames/bull_and_bears_home');
     } else if (wordGame.link && wordGame.link !== '#') {
       if (wordGame.link.startsWith('/')) {
         navigate(wordGame.link);
@@ -107,7 +107,7 @@ const WordGames = () => {
         window.open(wordGame.link, '_blank');
       }
     } else {
-      navigate(`/coming-soon/${wordGame.name.toLowerCase().replace(/\s+/g, '-')}`);
+      navigate(`/wordgames/coming-soon/${wordGame.name.toLowerCase().replace(/\s+/g, '-')}`);
     }
   };
 

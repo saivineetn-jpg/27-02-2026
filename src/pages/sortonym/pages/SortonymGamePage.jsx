@@ -138,19 +138,24 @@ function GamePage() {
 
         try {
             const res = await submitGame(submissionData);
-            navigate('/Sortonymresult', {
+            navigate('/Sortonym-resultpage', {
                 state: {
                     results: {
                         score: res.score || 0,
                         total_correct: res.total_correct || 0,
                         time_bonus: res.time_bonus || 0,
-                        accuracy: res.accuracy || 0
+                        accuracy: res.accuracy || 0,
+                        time_taken: timeTaken,
+                        // Mocking additional data for visual completeness
+                        rank: Math.max(1, Math.floor(100 - (res.score * 4))), // Better score = lower rank number
+                        streak: parseInt(localStorage.getItem('sortonym_streak') || '1'),
+                        xp: Math.round((res.score || 0) * 12)
                     },
                     gameData: gameData,
                     synonymBox: synonymBox,
                     antonymBox: antonymBox,
                     roundsPlayed: 1,
-                    isBestPerformance: true,
+                    isBestPerformance: (res.score || 0) > 15,
                     isSessionComplete: true
                 }
             });
@@ -343,7 +348,7 @@ function GamePage() {
     };
 
     const handleExit = () => {
-        navigate('/Sortonymhome');
+        navigate('/Sortonym-home');
     };
 
     const formatTime = (seconds) => {
@@ -413,23 +418,29 @@ function GamePage() {
                     <div className="game-play-area" key={startTimeRef.current || 'initial-game'}>
 
                         {/* LEFT COLUMN: Word Bank */}
-                        <div className="drop-zone source-zone">
-                            <div className="zone-header">
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                    <i className="bi bi-stack" style={{ fontSize: '16px', color: '#64748b' }}></i>
-                                    <span className="zone-title">Word Bank</span>
-                                </div>
-                                <span className={`zone-count ${isLoading ? 'skeleton' : ''}`}>
-                                    {isLoading ? '' : `${availableWords.length} words`}
-                                </span>
+                        <div className="source-zone-container" style={{ height: '100%', minHeight: '500px' }}>
+                            <div style={{
+                                display: 'flex',
+                                justifyContent: 'space-between',
+                                alignItems: 'center',
+                                marginBottom: '16px',
+                                paddingBottom: '12px'
+                            }}>
+                                <h3>Word Bank</h3>
+                                <span className={`zone-count ${isLoading ? 'skeleton' : ''}`}>{isLoading ? '' : `${availableWords.length} words`}</span>
                             </div>
-
                             <div
                                 className={`source-pool ${dragOverBox === 'available' ? 'drag-over' : ''}`}
                                 onDragOver={handleDragOver}
                                 onDragEnter={(e) => handleDragEnter(e, "available")}
                                 onDrop={(e) => handleDrop(e, "available")}
                                 data-zone="available"
+                                style={{
+                                    display: 'grid',
+                                    gridTemplateColumns: 'repeat(2, 1fr)',
+                                    gap: '18px',
+                                    marginTop: '10px'
+                                }}
                             >
                                 {displayWords.map((word, index) => (
                                     isLoading ? (
@@ -450,45 +461,56 @@ function GamePage() {
                             </div>
                         </div>
 
-                        {/* CENTER COLUMN: Synonyms */}
-                        <TargetZone
-                            title="Synonyms"
-                            words={synonymBox}
-                            boxKey="synonyms"
-                            onDragOver={handleDragOver}
-                            onDragEnter={handleDragEnter}
-                            onDrop={handleDrop}
-                            dragOverBox={dragOverBox}
-                            draggedWord={draggedWord}
-                            handleDragStart={handleDragStart}
-                            handleDragEnd={handleDragEnd}
-                            isTimeExpired={timeExpired}
-                            handleTouchStart={handleTouchStart}
-                            handleTouchMove={handleTouchMove}
-                            handleTouchEnd={handleTouchEnd}
-                            total={totalPairs}
-                            isError={submissionError}
-                        />
+                        {/* CENTER & RIGHT COLUMNS: Drop Zones (Now side by side filling the rest of the space) */}
+                        <div className="target-zones-container" style={{
+                            gridColumn: '2 / span 2',
+                            display: 'grid',
+                            gridTemplateColumns: '1fr 1fr',
+                            gap: '30px',
+                            height: '100%'
+                        }}>
+                            <div style={{ height: '100%' }}>
+                                <TargetZone
+                                    title="Synonyms"
+                                    words={synonymBox}
+                                    boxKey="synonyms"
+                                    onDragOver={handleDragOver}
+                                    onDragEnter={handleDragEnter}
+                                    onDrop={handleDrop}
+                                    dragOverBox={dragOverBox}
+                                    draggedWord={draggedWord}
+                                    handleDragStart={handleDragStart}
+                                    handleDragEnd={handleDragEnd}
+                                    isTimeExpired={timeExpired}
+                                    handleTouchStart={handleTouchStart}
+                                    handleTouchMove={handleTouchMove}
+                                    handleTouchEnd={handleTouchEnd}
+                                    total={totalPairs}
+                                    isError={submissionError}
+                                />
+                            </div>
 
-                        {/* RIGHT COLUMN: Antonyms */}
-                        <TargetZone
-                            title="Antonyms"
-                            words={antonymBox}
-                            boxKey="antonyms"
-                            onDragOver={handleDragOver}
-                            onDragEnter={handleDragEnter}
-                            onDrop={handleDrop}
-                            dragOverBox={dragOverBox}
-                            draggedWord={draggedWord}
-                            handleDragStart={handleDragStart}
-                            handleDragEnd={handleDragEnd}
-                            isTimeExpired={timeExpired}
-                            handleTouchStart={handleTouchStart}
-                            handleTouchMove={handleTouchMove}
-                            handleTouchEnd={handleTouchEnd}
-                            total={totalPairs}
-                            isError={submissionError}
-                        />
+                            <div style={{ height: '100%' }}>
+                                <TargetZone
+                                    title="Antonyms"
+                                    words={antonymBox}
+                                    boxKey="antonyms"
+                                    onDragOver={handleDragOver}
+                                    onDragEnter={handleDragEnter}
+                                    onDrop={handleDrop}
+                                    dragOverBox={dragOverBox}
+                                    draggedWord={draggedWord}
+                                    handleDragStart={handleDragStart}
+                                    handleDragEnd={handleDragEnd}
+                                    isTimeExpired={timeExpired}
+                                    handleTouchStart={handleTouchStart}
+                                    handleTouchMove={handleTouchMove}
+                                    handleTouchEnd={handleTouchEnd}
+                                    total={totalPairs}
+                                    isError={submissionError}
+                                />
+                            </div>
+                        </div>
                     </div>
                 </div>
             </main>
@@ -517,7 +539,7 @@ function GamePage() {
                 autoClose={popupConfig.autoClose}
                 autoCloseDelay={popupConfig.autoCloseDelay}
             />
-        </div>
+        </div >
     );
 }
 
