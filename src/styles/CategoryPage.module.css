@@ -306,3 +306,147 @@
     padding: 1.5rem;
   }
 }
+
+@media (min-width: 1025px) and (max-height: 900px) {
+  .categoryPageContainer {
+    padding: 7rem 5.5rem 5.5rem;
+  }
+
+  .gamesGrid {
+    gap: 1.25rem;
+  }
+
+  .GameImage {
+    height: 180px;
+  }
+
+  .gametitle {
+    font-size: 1.05rem;
+  }
+
+  .gamedescription {
+    font-size: 0.8rem;
+    margin: 0 1rem 0.75rem 1rem;
+  }
+}
+
+@media (min-width: 1025px) and (max-height: 820px) {
+  .categoryPageContainer {
+    padding: 7rem 4.75rem 4.75rem;
+  }
+
+  .title {
+    font-size: 2.6rem;
+  }
+
+  .subtitle {
+    font-size: 1.05rem;
+  }
+
+  .gamesGrid {
+    gap: 1.05rem;
+    max-width: 1120px;
+  }
+
+  .GameImage {
+    height: 165px;
+    margin-bottom: 0.6rem;
+  }
+
+  .gamebutton {
+    padding: 0.45rem 1.25rem;
+    font-size: 0.85rem;
+  }
+}
+
+@media (min-width: 1025px) and (max-height: 760px) {
+  .categoryPageContainer {
+    padding: 7rem 4rem 4rem;
+  }
+
+  .title {
+    font-size: 2.35rem;
+  }
+
+  .subtitle {
+    font-size: 0.98rem;
+  }
+
+  .gamesGrid {
+    gap: 0.95rem;
+    max-width: 1080px;
+  }
+
+  .GameImage {
+    height: 150px;
+    margin-bottom: 0.5rem;
+  }
+
+  .gametitle {
+    font-size: 1rem;
+  }
+
+  .gamedescription {
+    font-size: 0.78rem;
+    margin: 0 0.9rem 0.65rem 0.9rem;
+  }
+
+  .gamebutton {
+    padding: 0.4rem 1.1rem;
+    font-size: 0.82rem;
+  }
+}
+
+@media (min-width: 1025px) and (max-height: 700px) {
+  .categoryPageContainer {
+    padding: 7rem 3.4rem 3.4rem;
+  }
+
+  .gamesGrid {
+    gap: 0.85rem;
+  }
+
+  .GameImage {
+    height: 140px;
+  }
+}
+
+@media (min-width: 1025px) and (max-height: 650px) {
+  .categoryPageContainer {
+    padding: 7rem 3rem 3rem;
+  }
+
+  .headerline {
+    margin-bottom: 0.75rem;
+  }
+
+  .title {
+    font-size: 2.15rem;
+  }
+
+  .subtitle {
+    font-size: 0.92rem;
+  }
+
+  .gamesGrid {
+    gap: 0.75rem;
+    max-width: 1040px;
+  }
+
+  .gamecard {
+    padding-bottom: 0.9rem;
+  }
+
+  .GameImage {
+    height: 125px;
+  }
+
+  .gamedescription {
+    margin: 0 0.85rem 0.5rem 0.85rem;
+  }
+
+  .gamebutton {
+    padding: 0.35rem 1rem;
+    font-size: 0.8rem;
+  }
+}
