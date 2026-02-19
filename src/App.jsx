@@ -30,6 +30,8 @@ import WordGames from './pages/WordGames';
 import OrganisationSetupModal from './components/OrganisationSetupModal';
 import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
 import About from './pages/About';
+import MainTileSetup from './pages/MainTileSetup';
+
 
 import './App.css';
 
@@ -390,6 +392,11 @@ function App() {
           <Route path="play" element={<Play />} />
           <Route path="play-admin" element={<PlayerAdmin />} />
           <Route path="resources/question-bank" element={<QuestionBank />} />
+          <Route path="app-settings" element={<MainTileSetup />} />
+          <Route path="app-settings-admin" element={<MainTileSetup />} />
+          <Route path="app-settings-player" element={<MainTileSetup />} />
+          <Route path="main-tile-setup" element={<MainTileSetup />} />
+  
         </Route>
 
         {/* Odd One Out Game Routes */}

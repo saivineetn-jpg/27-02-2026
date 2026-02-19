@@ -1,0 +1,278 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap');
+
+.pageViewport {
+    background-color: #080b14;
+    background-image: 
+        radial-gradient(at 0% 0%, rgba(99, 102, 241, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+    min-height: 100vh;
+    padding: 60px 20px;
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    color: #e2e8f0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto 60px auto;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 32px;
+    padding: 40px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+}
+
+.glassHeader {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 35px;
+}
+
+.titleIcon {
+  
+    padding: 12px;
+    border-radius: 14px;
+    display: flex;
+    box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+}
+
+.mainTitle {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: #e2e8f0;
+}
+
+/* Modern Grid Flow */
+.modernGrid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.inputWrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.inputWrapper label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-left: 4px;
+}
+
+.inputWrapper input, 
+.inputWrapper select {
+    background: #0f172a;
+    border: 2px solid #1e293b;
+    border-radius: 16px;
+    padding: 14px 18px;
+    color: white;
+    font-size: 15px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.inputWrapper input:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 20px rgba(99, 102, 241, 0.2);
+    outline: none;
+}
+
+/* Button Styles */
+.glowBtn {
+    background: linear-gradient(135deg, #6366f1, #4f46e5);
+    color: white;
+    border: none;
+    height: 52px;
+    width: 100%;
+    border-radius: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.glowBtn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 15px 30px -5px rgba(79, 70, 229, 0.6);
+}
+
+.primaryBtn {
+    background: #ffffff;
+    color: #0f172a;
+    border: none;
+    padding: 16px;
+    border-radius: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    width: 100%;
+    font-size: 16px;
+    transition: all 0.3s;
+}
+    
+
+.primaryBtn:hover {
+    background: #e2e8f0;
+    transform: scale(1.01);
+}
+
+.secondaryBtn {
+    background: #1e293b;
+    color: white;
+    border: 1px solid #334155;
+    padding: 14px;
+    border-radius: 16px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* Card Styling */
+.cardContainer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+    gap: 30px;
+    margin-top: 50px;
+}
+
+.neoCard {
+    background: #1e293b;
+    border-radius: 28px;
+    padding: 25px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.05);
+    overflow: hidden;
+    transition: transform 0.4s;
+}
+
+.neoCard:hover {
+    transform: translateY(-10px);
+}
+
+.cardHeader {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 25px;
+}
+
+.avatar {
+    width: 64px;
+    height: 64px;
+    border-radius: 18px;
+    background: #0f172a;
+}
+
+.headerText h3 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.codeTag {
+    color: #6366f1;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.cardActions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.cardBtn {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    color: #cbd5e1;
+    padding: 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.cardBtnPrimary {
+    background: rgba(99, 102, 241, 0.1);
+    border: 1px solid #6366f1;
+    color: #818cf8;
+    padding: 10px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.btnDanger {
+    color: #f87171;
+}
+
+/* Table Styling */
+.neoTable {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0 12px;
+}
+
+.neoTable th {
+    padding: 15px;
+    color: #64748b;
+    font-size: 13px;
+    text-transform: uppercase;
+}
+
+.neoTable tbody tr {
+    background: rgba(255, 255, 255, 0.02);
+    transition: background 0.3s;
+}
+
+.neoTable tbody tr:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.neoTable td {
+    padding: 20px 15px;
+}
+
+.neoTable td:first-child { border-radius: 16px 0 0 16px; }
+.neoTable td:last-child { border-radius: 0 16px 16px 0; }
+
+.statusBadge {
+    background: rgba(168, 85, 247, 0.1);
+    color: #c084fc;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 12px;
+}
+
+.actionCell {
+    text-align: right;
+}
+
+.iconBtnEdit { color: #6366f1; background: none; border: none; font-size: 18px; cursor: pointer; margin-right: 15px;}
+.iconBtnDelete { color: #f87171; background: none; border: none; font-size: 18px; cursor: pointer;}
+
+/* Toggle */
+.toggleSwitch { position: relative; width: 44px; height: 24px; margin-left: auto; }
+.toggleSwitch input { opacity: 0; width: 0; height: 0; }
+.slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #334155; transition: .4s; border-radius: 34px; }
+.slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px; background-color: white; transition: .4s; border-radius: 50%; }
+input:checked + .slider { background: #6366f1; }
+input:checked + .slider:before { transform: translateX(20px); }
+
+@media (max-width: 992px) {
+    .modernGrid { grid-template-columns: 1fr 1fr; }
+}
+
+@media (max-width: 600px) {
+    .modernGrid { grid-template-columns: 1fr; }
+    .cardContainer { grid-template-columns: 1fr; }
+}

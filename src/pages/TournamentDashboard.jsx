@@ -167,22 +167,22 @@ export default function TournamentDashboard({
                     action: () => {},
                     status: 'disabled'
                 },  {
-    id: 'App Settings',
-    label: 'App Settings',
-    icon: 'fas fa-cog',
-    status: 'active',
-    children: [
+                    id: 'App Settings',
+                    label: 'App Settings',
+                    icon: 'fas fa-cog',
+                    status: 'active',
+                    children: [
         {
             id: 'general-settings',
-            label: 'League Tile',
-            icon: 'fas fa-trophy',
+            label: 'Main Tile Setup',
+            icon: 'fas fa-square',
             action: () => navigate('/dashboard/app-settings'),
             status: 'active'
         },
         {
             id: 'role-settings',
-            label: 'App Tile',
-            icon: 'fas fa-cube',
+            label: 'Sub Tile Details',
+            icon: 'fas fa-square',
             action: () => navigate(
                 userRole === 'admin'
                     ? '/dashboard/app-settings-admin'
