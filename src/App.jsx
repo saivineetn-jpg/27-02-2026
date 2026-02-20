@@ -1,7 +1,5 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-
-// Pages
 import Home from './pages/landing';
 import QuizLogin from './pages/quiz/QuizLogin';
 import QuizTournamentDashboard from './pages/quiz/QuizTournamentDashboard';
@@ -27,22 +25,14 @@ import Rewards from './pages/Rewards';
 import ComingSoon from './pages/ComingSoon';
 import Explore from './pages/Explore';
 import WordGames from './pages/WordGames';
-import WordGridGame from './pages/word-games/word-grid/WordGridGame';
-import WordGridResults from './pages/word-games/word-grid/WordGridResults';
-import SortonymGame from './pages/word-games/sortonym/SortonymGame';
-import SortonymResults from './pages/word-games/sortonym/SortonymResults';
-import OddOneOutGame from './pages/word-games/odd-one-out/OddOneOutGame';
-import OddOneOutResults from './pages/word-games/odd-one-out/OddOneOutResults';
-import MagranaGame from './pages/word-games/magrana/MagranaGame';
-import MagranaResults from './pages/word-games/magrana/MagranaResults';
-import BullsAndBearsGame from './pages/word-games/bulls-and-bears/BullsAndBearsGame';
-import BullsAndBearsResults from './pages/word-games/bulls-and-bears/BullsAndBearsResults';
-import HangmanGame from './pages/word-games/hangman/HangmanGame';
-import HangmanResults from './pages/word-games/hangman/HangmanResults';
-import CrosswordGame from './pages/word-games/crossword/CrosswordGame';
-import CrosswordResults from './pages/word-games/crossword/CrosswordResults';
-import YellAndSpellGame from './pages/word-games/yell-and-spell/YellAndSpellGame';
-import YellAndSpellResults from './pages/word-games/yell-and-spell/YellAndSpellResults';
+import WordGrid from './pages/word-games/word-grid/WordGrid';
+import Sortonym from './pages/word-games/sortonym/Sortonym';
+import OddOneOut from './pages/word-games/odd-one-out/OddOneOut';
+import Magrana from './pages/word-games/magrana/Magrana';
+import BullsAndBears from './pages/word-games/bulls-and-bears/BullsAndBears';
+import Hangman from './pages/word-games/hangman/Hangman';
+import Crossword from './pages/word-games/crossword/Crossword';
+import YellAndSpell from './pages/word-games/yell-and-spell/YellAndSpell';
 import QuizOrganisationSetupModal from './components/quiz/QuizOrganisationSetupModal';
 import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
 import About from './pages/About';
@@ -225,17 +215,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <WordGridGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/word-grid/results"
-          element={
-            <>
-              <SiteHeader />
-              <WordGridResults />
+              <WordGrid />
               <SiteFooter />
             </>
           }
@@ -246,17 +226,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <SortonymGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/sortonym/results"
-          element={
-            <>
-              <SiteHeader />
-              <SortonymResults />
+              <Sortonym />
               <SiteFooter />
             </>
           }
@@ -267,17 +237,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <OddOneOutGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/odd-one-out/results"
-          element={
-            <>
-              <SiteHeader />
-              <OddOneOutResults />
+              <OddOneOut />
               <SiteFooter />
             </>
           }
@@ -288,17 +248,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <MagranaGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/magrana/results"
-          element={
-            <>
-              <SiteHeader />
-              <MagranaResults />
+              <Magrana />
               <SiteFooter />
             </>
           }
@@ -309,17 +259,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <BullsAndBearsGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/bulls-and-bears/results"
-          element={
-            <>
-              <SiteHeader />
-              <BullsAndBearsResults />
+              <BullsAndBears />
               <SiteFooter />
             </>
           }
@@ -330,17 +270,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <HangmanGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/hangman/results"
-          element={
-            <>
-              <SiteHeader />
-              <HangmanResults />
+              <Hangman />
               <SiteFooter />
             </>
           }
@@ -351,17 +281,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <CrosswordGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/crossword/results"
-          element={
-            <>
-              <SiteHeader />
-              <CrosswordResults />
+              <Crossword />
               <SiteFooter />
             </>
           }
@@ -372,17 +292,7 @@ function App() {
           element={
             <>
               <SiteHeader />
-              <YellAndSpellGame />
-              <SiteFooter />
-            </>
-          }
-        />
-        <Route
-          path="/word-games/yell-and-spell/results"
-          element={
-            <>
-              <SiteHeader />
-              <YellAndSpellResults />
+              <YellAndSpell />
               <SiteFooter />
             </>
           }

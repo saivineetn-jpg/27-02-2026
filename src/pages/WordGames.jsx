@@ -42,13 +42,13 @@ const WordGames = () => {
       name: 'Sortonym',
       description: 'Play the Sortonym game',
       image: sortonymImg,
-      link: ''
+      link: '/word-games/sortonym'
     },
     {
       name: 'Odd One Out',
       description: 'Find the odd one out',
       image: oddoneoutImg,
-      link: ''
+      link: '/word-games/odd-one-out'
     },
     {
       name: 'Magrana',

@@ -1,0 +1,25 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#clip0_2483_133)">
+<mask id="mask0_2483_133" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<path d="M512 0H0V512H512V0Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_2483_133)">
+<mask id="mask1_2483_133" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="512" height="512">
+<path d="M0 0.00149536H511.999V512H0V0.00149536Z" fill="white"/>
+</mask>
+<g mask="url(#mask1_2483_133)">
+<path d="M106 238.876C106 193.589 142.713 156.876 188 156.876C233.287 156.876 270 193.589 270 238.876C270 284.163 233.287 320.875 188 320.875C142.713 320.875 106 284.163 106 238.876Z" stroke="#8CB43F" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M233.999 492H60C32.8711 492 13.6102 465.565 21.9171 439.739C43.9841 371.128 111.616 321.48 187.562 321.48C223.791 321.48 257.379 332.777 284.999 352.042" stroke="#8CB43F" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M312.999 102.001C312.999 56.7144 349.712 20.0015 394.999 20.0015C440.286 20.0015 476.999 56.7144 476.999 102.001C476.999 147.288 440.286 184.001 394.999 184.001C349.712 184.001 312.999 147.288 312.999 102.001Z" stroke="#8CB43F" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M270.629 238.001C301.714 205.121 345.742 184.605 394.562 184.605C430.79 184.605 464.379 195.903 491.999 215.168" stroke="#8CB43F" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M416.999 492V342" stroke="#8CB43F" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M491.999 417H341.999" stroke="#8CB43F" stroke-width="12" stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_2483_133">
+<rect width="512" height="512" fill="white"/>
+</clipPath>
+</defs>
+</svg>
