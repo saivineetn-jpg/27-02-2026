@@ -37,30 +37,49 @@ export default function QuestionBank() {
         setIsLoading(true);
         setLoadError(null);
         try {
-            const res = await fetch(`${apiRoot}/quiz_standardization/questions/questions/`, {
-                method: 'GET',
-                headers: { Accept: 'application/json' },
-            });
-            const resp = await res.json().catch(() => null);
-            if (!res.ok) {
-                const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
-                throw new Error(msg);
-            }
+            const all = [];
+            let page = 1;
+            let totalPages = 1;
 
-            const data = resp?.data || resp?.results || resp || [];
-            const arr = Array.isArray(data) ? data : [];
-            const normalized = arr.map((raw) => ({
-                id: raw?.id_question ?? raw?.id,
-                question: raw?.question_text ?? '',
-                topic: raw?.topic_name ?? raw?.topic ?? '',
-                responseType: raw?.type ?? raw?.response_type_name ?? raw?.grestype_name ?? 'Multiple Choice',
-                difficulty: raw?.difficulty ?? raw?.glevel_name ?? 'Medium',
-                ageGroup: raw?.age_group ?? raw?.respondent_age_category ?? '15 to 22',
-                options: [raw?.option1, raw?.option2, raw?.option3, raw?.option4, raw?.option5].filter(v => v != null),
-                rightAnswerIndex: raw?.right_answer_index,
-            })).filter(q => q?.id != null);
+            do {
+                const res = await fetch(
+                    `${apiRoot}/quiz_standardization/questions/questions/?page=${page}&page_size=100`,
+                    {
+                        method: 'GET',
+                        headers: { Accept: 'application/json' },
+                    }
+                );
+                const resp = await res.json().catch(() => null);
+                if (!res.ok) {
+                    const msg = resp?.message || resp?.detail || `Request failed (${res.status})`;
+                    throw new Error(msg);
+                }
 
-            setQuestions(normalized);
+                const data = resp?.data || resp?.results || resp || [];
+                const arr = Array.isArray(data) ? data : [];
+                totalPages = resp?.pagination?.total_pages ?? 1;
+
+                arr.forEach((raw) => {
+                    const id = raw?.id_question ?? raw?.id;
+                    if (id == null) return;
+                    all.push({
+                        id,
+                        question: raw?.question_text ?? '',
+                        topic: raw?.topic_name ?? raw?.topic ?? '',
+                        responseType: raw?.type ?? raw?.response_type_name ?? raw?.grestype_name ?? 'Multiple Choice',
+                        difficulty: raw?.difficulty ?? raw?.glevel_name ?? 'Medium',
+                        ageGroup: raw?.age_group ?? raw?.respondent_age_category ?? '15 to 22',
+                        options: [raw?.option1, raw?.option2, raw?.option3, raw?.option4, raw?.option5].filter(
+                            (v) => v != null
+                        ),
+                        rightAnswerIndex: raw?.right_answer_index,
+                    });
+                });
+
+                page += 1;
+            } while (page <= totalPages);
+
+            setQuestions(all);
         } catch (e) {
             setLoadError(e?.message || 'Failed to load questions');
         } finally {

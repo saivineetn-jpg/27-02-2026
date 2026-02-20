@@ -7,8 +7,11 @@ export default function GameConfig({ roundData, onBack, onSave }) {
     const [questionsList, setQuestionsList] = useState([]);
     const [isProcessing, setIsProcessing] = useState(false);
     const [fetchError, setFetchError] = useState(null);
+    const [confirmError, setConfirmError] = useState(null);
+    const [isConfirming, setIsConfirming] = useState(false);
     const [totalItemsFromApi, setTotalItemsFromApi] = useState(0);
     const [lastAppliedFilters, setLastAppliedFilters] = useState(null);
+    const [selectedQuestionIds, setSelectedQuestionIds] = useState(() => new Set());
 
     const [pageSize, setPageSize] = useState(10);
     const [pageIndex, setPageIndex] = useState(0);
@@ -155,6 +158,7 @@ export default function GameConfig({ roundData, onBack, onSave }) {
             );
             setQuestionsList(normalized);
             setTotalItemsFromApi(Number.isFinite(total) && total >= 0 ? total : normalized.length);
+            setSelectedQuestionIds(new Set());
         } catch (e) {
             setQuestionsList([]);
             setTotalItemsFromApi(0);
@@ -213,6 +217,52 @@ export default function GameConfig({ roundData, onBack, onSave }) {
             pageSize,
         });
     }, [fetchQuestionsPage, lastAppliedFilters, pageIndex, pageSize]);
+
+    const handleToggleSelect = useCallback((id) => {
+        setSelectedQuestionIds((prev) => {
+            const next = new Set(prev);
+            if (next.has(id)) next.delete(id);
+            else next.add(id);
+            return next;
+        });
+    }, []);
+
+    const handleSelectAll = useCallback((checked, ids) => {
+        setSelectedQuestionIds((prev) => {
+            const next = new Set(prev);
+            ids.forEach((id) => (checked ? next.add(id) : next.delete(id)));
+            return next;
+        });
+    }, []);
+
+    const handleConfirmSelection = async () => {
+        const selected = questionsList.filter((q) => selectedQuestionIds.has(q.id));
+        if (selected.length === 0) {
+            setConfirmError('Select at least one question to save to the round.');
+            return;
+        }
+        setConfirmError(null);
+        try {
+            setIsConfirming(true);
+            onSave?.({
+                config,
+                filters: lastAppliedFilters,
+                totalItems,
+                filteredCount: questionsList.length,
+                selectedQuestions: selected,
+                selectedCount: selected.length,
+            });
+        } catch (e) {
+            setConfirmError(e?.message || 'Failed to save selection');
+        } finally {
+            setIsConfirming(false);
+        }
+    };
+
+    const handlePreviewBack = () => {
+        // Stay on this page but allow parent to go back if needed.
+        if (onBack) onBack();
+    };
 
     return (
         <div className={styles.assessment_wrapper}>
@@ -354,6 +404,7 @@ export default function GameConfig({ roundData, onBack, onSave }) {
                             setFetchError(null);
                             setLastAppliedFilters(null);
                             setPageIndex(0);
+                            setSelectedQuestionIds(new Set());
                         }}
                     >
                         Clear Filters
@@ -362,13 +413,25 @@ export default function GameConfig({ roundData, onBack, onSave }) {
                         {isProcessing ? 'Loading…' : 'Apply Filters'}
                     </button>
                 </div>
+                {lastAppliedFilters != null && (
+                    <div className={styles.filter_result_summary}>
+                        <strong>{totalItems}</strong> question{totalItems !== 1 ? 's' : ''} match your filters.
+                        {selectedQuestionIds.size > 0 && (
+                            <span className={styles.selected_count}> — <strong>{selectedQuestionIds.size}</strong> selected for round</span>
+                        )}
+                    </div>
+                )}
             </section>
 
             {/* SECTION 2: TABLE (Blue Header Card) */}
             <section className={styles.table_card}>
                 <div className={styles.blue_header_bar}>
                     <span>Question Preview Mapping</span>
-
+                    {questionsList.length > 0 && (
+                        <span className={styles.selected_badge}>
+                            {selectedQuestionIds.size} of {totalItems} selected
+                        </span>
+                    )}
                 </div>
 
                 <div className={styles.table_toolbar}>
@@ -411,11 +474,24 @@ export default function GameConfig({ roundData, onBack, onSave }) {
 
                 <div className={styles.table_viewport}>
                     {questionsList.length > 0 ? (
-                        <QuestionPreviewTable questions={pagedQuestions} />
+                        <QuestionPreviewTable
+                            questions={pagedQuestions}
+                            selectedIds={selectedQuestionIds}
+                            onToggleSelect={handleToggleSelect}
+                            onSelectAll={handleSelectAll}
+                            onBack={handlePreviewBack}
+                            onConfirm={handleConfirmSelection}
+                            isConfirming={isConfirming}
+                            confirmError={confirmError}
+                        />
                     ) : (
                         <div className={styles.empty_state}>
                             <i className="fas fa-database"></i>
-                            <p>{fetchError ? fetchError : 'No data selected. Adjust the configuration filters above and click Apply.'}</p>
+                            <p>
+                                {fetchError
+                                    ? fetchError
+                                    : 'No data selected. Adjust the configuration filters above and click Apply.'}
+                            </p>
                         </div>
                     )}
                 </div>

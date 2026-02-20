@@ -20,6 +20,7 @@ export default function TournamentSetup({ draftMode = false }) {
     const SETUP_STORAGE_KEY = useMemo(() => 'tournament_setup_state_v1', []);
     const hasRestoredDraftRef = useRef(false);
     const hasRestoredSetupRef = useRef(false);
+    const setupAutosaveSkippedFirstRef = useRef(false);
 
     const baseUrl = useMemo(() => (import.meta?.env?.VITE_PLATFORM_BACKEND_URL || 'http://platform-poc.zdotapps.in').replace(/\/$/, ''), []);
     const isDev = Boolean(import.meta?.env?.DEV)
@@ -131,7 +132,7 @@ export default function TournamentSetup({ draftMode = false }) {
         setReminders(prev => prev.map(rem => rem.id === id ? { ...rem, [field]: value } : rem));
     };
 
-    // Rounds Data
+    // Rounds Data — initial round has type '' so first selection (Individual/Team) triggers redirect
     const [rounds, setRounds] = useState([
         {
             id: Date.now(),
@@ -144,8 +145,8 @@ export default function TournamentSetup({ draftMode = false }) {
                 config: {}
             },
             participants: {
-                type: 'individual',
-                source: 'list',
+                type: '',
+                source: 'previous',
                 selected: []
             },
             inviteTemplate: {
@@ -311,9 +312,13 @@ export default function TournamentSetup({ draftMode = false }) {
         }
     }, [DRAFT_STORAGE_KEY, draftMode, currentStep, tournamentName, teamFormation, orgId, reminders, rounds, expandedRound, bannerPreview]);
 
-    // Setup autosave (New Tournament only)
+    // Setup autosave (New Tournament only) — skip first run so restore can apply without being overwritten
     useEffect(() => {
         if (draftMode) return;
+        if (!setupAutosaveSkippedFirstRef.current) {
+            setupAutosaveSkippedFirstRef.current = true;
+            return;
+        }
 
         const serializableRounds = (rounds || []).map((r) => ({
             ...r,
@@ -794,12 +799,8 @@ export default function TournamentSetup({ draftMode = false }) {
                 // ignore storage failures
             }
 
-            // Force a refresh so the dashboard and any cached lists reflect the newly created tournament
-            if (typeof window !== 'undefined') {
-                window.location.assign('/dashboard');
-                return;
-            }
-            navigate('/dashboard');
+            // Navigate to dashboard without full page reload so app state is preserved
+            navigate('/dashboard', { state: { tournamentCreated: true } });
         } catch (e) {
             setSubmitError(e?.message || 'Failed to create tournament');
         } finally {
@@ -827,7 +828,7 @@ export default function TournamentSetup({ draftMode = false }) {
                 id: newId,
                 name: `Round ${roundNumber}`,
                 gameSetup: { mode: 'existing', type: '', subType: '', resources: '', config: {} },
-                participants: { type: 'individual', source: 'previous', selected: [] },
+                participants: { type: '', source: 'previous', selected: [] },
                 inviteTemplate: { type: 'suggested', content: '' },
                 schedule: {
                     type: 'fixed',
@@ -1232,7 +1233,7 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                 <label className={styles.label}>Choose Type</label>
                                                                 <select
                                                                     className={styles.input}
-                                                                    value={round?.participants?.type || 'individual'}
+                                                                    value={round?.participants?.type ?? ''}
                                                                     onChange={(e) => {
                                                                         const type = e.target.value;
                                                                         if (type === 'individual') {
@@ -1250,6 +1251,7 @@ export default function TournamentSetup({ draftMode = false }) {
                                                                         }
                                                                     }}
                                                                 >
+                                                                    <option value="">Choose type...</option>
                                                                     <option value="individual">Individual</option>
                                                                     <option value="team">Team</option>
                                                                 </select>

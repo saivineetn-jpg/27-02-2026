@@ -105,6 +105,18 @@
     padding-top: 1.25rem;
 }
 
+.filter_result_summary {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid #edf2f7;
+    font-size: 0.95rem;
+    color: #4a5568;
+}
+
+.filter_result_summary .selected_count {
+    color: #3182ce;
+}
+
 .btn_clear {
     background: transparent;
     color: #718096;
@@ -145,6 +157,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+}
+
+.selected_badge {
+    font-size: 0.9rem;
+    font-weight: 500;
+    opacity: 0.95;
 }
 
 .table_toolbar {
