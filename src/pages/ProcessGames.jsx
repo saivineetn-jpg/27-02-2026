@@ -35,7 +35,7 @@ const ProcessGames = () => {
 
   const handleGameClick = (game) => {
     // Example: navigate or perform action
-    navigate(`/wordgames/coming-soon/${game.name.toLowerCase().replace(' ', '-')}`);
+    navigate(`/word-games/coming-soon/${game.name.toLowerCase().replace(' ', '-')}`);
   };
 
   return (

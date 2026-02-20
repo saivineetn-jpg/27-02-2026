@@ -1,24 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 
 // Pages
 import Home from './pages/landing';
-import Login from './pages/Login';
-import TournamentDashboard from './pages/TournamentDashboard';
-import TournamentSetup from './pages/TournamentSetup';
-import TournamentDraft from './pages/tournamendraft';
-import Analytics from './pages/Analytics';
-import QuestionBank from './pages/QuestionBank';
-import GameConfig from './pages/GameConfig';
+import QuizLogin from './pages/quiz/QuizLogin';
+import QuizTournamentDashboard from './pages/quiz/QuizTournamentDashboard';
+import QuizTournamentSetup from './pages/quiz/QuizTournamentSetup';
+import QuizTournamentDraft from './pages/quiz/QuizTournamentDraft';
+import QuizAnalytics from './pages/quiz/QuizAnalytics';
+import QuizQuestionBank from './pages/quiz/QuizQuestionBank';
+import GameConfig from './pages/quiz/GameConfig';
 import Games from './pages/games';
-import Play from './pages/play';
-import PlayerAdmin from './pages/playeradmin';
+import QuizPlay from './pages/quiz/QuizPlay';
+import QuizPlayerAdmin from './pages/quiz/QuizPlayerAdmin';
 import Contact from './pages/Contact';
-import Header from './pages/header';
-import Footer from './pages/Footer';
+import SiteHeader from './components/SiteHeader';
+import SiteFooter from './components/SiteFooter';
 import Categories from './pages/Categories';
-import Individual from './pages/individual';
-import Team from './pages/team';
+import QuizIndividual from './pages/quiz/QuizIndividual';
+import QuizTeam from './pages/quiz/QuizTeam';
 import GamifiedLearning from './pages/GamifiedLearning';
 import ProcessGames from './pages/ProcessGames';
 import Engagement from './pages/Engagement';
@@ -27,108 +27,67 @@ import Rewards from './pages/Rewards';
 import ComingSoon from './pages/ComingSoon';
 import Explore from './pages/Explore';
 import WordGames from './pages/WordGames';
-import OrganisationSetupModal from './components/OrganisationSetupModal';
+import WordGridGame from './pages/word-games/word-grid/WordGridGame';
+import WordGridResults from './pages/word-games/word-grid/WordGridResults';
+import SortonymGame from './pages/word-games/sortonym/SortonymGame';
+import SortonymResults from './pages/word-games/sortonym/SortonymResults';
+import OddOneOutGame from './pages/word-games/odd-one-out/OddOneOutGame';
+import OddOneOutResults from './pages/word-games/odd-one-out/OddOneOutResults';
+import MagranaGame from './pages/word-games/magrana/MagranaGame';
+import MagranaResults from './pages/word-games/magrana/MagranaResults';
+import BullsAndBearsGame from './pages/word-games/bulls-and-bears/BullsAndBearsGame';
+import BullsAndBearsResults from './pages/word-games/bulls-and-bears/BullsAndBearsResults';
+import HangmanGame from './pages/word-games/hangman/HangmanGame';
+import HangmanResults from './pages/word-games/hangman/HangmanResults';
+import CrosswordGame from './pages/word-games/crossword/CrosswordGame';
+import CrosswordResults from './pages/word-games/crossword/CrosswordResults';
+import YellAndSpellGame from './pages/word-games/yell-and-spell/YellAndSpellGame';
+import YellAndSpellResults from './pages/word-games/yell-and-spell/YellAndSpellResults';
+import QuizOrganisationSetupModal from './components/quiz/QuizOrganisationSetupModal';
 import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
 import About from './pages/About';
-import MainTileSetup from './pages/MainTileSetup';
+import QuizMainTileSetup from './pages/quiz/QuizMainTileSetup';
 
+import './styles/App.css';
 
-import './App.css';
+function DashboardRedirect() {
+  const location = useLocation()
 
+  const userRole = (() => {
+    try {
+      return localStorage.getItem('userRole') || ''
+    } catch {
+      return ''
+    }
+  })()
 
-//oddoneout 
-import AppLayout from './pages/odd-one-out/components/AppLayout'
-import ProtectedRoute from './pages/odd-one-out/components/ProtectedRoute'
-import { AuthProvider } from './pages/odd-one-out/context/AuthContext'
-import OddOneOutGamePage from './pages/odd-one-out/pages/GamePage'
-import OddOneOutHomePage from './pages/odd-one-out/pages/HomePage'
-import LeaderboardPage from './pages/odd-one-out/pages/LeaderboardPage'
-import ScorecardPage from './pages/odd-one-out/pages/ScorecardPage'
+  const base = userRole === 'player' ? '/player' : '/admin'
+  const path = location.pathname || ''
+  const suffix = path.startsWith('/dashboard') ? path.slice('/dashboard'.length) : ''
+  const next = `${base}${suffix || ''}`
 
-//sortonym
-import SortonymHome from './pages/sortonym/pages/SortonymHome.jsx'
-import SortonymGamePage from './pages/sortonym/pages/SortonymGamePage.jsx'
-import SortonymResultPage from './pages/sortonym/pages/SortonymResultPage.jsx'
-import { DarkModeProvider } from './pages/sortonym/context/DarkModeContext.jsx'
-import { AuthProvider as SortonymAuthProvider } from './pages/sortonym/auth/AuthContext.jsx'
+  return <Navigate to={next || base} replace />
+}
 
-//wordgrid
-import WordGridHome from "./pages/wordgrid/pages/word_grid_home/word_grid_home.jsx";
-import Game from "./pages/wordgrid/pages/word_grid_game/word_grid_game.jsx";
-import Score from "./pages/wordgrid/pages/word_grid_score/word_grid_score.jsx";
-import ShareResult from "./pages/wordgrid/pages/word_grid_share_result/word_grid_share_result.jsx";
-import { createSession, retrySession } from "./pages/wordgrid/api/api";
+function WordGamesRedirect() {
+  const location = useLocation()
 
-//bulls and bears
-import BullAndBearsHomePage from './pages/bullsbears/components/BullAndBearsHomePage.jsx';
-import BullAndBearsGamePage from './pages/bullsbears/components/BullAndBearsGamePage.jsx';
-import BullAndBearsResultPage from './pages/bullsbears/components/BullAndBearsResultPage.jsx';
+  const path = location.pathname || ''
+  if (path === '/wordgames' || path === '/wordgames/') {
+    return <Navigate to="/word-games" replace />
+  }
 
-//magrana
-import MagranaHomePage from './pages/magrana/pages/HomePage';
-import MagranaGamePage from './pages/magrana/pages/GamePage';
-import MagranaResultPage from './pages/magrana/pages/ResultPage';
-import { ThemeProvider } from './pages/magrana/context/ThemeContext';
-
-
-//hangman
-
+  const suffix = path.startsWith('/wordgames') ? path.slice('/wordgames'.length) : ''
+  const next = `/word-games${suffix || ''}`
+  return <Navigate to={next} replace />
+}
 
 function App() {
   const navigate = useNavigate();
 
   const [registrationData, setRegistrationData] = useState(null);
-  const [configuredRounds, setConfiguredRounds] = useState([]);
-  const [hasAnyScheduledRound, setHasAnyScheduledRound] = useState(false);
-
-  // WordGrid state
-  const [activeSessionId, setActiveSessionId] = useState(null);
-  const [identity] = useState({ rider_id: "offline", which_app: "wordgrid" });
-  const [wordGridPendingNav, setWordGridPendingNav] = useState(false);
-
-  const [bullAndBearsResult, setBullAndBearsResult] = useState(null);
-
-  const handleFinish = (nextResult) => {
-    setBullAndBearsResult(nextResult);
-    navigate('/wordgames/bull_and_bears_result');
-  };
-
-  useEffect(() => {
-    if (!wordGridPendingNav) return;
-    if (!activeSessionId) return;
-    setWordGridPendingNav(false);
-    navigate('/wordgames/word_grid_game');
-  }, [activeSessionId, navigate, wordGridPendingNav]);
-
-  const startSession = async () => {
-    try {
-      const session = await createSession({ 
-        rider_id: identity.rider_id, 
-        which_app: identity.which_app 
-      });
-      const nextSessionId = session?.session_id ?? session?.id ?? null;
-      setActiveSessionId(nextSessionId);
-      setWordGridPendingNav(true);
-    } catch (error) {
-      console.error('Failed to start session:', error);
-    }
-  };
-
-  const restartSession = async () => {
-    try {
-      if (!activeSessionId) {
-        await startSession();
-        return;
-      }
-
-      const session = await retrySession(activeSessionId);
-      const nextSessionId = session?.session_id ?? session?.id ?? null;
-      setActiveSessionId(nextSessionId);
-      setWordGridPendingNav(true);
-    } catch (error) {
-      console.error('Failed to restart session:', error);
-    }
-  };
+  const [configuredRounds] = useState([]);
+  const hasAnyScheduledRound = configuredRounds.length > 0;
 
   const [userRole, setUserRole] = useState(() => {
     try {
@@ -138,14 +97,11 @@ function App() {
     }
   });
 
-  const dashboardIndexRedirect = useMemo(() => {
-    return userRole === 'player' ? 'play' : 'analytics';
-  }, [userRole]);
-
-   // Navigation handlers
+  // Navigation handlers
   const handleGetStarted = () => navigate('/login');
   const handleLogin = () => navigate('/login');
   const handleSignup = () => navigate('/login');
+
   const handleBackToHome = () => navigate('/');
 
   // Logic handlers
@@ -154,12 +110,6 @@ function App() {
       ...(prev || {}),
       ...(updatedOrg || {})
     }));
-  };
-
-  const handleRoundConfigured = (roundId) => {
-    setConfiguredRounds(prev =>
-      prev.includes(roundId) ? prev : [...prev, roundId]
-    );
   };
 
   const handleLoginSuccess = (user) => {
@@ -177,10 +127,8 @@ function App() {
       participants: []
     });
 
-    navigate(nextRole === 'player' ? '/dashboard/play' : '/dashboard');
+    navigate(nextRole === 'player' ? '/player/play' : '/admin/analytics');
   };
-
-
 
   const isOrgSetupComplete =
     !!registrationData?.organisationName &&
@@ -200,143 +148,304 @@ function App() {
           path="/"
           element={
             <>
-              <Header />
-              <Home
-                onGetStarted={handleGetStarted}
-                onLogin={handleLogin}
-                onSignup={handleSignup}
-              />
-              <Footer />
+              <SiteHeader />
+              <Home onGetStarted={handleGetStarted} onLogin={handleLogin} onSignup={handleSignup} />
+              <SiteFooter />
             </>
           }
         />
         <Route
-  path="/about"
-  element={
-    <>
-      <Header />
-      <About />
-      <Footer />
-    </>
-  }
-/>
-
-
+          path="/about"
+          element={
+            <>
+              <SiteHeader />
+              <About />
+              <SiteFooter />
+            </>
+          }
+        />
         <Route
           path="/contact"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <Contact />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
-
         <Route
           path="/games"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <Games />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
-
         <Route
           path="/categories"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <Categories />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
-
         <Route
           path="/explore"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <Explore />
-              <Footer />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        {/* Word games */}
+        <Route path="/wordgames" element={<WordGamesRedirect />} />
+        <Route path="/wordgames/*" element={<WordGamesRedirect />} />
+
+        <Route
+          path="/word-games"
+          element={
+            <>
+              <SiteHeader />
+              <WordGames />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/word-grid"
+          element={
+            <>
+              <SiteHeader />
+              <WordGridGame />
+              <SiteFooter />
             </>
           }
         />
         <Route
-          path="/wordgames"
+          path="/word-games/word-grid/results"
           element={
             <>
-              <Header />
-              <WordGames />
-              <Footer />
+              <SiteHeader />
+              <WordGridResults />
+              <SiteFooter />
             </>
           }
         />
+
+        <Route
+          path="/word-games/sortonym"
+          element={
+            <>
+              <SiteHeader />
+              <SortonymGame />
+              <SiteFooter />
+            </>
+          }
+        />
+        <Route
+          path="/word-games/sortonym/results"
+          element={
+            <>
+              <SiteHeader />
+              <SortonymResults />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/odd-one-out"
+          element={
+            <>
+              <SiteHeader />
+              <OddOneOutGame />
+              <SiteFooter />
+            </>
+          }
+        />
+        <Route
+          path="/word-games/odd-one-out/results"
+          element={
+            <>
+              <SiteHeader />
+              <OddOneOutResults />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/magrana"
+          element={
+            <>
+              <SiteHeader />
+              <MagranaGame />
+              <SiteFooter />
+            </>
+          }
+        />
+        <Route
+          path="/word-games/magrana/results"
+          element={
+            <>
+              <SiteHeader />
+              <MagranaResults />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/bulls-and-bears"
+          element={
+            <>
+              <SiteHeader />
+              <BullsAndBearsGame />
+              <SiteFooter />
+            </>
+          }
+        />
+        <Route
+          path="/word-games/bulls-and-bears/results"
+          element={
+            <>
+              <SiteHeader />
+              <BullsAndBearsResults />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/hangman"
+          element={
+            <>
+              <SiteHeader />
+              <HangmanGame />
+              <SiteFooter />
+            </>
+          }
+        />
+        <Route
+          path="/word-games/hangman/results"
+          element={
+            <>
+              <SiteHeader />
+              <HangmanResults />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/crossword"
+          element={
+            <>
+              <SiteHeader />
+              <CrosswordGame />
+              <SiteFooter />
+            </>
+          }
+        />
+        <Route
+          path="/word-games/crossword/results"
+          element={
+            <>
+              <SiteHeader />
+              <CrosswordResults />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/yell-and-spell"
+          element={
+            <>
+              <SiteHeader />
+              <YellAndSpellGame />
+              <SiteFooter />
+            </>
+          }
+        />
+        <Route
+          path="/word-games/yell-and-spell/results"
+          element={
+            <>
+              <SiteHeader />
+              <YellAndSpellResults />
+              <SiteFooter />
+            </>
+          }
+        />
+
+        <Route
+          path="/word-games/coming-soon/:featureName"
+          element={
+            <>
+              <SiteHeader />
+              <ComingSoon />
+              <SiteFooter />
+            </>
+          }
+        />
+
         <Route
           path="/gamified-learning"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <GamifiedLearning />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
-
         <Route
           path="/process-games"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <ProcessGames />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
-
         <Route
           path="/engagement"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <Engagement />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
-
         <Route
           path="/communication"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <Communication />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
-
         <Route
           path="/rewards"
           element={
             <>
-              <Header />
+              <SiteHeader />
               <Rewards />
-              <Footer />
-            </>
-          }
-        />
-
-        <Route
-          path="/wordgames/coming-soon/:featureName"
-          element={
-            <>
-              <Header />
-              <ComingSoon />
-              <Footer />
+              <SiteFooter />
             </>
           }
         />
@@ -344,7 +453,7 @@ function App() {
         <Route
           path="/login"
           element={
-            <Login
+            <QuizLogin
               onLoginSuccess={handleLoginSuccess}
               onBackToHome={handleBackToHome}
               onGoToSignup={handleSignup}
@@ -352,11 +461,15 @@ function App() {
           }
         />
 
-        {/* Dashboard Routes */}
-         <Route
-          path="/dashboard"
+        {/* Backward compatible routes */}
+        <Route path="/dashboard" element={<DashboardRedirect />} />
+        <Route path="/dashboard/*" element={<DashboardRedirect />} />
+
+        {/* Admin Routes */}
+        <Route
+          path="/admin"
           element={
-            <TournamentDashboard
+            <QuizTournamentDashboard
               organisation={registrationData}
               configuredRounds={configuredRounds}
               hasAnyScheduledRound={hasAnyScheduledRound}
@@ -368,12 +481,11 @@ function App() {
             />
           }
         >
-          <Route index element={<Navigate to={dashboardIndexRedirect} replace />} />
-
+          <Route index element={<Navigate to="analytics" replace />} />
           <Route
             path="organisation"
             element={
-              <OrganisationSetupModal
+              <QuizOrganisationSetupModal
                 embedded
                 organisation={registrationData}
                 onClose={() => {}}
@@ -381,242 +493,41 @@ function App() {
               />
             }
           />
-
-          <Route path="analytics" element={<Analytics organisation={registrationData} />} />
-          <Route path="archive" element={<Analytics organisation={registrationData} />} />
-          <Route path="tournament-setup" element={<TournamentSetup />} />
-          <Route path="tournamentdraft" element={<TournamentDraft />} />
-          <Route path="individual" element={<Individual />} />
-          <Route path="team" element={<Team />} />
+          <Route path="analytics" element={<QuizAnalytics organisation={registrationData} />} />
+          <Route path="archive" element={<QuizAnalytics organisation={registrationData} />} />
+          <Route path="tournament-setup" element={<QuizTournamentSetup />} />
+          <Route path="tournament-draft" element={<QuizTournamentDraft />} />
+          <Route path="individual" element={<QuizIndividual />} />
+          <Route path="team" element={<QuizTeam />} />
           <Route path="game-setup" element={<GameConfig />} />
-          <Route path="play" element={<Play />} />
-          <Route path="play-admin" element={<PlayerAdmin />} />
-          <Route path="resources/question-bank" element={<QuestionBank />} />
-          <Route path="app-settings" element={<MainTileSetup />} />
-          <Route path="app-settings-admin" element={<MainTileSetup />} />
-          <Route path="app-settings-player" element={<MainTileSetup />} />
-          <Route path="main-tile-setup" element={<MainTileSetup />} />
-  
+          <Route path="play-admin" element={<QuizPlayerAdmin />} />
+          <Route path="resources/question-bank" element={<QuizQuestionBank />} />
+          <Route path="settings" element={<QuizMainTileSetup />} />
+          <Route path="settings-admin" element={<QuizMainTileSetup />} />
+          <Route path="settings-player" element={<QuizMainTileSetup />} />
         </Route>
 
-        {/* Odd One Out Game Routes */}
+        {/* Player Routes */}
         <Route
-          path="/wordgames/odd-one-out"
+          path="/player"
           element={
-            <AuthProvider>
-              <AppLayout />
-            </AuthProvider>
+            <QuizTournamentDashboard
+              organisation={registrationData}
+              configuredRounds={configuredRounds}
+              hasAnyScheduledRound={hasAnyScheduledRound}
+              isOrgSetupComplete={isOrgSetupComplete}
+              isTournamentSetupComplete={isTournamentSetupComplete}
+              onOrganisationUpdate={handleOrganisationUpdate}
+              onBack={handleBackToHome}
+              userRole={userRole || 'player'}
+            />
           }
         >
-          <Route
-            index
-            element={
-              <ProtectedRoute>
-                <OddOneOutHomePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="game"
-            element={
-              <ProtectedRoute>
-                <OddOneOutGamePage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="scorecard"
-            element={
-              <ProtectedRoute>
-                <ScorecardPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="leaderboard"
-            element={
-              <ProtectedRoute>
-                <LeaderboardPage />
-              </ProtectedRoute>
-            }
-          />
+          <Route index element={<Navigate to="play" replace />} />
+          <Route path="play" element={<QuizPlay />} />
         </Route>
-
-        {/* Sortonym Game Routes */}
-        <Route
-          path="/wordgames/Sortonymhome"
-          element={
-            <>
-              <Header />
-              <SortonymAuthProvider>
-                <DarkModeProvider>
-                  <SortonymHome />
-                </DarkModeProvider>
-              </SortonymAuthProvider>
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/Sortonymgame"
-          element={
-            <>
-              <Header />
-              <SortonymAuthProvider>
-                <DarkModeProvider>
-                  <SortonymGamePage />
-                </DarkModeProvider>
-              </SortonymAuthProvider>
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/Sortonymresult"
-          element={
-            <>
-              <Header />
-              <SortonymAuthProvider>
-                <DarkModeProvider>
-                  <SortonymResultPage />
-                </DarkModeProvider>
-              </SortonymAuthProvider>
-              <Footer />
-            </>
-          }
-        />
-
-        <Route
-          path="/wordgames/wordgrid"
-          element={
-            <>
-              <Header />
-              <WordGridHome identity={identity} onStart={startSession} />
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/word_grid_game"
-          element={
-            <>
-              <Header />
-              <Game
-                sessionId={activeSessionId}
-                onExit={() => navigate("/wordgames/wordgrid")}
-                onFinish={() => navigate("/wordgames/word_grid_score")}
-                onRestart={restartSession}
-              />
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/word_grid_score"
-          element={
-            <>
-              <Header />
-              <Score
-                identity={identity}
-                sessionId={activeSessionId}
-                onBackHome={() => navigate("/wordgames/wordgrid")}
-                onRetry={restartSession}
-                onShare={() => navigate("/wordgames/word_grid_share_result")}
-              />
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/word_grid_share_result"
-          element={
-            <>
-              <Header />
-              <ShareResult
-                sessionId={activeSessionId}
-                onBack={() => navigate("/wordgames/word_grid_score")}
-              />
-              <Footer />
-            </>
-          }
-        />
-
-        <Route path="/bull_and_bears" element={<Navigate to="/wordgames/bull_and_bears_home" replace />} />
-        <Route
-          path="/wordgames/bull_and_bears_home"
-          element={
-            <>
-              <Header />
-              <BullAndBearsHomePage onPlay={() => navigate('/wordgames/bull_and_bears_game')} />
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/bull_and_bears_game"
-          element={
-            <>
-              <Header />
-              <BullAndBearsGamePage onBack={() => navigate('/wordgames/bull_and_bears_home')} onFinish={handleFinish} />
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/bull_and_bears_result"
-          element={
-            <>
-              <Header />
-              <BullAndBearsResultPage
-                result={bullAndBearsResult}
-                onRestart={() => navigate('/wordgames/bull_and_bears_game')}
-                onHome={() => navigate('/wordgames/bull_and_bears_home')}
-              />
-              <Footer />
-            </>
-          }
-        />
-
-        {/* Magrana Game Routes */}
-        <Route
-          path="/wordgames/magrana"
-          element={
-            <>
-              <Header />
-              <ThemeProvider>
-                <MagranaHomePage />
-              </ThemeProvider>
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/magrana/game"
-          element={
-            <>
-              <Header />
-              <ThemeProvider>
-                <MagranaGamePage />
-              </ThemeProvider>
-              <Footer />
-            </>
-          }
-        />
-        <Route
-          path="/wordgames/magrana/result"
-          element={
-            <>
-              <Header />
-              <ThemeProvider>
-                <MagranaResultPage />
-              </ThemeProvider>
-              <Footer />
-            </>
-          }
-        />
-
-         
       </Routes>
+
     </>
   );
 }

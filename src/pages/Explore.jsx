@@ -6,7 +6,6 @@ const Explore = () => {
 
   const handleManagerExplore = () => {
     // TODO: Implement manager explore functionality
-    console.log('Manager Explore clicked');
   };
 
   const handlePlayerExplore = () => {

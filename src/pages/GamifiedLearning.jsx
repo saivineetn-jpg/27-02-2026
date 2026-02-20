@@ -38,11 +38,11 @@ const GamifiedLearning = () => {
 
   const handleGameClick = (game) => {
     if (game.name === 'Word Games') {
-      navigate('/wordgames');
+      navigate('/word-games');
       return;
     }
     // For all other games, redirect to coming soon
-    navigate(`/wordgames/coming-soon/${game.name.toLowerCase().replace(/\s+/g, '-')}`);
+    navigate(`/word-games/coming-soon/${game.name.toLowerCase().replace(/\s+/g, '-')}`);
     return;
   };
 

@@ -36,7 +36,7 @@ const WordGames = () => {
       name: 'Word Grid',
       description: 'Play the Word Grid game',
       image: wordgridImg,
-      link: '/wordgames/wordgrid'
+      link: '/word-games/word-grid'
     },
     {
       name: 'Sortonym',
@@ -54,29 +54,29 @@ const WordGames = () => {
       name: 'Magrana',
       description: 'Play the Magrana game',
       image: magranaImg,
-      link: '/wordgames/magrana'
+      link: '/word-games/magrana'
     },
         {
       name: 'Bulls and Bears',
       description: 'Play the Bulls and Bears game',
       image: bulls_bearsImg,
-      link: '/wordgames/bull_and_bears_home'
+      link: '/word-games/bulls-and-bears'
     },
         {
       name: 'Hangman',
       description: 'Play the Hangman game',
       image: hangmanImg,
-      link: '#'
+      link: '/word-games/hangman'
     },    {
       name: 'Crossword',
       description: 'Play the Crossword game',
       image: crosswordImg,
-      link: '#'
+      link: '/word-games/crossword'
     },       {
       name: 'Yell and Spell',
       description: 'Play the Yell and Spell game',
       image: yell_spellImg,
-      link: '#'
+      link: '/word-games/yell-and-spell'
     }
     //     {
     //   name: 'Tambola',
@@ -92,27 +92,15 @@ const WordGames = () => {
   ];
 
   const handleWordGameClick = (wordGame) => {
-    if (wordGame.name === 'Word Grid') {
-      navigate('/wordgames/wordgrid');
-    } else if (wordGame.name === 'Odd One Out') {
-      navigate('/wordgames/odd-one-out');
-    } else if (wordGame.name === 'Sortonym') {
-      navigate('/wordgames/Sortonymhome');
-    } else if (wordGame.name === 'Bulls and Bears') {
-      navigate('/wordgames/bull_and_bears_home');
-    } else if (wordGame.link && wordGame.link !== '#') {
+    if (wordGame?.link) {
       if (wordGame.link.startsWith('/')) {
         navigate(wordGame.link);
       } else {
         window.open(wordGame.link, '_blank');
       }
     } else {
-      navigate(`/wordgames/coming-soon/${wordGame.name.toLowerCase().replace(/\s+/g, '-')}`);
+      navigate(`/word-games/coming-soon/${wordGame.name.toLowerCase().replace(/\s+/g, '-')}`);
     }
-  };
-
-  const handleBackToGamifiedLearning = () => {
-    navigate('/gamified-learning');
   };
 
   return (

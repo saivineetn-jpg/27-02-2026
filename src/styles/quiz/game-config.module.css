@@ -1,0 +1,222 @@
+/* game-config.module.css */
+
+.assessment_wrapper {
+    padding: 2rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background-color: #f8f9fa;
+    min-height: 100vh;
+    color: #333;
+}
+
+.page_title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #2c3e50;
+}
+
+/* --- Filter Card Section --- */
+.filter_card {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.filter_card_header {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid #edf2f7;
+    color: #4a5568;
+}
+
+.filter_grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1.25rem;
+    margin-bottom: 1.5rem;
+}
+
+.field_group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.field_group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.field_group input[type="text"],
+.field_group input[type="number"],
+.field_group select {
+    padding: 0.6rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+}
+
+.field_group input:focus {
+    outline: none;
+    border-color: #3182ce;
+    box-shadow: 0 0 0 3px rgba(49, 130, 206, 0.1);
+}
+
+/* Input Grouping (Triple/Double) */
+.triple_input, .double_input {
+    display: flex;
+    gap: 0.5rem;
+}
+
+.triple_input input, .double_input input {
+    width: 100%;
+}
+
+.checkbox_row {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    height: 100%;
+}
+
+.checkbox_row label {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    cursor: pointer;
+    font-weight: 400;
+}
+
+/* Filter Buttons */
+.filter_actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    border-top: 1px solid #edf2f7;
+    padding-top: 1.25rem;
+}
+
+.btn_clear {
+    background: transparent;
+    color: #718096;
+    border: 1px solid #cbd5e0;
+    padding: 0.6rem 1.2rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+}
+
+.btn_apply {
+    background: #3182ce;
+    color: white;
+    border: none;
+    padding: 0.6rem 1.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.2s;
+}
+
+.btn_apply:hover { background: #2b6cb0; }
+.btn_apply:disabled { background: #a0aec0; cursor: not-allowed; }
+
+/* --- Table Card Section --- */
+.table_card {
+    background: #ffffff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+}
+
+.blue_header_bar {
+    background: #2b6cb0;
+    color: white;
+    padding: 1rem 1.5rem;
+    font-weight: 600;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table_toolbar {
+    padding: 1rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #fdfdfd;
+    border-bottom: 1px solid #edf2f7;
+}
+
+.row_selector {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.85rem;
+}
+
+.pagination_right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.pagination_meta {
+    font-size: 0.85rem;
+    color: #718096;
+}
+
+.pagination_btn {
+    padding: 0.4rem 0.8rem;
+    border: 1px solid #e2e8f0;
+    background: white;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+}
+
+.pagination_btn:disabled {
+    color: #cbd5e0;
+    cursor: not-allowed;
+}
+
+.table_viewport {
+    padding: 0;
+    min-height: 300px;
+}
+
+/* Empty State / Errors */
+.empty_state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 4rem 2rem;
+    color: #a0aec0;
+    text-align: center;
+}
+
+.empty_state i {
+    font-size: 3rem;
+    margin-bottom: 1rem;
+}
+
+.empty_state p {
+    max-width: 400px;
+    font-size: 0.95rem;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .filter_grid { grid-template-columns: 1fr; }
+    .table_toolbar { flex-direction: column; gap: 1rem; align-items: flex-start; }
+    .pagination_right { width: 100%; justify-content: space-between; }
+}
