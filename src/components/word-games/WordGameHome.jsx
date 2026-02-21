@@ -92,6 +92,10 @@ export default function WordGameHome({ title, bannerImg, themeColor, onPlay }) {
       return (
         <div className="console-content" style={{ maxWidth: 900 }}>
           <OddOneOutPlay onBack={handleBackToMenu} />
+        </div>
+      )
+    }
+
     if (String(title || '').toLowerCase() === 'hangman') {
       return (
         <div className="console-content" style={{ maxWidth: 900, width: '100%', height: '100%', padding: 0 }}>
