@@ -1,1 +1,1036 @@
-.wg-root{width:min(760px,100%);margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px}.wg-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.wg-title{font-weight:700;font-size:18px}.wg-back{border:1px solid rgba(0,0,0,.15);background:transparent;padding:6px 10px;border-radius:10px}.wg-body{padding:16px;border:1px dashed rgba(0,0,0,.2);border-radius:14px;text-align:center}
+/* ── HangmanPlay.css ─────────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
+
+/* ── Root / variables ─────────────────────────────────────────────────────── */
+.hm-game-root {
+    --hm-accent: var(--word-game-theme, #915447);
+    --hm-accent-light: color-mix(in srgb, var(--hm-accent), #fff 30%);
+    --hm-accent-dark: color-mix(in srgb, var(--hm-accent), #000 30%);
+    --hm-correct: #16a34a;
+    --hm-wrong: #dc2626;
+    --hm-bg: transparent;
+    --hm-card: #ffffff;
+    --hm-text: #1e293b;
+    --hm-muted: #64748b;
+    --hm-radius: 12px;
+    --hm-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 16px;
+    box-sizing: border-box;
+    font-family: 'Outfit', sans-serif;
+    color: var(--hm-text);
+    position: relative;
+    overflow: hidden;
+    /* Strict containment */
+}
+
+/* dark-mode aware */
+body.dark-mode .hm-game-root {
+    --hm-card: #1e293b;
+    --hm-text: #f1f5f9;
+    --hm-muted: #94a3b8;
+}
+
+/* ── Top bar ──────────────────────────────────────────────────────────────── */
+.hm-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+}
+
+.hm-btn-back {
+    background: none;
+    border: 2px solid var(--hm-accent);
+    color: var(--hm-accent);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.hm-btn-back:hover {
+    background: var(--hm-accent);
+    color: #fff;
+    transform: translateX(-2px);
+}
+
+.hm-stats {
+    display: flex;
+    gap: 16px;
+}
+
+.hm-stat {
+    font-size: 13px;
+    color: var(--hm-muted);
+    letter-spacing: 0.02em;
+}
+
+.hm-stat strong {
+    color: var(--hm-accent);
+    font-size: 15px;
+}
+
+.hm-score strong {
+    color: var(--hm-correct);
+}
+
+
+/* ── Body: column layout — image on top, word below ─────────────────── */
+.hm-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    overflow: hidden;
+    width: 100%;
+    justify-content: center;
+}
+
+/* ── Image stage: full width, centered ────────────────────────────── */
+.hm-image-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    flex-shrink: 0;
+    width: 100%;
+    max-width: 560px;
+}
+
+/* ── Word section: centered below image ─────────────────────────── */
+.hm-word-section {
+    width: 100%;
+    max-width: 600px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    text-align: center;
+}
+
+/* ── Right info column ───────────────────────────────────────────────────── */
+.hm-right-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: hidden;
+    min-width: 0;
+}
+
+/* ── Info row (lives + hint side by side) ────────────────────────────────── */
+.hm-info-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+
+/* ── Hangman cartoon image ───────────────────────────────────────────────── */
+.hangman-img-wrapper {
+    width: 100%;
+    height: clamp(140px, 30vh, 260px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    background: #ffffff;
+    border: 2.5px solid rgba(145, 84, 71, 0.18);
+    box-shadow:
+        0 4px 8px rgba(145, 84, 71, 0.08),
+        0 12px 32px rgba(145, 84, 71, 0.16),
+        0 32px 80px rgba(145, 84, 71, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    overflow: hidden;
+    position: relative;
+    transition: box-shadow 0.3s ease;
+}
+
+/* Subtle shimmer line at the top */
+.hangman-img-wrapper::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(145, 84, 71, 0.35) 30%,
+            rgba(196, 133, 110, 0.6) 50%,
+            rgba(145, 84, 71, 0.35) 70%,
+            transparent 100%);
+    border-radius: 24px 24px 0 0;
+    z-index: 1;
+}
+
+.hangman-img-wrapper:hover {
+    box-shadow:
+        0 4px 8px rgba(145, 84, 71, 0.10),
+        0 16px 48px rgba(145, 84, 71, 0.22),
+        0 40px 100px rgba(145, 84, 71, 0.16),
+        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.hangman-state-img {
+    width: 95%;
+    height: 95%;
+    object-fit: contain;
+    display: block;
+    opacity: 0;
+    animation: hm-img-appear 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s forwards;
+    position: relative;
+    z-index: 0;
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.08));
+}
+
+.hm-img-in {
+    animation: hm-img-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.05s forwards;
+}
+
+.hangman-state-img--gameover {
+    animation: hm-img-gameover 0.55s ease-out 0.05s forwards;
+    filter: drop-shadow(0 4px 16px rgba(220, 38, 38, 0.25));
+}
+
+@keyframes hm-img-appear {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes hm-img-bounce {
+    0% {
+        opacity: 0;
+        transform: scale(0.85) translateY(6px);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(1.04) translateY(-2px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes hm-img-gameover {
+    0% {
+        opacity: 0;
+        transform: scale(1.1) rotate(2deg);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(0.97) rotate(-1deg);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1) rotate(0deg);
+    }
+}
+
+.hm-lives {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.hm-heart {
+    font-size: 20px;
+    transition: transform 0.2s;
+}
+
+.hm-heart--alive {
+    filter: drop-shadow(0 0 4px rgba(239, 68, 68, 0.5));
+    animation: pulse-heart 1.8s infinite ease-in-out;
+}
+
+.hm-heart--dead {
+    opacity: 0.4;
+}
+
+@keyframes pulse-heart {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+.hm-hint {
+    font-size: 12px;
+    color: var(--hm-muted);
+    text-align: center;
+    background: rgba(145, 84, 71, 0.06);
+    border: 1px dashed var(--hm-accent-light);
+    border-radius: 8px;
+    padding: 8px 10px;
+    margin: 0;
+    line-height: 1.4;
+    font-style: italic;
+}
+
+/* Shake on wrong guess */
+.hm-shake {
+    animation: hm-shake 0.45s ease-out;
+}
+
+@keyframes hm-shake {
+
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    20% {
+        transform: translateX(-6px);
+    }
+
+    40% {
+        transform: translateX(6px);
+    }
+
+    60% {
+        transform: translateX(-4px);
+    }
+
+    80% {
+        transform: translateX(4px);
+    }
+}
+
+/* ── Word display ─────────────────────────────────────────────────────────── */
+.hm-word-wrap {
+    background: var(--hm-card);
+    border-radius: var(--hm-radius);
+    padding: 16px 12px;
+    box-shadow: var(--hm-shadow);
+    border: 1.5px solid rgba(145, 84, 71, 0.12);
+    display: flex;
+    justify-content: center;
+}
+
+.hm-word-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+}
+
+.hm-letter-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 32px;
+}
+
+.hm-letter-char {
+    font-size: 24px;
+    font-weight: 800;
+    height: 32px;
+    line-height: 32px;
+    color: var(--hm-accent-dark);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    transform-origin: bottom;
+}
+
+.hm-letter-box--revealed .hm-letter-char {
+    animation: letter-pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.hm-letter-box--missed .hm-letter-char {
+    color: var(--hm-wrong);
+    animation: letter-pop 0.3s ease both;
+}
+
+@keyframes letter-pop {
+    0% {
+        transform: scale(0) rotateY(90deg);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1) rotateY(0deg);
+        opacity: 1;
+    }
+}
+
+.hm-letter-line {
+    display: block;
+    width: 100%;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--hm-accent);
+    margin-top: 4px;
+    opacity: 0.5;
+}
+
+.hm-letter-box--revealed .hm-letter-line {
+    opacity: 1;
+    background: var(--hm-correct);
+}
+
+.hm-letter-box--missed .hm-letter-line {
+    background: var(--hm-wrong);
+}
+
+/* ── Status text ──────────────────────────────────────────────────────────── */
+.hm-status {
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    margin: 0;
+    padding: 8px 14px;
+    border-radius: 8px;
+}
+
+.hm-status--playing {
+    color: var(--hm-muted);
+    background: rgba(0, 0, 0, 0.04);
+}
+
+.hm-status--won {
+    color: var(--hm-correct);
+    background: rgba(22, 163, 74, 0.08);
+    animation: status-bounce 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hm-status--lost {
+    color: var(--hm-wrong);
+    background: rgba(220, 38, 38, 0.08);
+}
+
+@keyframes status-bounce {
+    0% {
+        transform: scale(0.8);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+/* ── Guessed letters tracker ─────────────────────────────── */
+.hm-guessed-tracker {
+    background: var(--hm-card);
+    border-radius: var(--hm-radius);
+    padding: 14px 16px;
+    box-shadow: var(--hm-shadow);
+    border: 1.5px solid rgba(145, 84, 71, 0.10);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    align-items: center;
+}
+
+.hm-kbd-hint {
+    margin: 0;
+    font-size: 13px;
+    color: var(--hm-muted);
+    font-style: italic;
+    letter-spacing: 0.02em;
+}
+
+.hm-tried-letters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+}
+
+.hm-tried-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.03em;
+    animation: chip-pop 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.hm-tried-chip--correct {
+    background: rgba(22, 163, 74, 0.12);
+    color: var(--hm-correct);
+    border: 2px solid var(--hm-correct);
+}
+
+.hm-tried-chip--wrong {
+    background: rgba(220, 38, 38, 0.08);
+    color: var(--hm-wrong);
+    border: 2px solid rgba(220, 38, 38, 0.4);
+    text-decoration: line-through;
+    opacity: 0.75;
+}
+
+@keyframes chip-pop {
+    0% {
+        transform: scale(0);
+        opacity: 0;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+
+@keyframes key-flip {
+    0% {
+        transform: rotateX(90deg);
+    }
+
+    100% {
+        transform: rotateX(0deg);
+    }
+}
+
+/* ── Action buttons ───────────────────────────────────────────────────────── */
+.hm-action-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.hm-btn {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    padding: 10px 22px;
+    border-radius: 24px;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    letter-spacing: 0.02em;
+}
+
+.hm-btn:hover {
+    transform: translateY(-2px) scale(1.04);
+}
+
+.hm-btn:active {
+    transform: scale(0.97);
+}
+
+.hm-btn--primary {
+    background: var(--hm-accent);
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(145, 84, 71, 0.35);
+}
+
+.hm-btn--primary:hover {
+    background: var(--hm-accent-dark);
+    box-shadow: 0 6px 20px rgba(145, 84, 71, 0.45);
+}
+
+.hm-btn--secondary {
+    background: transparent;
+    color: var(--hm-accent);
+    border: 2px solid var(--hm-accent);
+}
+
+.hm-btn--secondary:hover {
+    background: rgba(145, 84, 71, 0.08);
+}
+
+/* ── Progress bar ─────────────────────────────────────────────────────────── */
+.hm-progress-bar-track {
+    height: 6px;
+    border-radius: 4px;
+    background: rgba(145, 84, 71, 0.12);
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.hm-progress-bar-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--hm-correct) 0%, var(--hm-wrong) 100%);
+    transition: width 0.4s ease;
+}
+
+/* ── Confetti ─────────────────────────────────────────────────────────────── */
+.hm-confetti-wrapper {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 10;
+}
+
+.hm-confetti-piece {
+    position: absolute;
+    top: -12px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall 1.4s ease-in forwards;
+}
+
+@keyframes confetti-fall {
+    0% {
+        transform: translateY(0) rotate(0deg);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translateY(120%) rotate(720deg);
+        opacity: 0;
+    }
+}
+
+/* ── Lives / Hearts row ───────────────────────────────────────────────────── */
+.hm-lives-row {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.hm-heart {
+    font-size: clamp(18px, 3.5vw, 26px);
+    transition: transform 0.3s cubic-bezier(0.34, 1.7, 0.64, 1), opacity 0.3s ease;
+    display: inline-block;
+    line-height: 1;
+}
+
+.hm-heart--alive {
+    animation: hm-heart-beat 0.35s cubic-bezier(0.34, 1.7, 0.64, 1);
+}
+
+.hm-heart--lost {
+    opacity: 0.35;
+    transform: scale(0.85);
+    filter: grayscale(1);
+}
+
+@keyframes hm-heart-beat {
+    0% {
+        transform: scale(1);
+    }
+
+    40% {
+        transform: scale(1.4);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* ── Hint card ────────────────────────────────────────────────────────────── */
+.hm-hint-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(145, 84, 71, 0.07);
+    border: 1.5px solid rgba(145, 84, 71, 0.20);
+    border-left: 4px solid var(--hm-accent);
+    border-radius: 12px;
+    padding: 10px 16px;
+    max-width: 520px;
+    width: 100%;
+    text-align: left;
+    animation: hm-hint-in 0.4s ease-out;
+}
+
+@keyframes hm-hint-in {
+    from {
+        opacity: 0;
+        transform: translateY(-6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hm-hint-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    line-height: 1;
+}
+
+.hm-hint-text {
+    font-size: 13.5px;
+    color: var(--hm-text);
+    font-weight: 500;
+    line-height: 1.4;
+    opacity: 0.85;
+}
+
+/* ── Word length helper ───────────────────────────────────────────────────── */
+.hm-word-length {
+    font-size: 12px;
+    color: var(--hm-muted);
+    margin: 0;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+/* ── On-screen Keyboard ───────────────────────────────────────────────────── */
+.hm-keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px;
+    max-width: 500px;
+    width: 100%;
+    padding: 0;
+}
+
+.hm-key {
+    width: 32px;
+    height: 36px;
+    border-radius: 6px;
+    border: 1.5px solid rgba(145, 84, 71, 0.2);
+    background: #ffffff;
+    color: var(--hm-text);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s cubic-bezier(0.34, 1.4, 0.64, 1);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    letter-spacing: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hm-key:hover:not(:disabled) {
+    background: rgba(145, 84, 71, 0.10);
+    border-color: var(--hm-accent);
+    transform: translateY(-2px) scale(1.08);
+    box-shadow: 0 4px 12px rgba(145, 84, 71, 0.20);
+}
+
+.hm-key:active:not(:disabled) {
+    transform: scale(0.93);
+}
+
+/* Correct guess — green */
+.hm-key--correct {
+    background: var(--hm-correct) !important;
+    color: #fff !important;
+    border-color: var(--hm-correct) !important;
+    box-shadow: 0 2px 8px rgba(22, 163, 74, 0.30) !important;
+    animation: hm-key-flip 0.35s ease-out;
+}
+
+/* Wrong guess — red faded */
+.hm-key--wrong {
+    background: rgba(220, 38, 38, 0.08) !important;
+    color: rgba(220, 38, 38, 0.6) !important;
+    border-color: rgba(220, 38, 38, 0.25) !important;
+    text-decoration: line-through;
+    opacity: 0.55;
+    animation: hm-key-flip 0.35s ease-out;
+}
+
+.hm-key:disabled {
+    cursor: default;
+    pointer-events: none;
+}
+
+@keyframes hm-key-flip {
+    0% {
+        transform: rotateY(90deg) scale(0.85);
+    }
+
+    60% {
+        transform: rotateY(-8deg) scale(1.06);
+    }
+
+    100% {
+        transform: rotateY(0deg) scale(1);
+    }
+}
+
+/* dark mode keyboard */
+body.dark-mode .hm-key {
+    background: #1e293b;
+    border-color: rgba(145, 84, 71, 0.35);
+    color: #e2e8f0;
+}
+
+body.dark-mode .hm-hint-card {
+    background: rgba(145, 84, 71, 0.12);
+    border-color: rgba(145, 84, 71, 0.30);
+}
+
+/* ── Responsive — Tablet (≤700px) ────────────────────────────────────────── */
+@media (max-width: 700px) {
+    .hm-game-root {
+        padding: 12px 14px 16px;
+        gap: 10px;
+    }
+
+    .hangman-img-wrapper {
+        height: clamp(200px, 36vw, 300px);
+    }
+
+    .hm-hint-card {
+        padding: 8px 12px;
+    }
+
+    .hm-hint-text {
+        font-size: 12.5px;
+    }
+
+    .hm-key {
+        width: 32px;
+        height: 34px;
+        font-size: 13px;
+        gap: 4px;
+        border-radius: 7px;
+    }
+
+    .hm-keyboard {
+        gap: 5px;
+    }
+
+    .hm-letter-char {
+        font-size: 18px;
+    }
+
+    .hm-letter-box {
+        width: 28px;
+    }
+}
+
+/* ── Responsive — Mobile (≤420px) ────────────────────────────────────────── */
+@media (max-width: 420px) {
+    .hm-game-root {
+        padding: 10px 10px 12px;
+        gap: 8px;
+    }
+
+    .hangman-img-wrapper {
+        height: clamp(140px, 40vw, 200px);
+        border-radius: 12px;
+    }
+
+    .hm-key {
+        width: 26px;
+        height: 28px;
+        font-size: 10px;
+        border-radius: 4px;
+    }
+
+    .hm-keyboard {
+        gap: 3px;
+    }
+
+    .hm-heart {
+        font-size: 16px;
+    }
+
+    .hm-word-length {
+        font-size: 11px;
+    }
+
+    .hm-letter-char {
+        font-size: 16px;
+    }
+
+    .hm-letter-box {
+        width: 20px;
+    }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   GAME RESULT OVERLAY
+══════════════════════════════════════════════════════════════ */
+.hm-result-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px;
+    text-align: center;
+    animation: hm-fade-in 0.4s ease-out forwards;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+.hm-result-overlay--won {
+    background: radial-gradient(circle at center, rgba(240, 253, 244, 0.98), rgba(220, 252, 231, 1));
+}
+
+.hm-result-overlay--lost {
+    background: radial-gradient(circle at center, rgba(254, 242, 242, 0.98), rgba(254, 226, 226, 1));
+}
+
+/* dark mode fix for overlay */
+body.dark-mode .hm-result-overlay--won {
+    background: radial-gradient(circle at center, rgba(20, 83, 45, 0.98), rgba(6, 78, 59, 1));
+}
+
+body.dark-mode .hm-result-overlay--lost {
+    background: radial-gradient(circle at center, rgba(127, 29, 29, 0.98), rgba(153, 27, 27, 1));
+}
+
+@keyframes hm-fade-in {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes hm-overlay-in {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+/* ── Result image card (for lost state — shows hangman-6) ─────────── */
+.hm-result-img-wrap {
+    border-radius: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    background: #ffffff;
+}
+
+.hm-result-img-wrap--lost {
+    width: clamp(160px, 30vw, 240px);
+    height: clamp(160px, 30vw, 240px);
+    border: 3px solid rgba(220, 38, 38, 0.3);
+    box-shadow: 0 8px 32px rgba(220, 38, 38, 0.15);
+}
+
+.hm-result-img {
+    width: 90%;
+    height: 90%;
+    object-fit: contain;
+}
+
+.hm-result-title {
+    font-size: clamp(24px, 4vw, 42px);
+    font-weight: 800;
+    margin: 0;
+    color: var(--hm-text);
+}
+
+.hm-result-sub {
+    font-size: 14px;
+    color: var(--hm-muted);
+    margin: 0;
+}
+
+.hm-result-word {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.hm-result-letter {
+    padding: 6px 10px;
+    background: var(--hm-card);
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 18px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.hm-result-letter--won {
+    color: var(--hm-correct);
+}
+
+.hm-result-letter--lost {
+    color: var(--hm-wrong);
+}
+
+.hm-result-score {
+    font-size: 14px;
+    color: var(--hm-muted);
+}
+
+.hm-result-score strong {
+    color: var(--hm-accent);
+    font-size: 18px;
+}
+
+.hm-result-actions {
+    display: flex;
+    gap: 12px;
+}
+
+.hm-result-btn {
+    padding: 10px 24px;
+    border-radius: 24px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s;
+}
+
+.hm-result-btn:hover {
+    transform: scale(1.05);
+}
+
+.hm-result-btn--primary {
+    background: var(--hm-accent);
+    color: white;
+}
+
+.hm-result-btn--secondary {
+    background: var(--hm-card);
+    color: var(--hm-accent);
+    border: 2px solid var(--hm-accent);
+}
