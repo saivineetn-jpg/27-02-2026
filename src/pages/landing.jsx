@@ -1,6 +1,6 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import styles from "../styles/landing.module.css";
+import styles from "../styles/Landing.module.css";
 import timelineImg1 from "../assets/image (1).png";
 import timelineImg2 from "../assets/image (2).png";
 import timelineImg3 from "../assets/Screenshot 2026-02-16 142738.png";

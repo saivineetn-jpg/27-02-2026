@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
-import Home from './pages/landing';
+import Home from './pages/Landing';
 import QuizLogin from './pages/quiz/QuizLogin';
 import QuizTournamentDashboard from './pages/quiz/QuizTournamentDashboard';
 import QuizTournamentSetup from './pages/quiz/QuizTournamentSetup';
@@ -8,12 +8,13 @@ import QuizTournamentDraft from './pages/quiz/QuizTournamentDraft';
 import QuizAnalytics from './pages/quiz/QuizAnalytics';
 import QuizQuestionBank from './pages/quiz/QuizQuestionBank';
 import GameConfig from './pages/quiz/GameConfig';
-import Games from './pages/games';
+import Games from './pages/Games';
 import QuizPlay from './pages/quiz/QuizPlay';
 import QuizPlayerAdmin from './pages/quiz/QuizPlayerAdmin';
 import Contact from './pages/Contact';
 import SiteHeader from './components/SiteHeader';
 import SiteFooter from './components/SiteFooter';
+
 import Categories from './pages/Categories';
 import QuizIndividual from './pages/quiz/QuizIndividual';
 import QuizTeam from './pages/quiz/QuizTeam';

@@ -10,6 +10,8 @@ import leaderboardIconSvg from '../../assets/wordgames/Leaderboards.svg?raw'
 import playIconSvg from "../../assets/wordgames/Let's Play.svg?raw"
 import helpIconSvg from '../../assets/wordgames/Quick Help.svg?raw'
 
+import MagranaPlay from './magrana/MagranaPlay'
+
 export default function WordGameHome({ title, bannerImg, themeColor }) {
   const [hoveredBox, setHoveredBox] = useState(null)
   const [activeView, setActiveView] = useState('menu')
@@ -73,6 +75,18 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
       </div>
     </div>
   )
+
+  const renderPlayView = () => {
+    if (String(title || '').toLowerCase() === 'magrana') {
+      return (
+        <div className="console-content" style={{ maxWidth: 900 }}>
+          <MagranaPlay onBack={handleBackToMenu} />
+        </div>
+      )
+    }
+
+    return renderConsoleGameView()
+  }
 
   const renderConsoleComingSoonView = (heading) => (
     <div className="console-content">
@@ -185,7 +199,7 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
             })
           )}
 
-          {activeView === 'play' && renderConsoleGameView()}
+          {activeView === 'play' && renderPlayView()}
 
           {activeView === 'leaderboards' && renderConsoleComingSoonView('Leaderboards')}
           {activeView === 'invite' && renderConsoleComingSoonView('Invite')}

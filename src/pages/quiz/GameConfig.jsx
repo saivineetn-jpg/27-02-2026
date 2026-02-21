@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
-import styles from '../../styles/quiz/game-config.module.css';
+import styles from '../../styles/quiz/GameConfig.module.css';
 import QuestionPreviewTable from './QuizQuestionPreviewTable';
 import { apiSetupGameRound } from '../../api/quizApi.js';
 

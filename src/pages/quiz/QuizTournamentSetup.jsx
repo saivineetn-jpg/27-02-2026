@@ -1,6 +1,6 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import styles from '../../styles/quiz/tournament-setup.module.css';
+import styles from '../../styles/quiz/TournamentSetup.module.css';
 import GameConfig from './GameConfig';
 import { apiCreateFullTournament, apiListGames } from '../../api/quizApi.js';
 

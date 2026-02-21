@@ -1,0 +1,368 @@
+.gp-root {
+  width: min(760px, 100%);
+  margin: 0 auto;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.gp-header {
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.gp-backBtn {
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: #111827;
+}
+
+.gp-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.gp-timerWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gp-timerPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  font-weight: 700;
+}
+
+.gp-timerText {
+  letter-spacing: 0.5px;
+}
+
+.gp-hintBtn {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+  color: var(--word-game-theme);
+}
+
+.gp-hintBtn:disabled {
+  opacity: 0.55;
+}
+
+.gp-hintBadge {
+  position: absolute;
+  right: -3px;
+  top: -3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: var(--word-game-theme);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.gp-scorePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+}
+
+.gp-scoreText {
+  font-weight: 800;
+}
+
+.gp-iconSm {
+  width: 20px;
+  height: 20px;
+}
+
+.gp-iconXs {
+  width: 16px;
+  height: 16px;
+}
+
+.gp-main {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gp-content {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+}
+
+.gp-panel {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.gp-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(56px, 1fr));
+  gap: 10px;
+}
+
+.gp-box {
+  height: 56px;
+}
+
+.gp-letterTile {
+  user-select: none;
+  border-radius: 12px;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 900;
+  font-size: 22px;
+  color: #111827;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.gp-letterTileEnabled {
+  cursor: grab;
+}
+
+.gp-letterTileOverlay {
+  border-color: var(--word-game-theme);
+}
+
+.gp-letterTileDisabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.gp-boardHint {
+  margin: 12px 0 0;
+  text-align: center;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.gp-definition {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.gp-definitionLabel {
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  color: var(--word-game-theme);
+}
+
+.gp-definitionText {
+  margin-top: 6px;
+  color: #111827;
+}
+
+.gp-resultEmbed {
+  width: 100%;
+}
+
+.gp-result-card {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 14px;
+  padding: 16px;
+}
+
+.gp-result-correct {
+  border-left: 6px solid #16a34a;
+}
+
+.gp-result-wrong {
+  border-left: 6px solid #dc2626;
+}
+
+.gp-result-timeout {
+  border-left: 6px solid #f59e0b;
+}
+
+.gp-result-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.gp-result-title {
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.gp-result-score {
+  font-weight: 900;
+  font-size: 18px;
+  color: var(--word-game-theme);
+}
+
+.gp-result-meta {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.gp-meta-item {
+  background: rgba(0, 0, 0, 0.03);
+  border-radius: 12px;
+  padding: 10px 10px;
+}
+
+.gp-meta-label {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.gp-meta-value {
+  font-weight: 900;
+  margin-top: 2px;
+}
+
+.gp-result-definition {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.gp-result-actions {
+  margin-top: 14px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.gp-submitting {
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.gp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 9999;
+  background: rgba(17, 24, 39, 0.55);
+}
+
+.gp-modal-card {
+  width: min(520px, 100%);
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  overflow: hidden;
+}
+
+.gp-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.gp-modal-title {
+  margin: 0;
+  font-weight: 900;
+}
+
+.gp-modal-close {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  background: #fff;
+}
+
+.gp-modal-body {
+  padding: 16px;
+}
+
+.gp-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.gp-form-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: #374151;
+  margin-bottom: 6px;
+}
+
+.gp-form-field {
+  display: flex;
+  flex-direction: column;
+}
+
+.gp-modal-error {
+  margin-top: 10px;
+  background: rgba(220, 38, 38, 0.08);
+  border: 1px solid rgba(220, 38, 38, 0.25);
+  color: #991b1b;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.gp-modal-footer {
+  padding: 14px 16px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+@media (max-width: 520px) {
+  .gp-form-grid {
+    grid-template-columns: 1fr;
+  }
+}

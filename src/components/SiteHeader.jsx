@@ -1,4 +1,4 @@
-import styles from "../styles/header.module.css";
+import styles from "../styles/Header.module.css";
 const logo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/cykul-logo.png";
 const blackLogo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/life_black_logo.webp";
 import { useState, useEffect } from "react";

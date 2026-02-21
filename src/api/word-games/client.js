@@ -39,14 +39,18 @@ async function requestJson(url, { method = 'GET', token, body, headers: extraHea
 }
 
 export function createWordGameClient(gameKey) {
-  const baseUrl = getWordGameBaseUrl(gameKey)
+  const resolveBaseUrl = () => getWordGameBaseUrl(gameKey)
 
   return {
-    baseUrl,
-    getJson: (path, opts) => requestJson(buildUrl(baseUrl, path), { ...(opts || {}), method: 'GET' }),
-    postJson: (path, body, opts) => requestJson(buildUrl(baseUrl, path), { ...(opts || {}), method: 'POST', body }),
-    putJson: (path, body, opts) => requestJson(buildUrl(baseUrl, path), { ...(opts || {}), method: 'PUT', body }),
-    patchJson: (path, body, opts) => requestJson(buildUrl(baseUrl, path), { ...(opts || {}), method: 'PATCH', body }),
-    deleteJson: (path, opts) => requestJson(buildUrl(baseUrl, path), { ...(opts || {}), method: 'DELETE' }),
+    get baseUrl() {
+      return resolveBaseUrl()
+    },
+    getJson: (path, opts) => requestJson(buildUrl(resolveBaseUrl(), path), { ...(opts || {}), method: 'GET' }),
+    postJson: (path, body, opts) =>
+      requestJson(buildUrl(resolveBaseUrl(), path), { ...(opts || {}), method: 'POST', body }),
+    putJson: (path, body, opts) => requestJson(buildUrl(resolveBaseUrl(), path), { ...(opts || {}), method: 'PUT', body }),
+    patchJson: (path, body, opts) =>
+      requestJson(buildUrl(resolveBaseUrl(), path), { ...(opts || {}), method: 'PATCH', body }),
+    deleteJson: (path, opts) => requestJson(buildUrl(resolveBaseUrl(), path), { ...(opts || {}), method: 'DELETE' }),
   }
 }

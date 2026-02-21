@@ -9,8 +9,15 @@ export default defineConfig(({ mode }) => {
     || env.VITE_API_PROXY_TARGET
     || env.VITE_QUIZ_API_BASE_URL
 
+  const defineEnv = Object.fromEntries(
+    Object.entries(env).map(([key, value]) => [`import.meta.env.${key}`, JSON.stringify(value)])
+  )
+
+  defineEnv['globalThis.__APP_VITE_ENV__'] = JSON.stringify(env)
+
   return {
     plugins: [react()],
+    define: defineEnv,
     server: {
       proxy: target
         ? {
