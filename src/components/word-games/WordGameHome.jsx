@@ -12,8 +12,9 @@ import helpIconSvg from '../../assets/wordgames/Quick Help.svg?raw'
 
 import MagranaPlay from './magrana/MagranaPlay'
 import HangmanPlay from './hangman/HangmanPlay'
+import SortonymPlay from './sortonym/SortonymPlay'
 
-export default function WordGameHome({ title, bannerImg, themeColor }) {
+export default function WordGameHome({ title, bannerImg, themeColor, onPlay }) {
   const [hoveredBox, setHoveredBox] = useState(null)
   const [activeView, setActiveView] = useState('menu')
   const [isDarkMode, setIsDarkMode] = useState(false)
@@ -49,7 +50,7 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
       <div className="console-instructions-box" style={{ maxWidth: 650 }}>
         <h4>{heading}</h4>
         <ul>
-          <li>{description}</li>
+          {typeof description === 'string' ? <li>{description}</li> : description}
         </ul>
         <div className="instructions-footer">
           <button className="console-play-btn" onClick={onAction}>
@@ -90,6 +91,14 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
       return (
         <div className="console-content" style={{ maxWidth: 900, width: '100%', height: '100%', padding: 0 }}>
           <HangmanPlay onBack={handleBackToMenu} />
+        </div>
+      )
+    }
+
+    if (String(title || '').toLowerCase() === 'sortonym') {
+      return (
+        <div className="console-content" style={{ maxWidth: 900 }}>
+          <SortonymPlay onBack={handleBackToMenu} />
         </div>
       )
     }
@@ -201,7 +210,14 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
           {activeView === 'menu' && (
             renderConsolePlaceholder({
               heading: 'How to Play',
-              description: 'Instructions will be added by the game owner.',
+              description: (
+                <>
+                  <li>Drag synonyms to the Synonym Box.</li>
+                  <li>Drag antonyms to the Antonym Box.</li>
+                  <li>Beat the timer to earn bonus points.</li>
+                  <li>Use hints if you get stuck!</li>
+                </>
+              ),
               actionLabel: "Let's Play",
               onAction: () => setActiveView('play'),
             })
