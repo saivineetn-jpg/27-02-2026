@@ -1,7 +1,12 @@
 import WordGameHome from '../../../components/word-games/WordGameHome'
-
-const bannerImg = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/hangman.jpg"
+import hangmanBanner from '../../../assets/wordgames/hangman-0.png'
 
 export default function Hangman() {
-  return <WordGameHome title="Hangman" bannerImg={bannerImg} themeColor="#118AB2" />
+    return (
+        <WordGameHome
+            title="Hangman"
+            bannerImg={hangmanBanner}
+            themeColor="#915447"
+        />
+    )
 }

@@ -11,6 +11,7 @@ import playIconSvg from "../../assets/wordgames/Let's Play.svg?raw"
 import helpIconSvg from '../../assets/wordgames/Quick Help.svg?raw'
 
 import MagranaPlay from './magrana/MagranaPlay'
+import HangmanPlay from './hangman/HangmanPlay'
 
 export default function WordGameHome({ title, bannerImg, themeColor }) {
   const [hoveredBox, setHoveredBox] = useState(null)
@@ -81,6 +82,14 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
       return (
         <div className="console-content" style={{ maxWidth: 900 }}>
           <MagranaPlay onBack={handleBackToMenu} />
+        </div>
+      )
+    }
+
+    if (String(title || '').toLowerCase() === 'hangman') {
+      return (
+        <div className="console-content" style={{ maxWidth: 900, width: '100%', height: '100%', padding: 0 }}>
+          <HangmanPlay onBack={handleBackToMenu} />
         </div>
       )
     }
@@ -174,11 +183,10 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
           {menuItems.map((item) => (
             <div
               key={item.id}
-              className={`action-box ${
-                hoveredBox === item.id || activeView === item.viewKey
-                  ? 'active'
-                  : ''
-              }`}
+              className={`action-box ${hoveredBox === item.id || activeView === item.viewKey
+                ? 'active'
+                : ''
+                }`}
               onMouseEnter={() => setHoveredBox(item.id)}
               onMouseLeave={() => setHoveredBox(null)}
               onClick={item.action}
