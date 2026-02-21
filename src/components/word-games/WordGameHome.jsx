@@ -11,6 +11,7 @@ import playIconSvg from "../../assets/wordgames/Let's Play.svg?raw"
 import helpIconSvg from '../../assets/wordgames/Quick Help.svg?raw'
 
 import MagranaPlay from './magrana/MagranaPlay'
+import OddOneOutPlay from './odd-one-out/OddOneOutPlay'
 
 export default function WordGameHome({ title, bannerImg, themeColor }) {
   const [hoveredBox, setHoveredBox] = useState(null)
@@ -81,6 +82,14 @@ export default function WordGameHome({ title, bannerImg, themeColor }) {
       return (
         <div className="console-content" style={{ maxWidth: 900 }}>
           <MagranaPlay onBack={handleBackToMenu} />
+        </div>
+      )
+    }
+
+    if (String(title || '').toLowerCase() === 'odd one out') {
+      return (
+        <div className="console-content" style={{ maxWidth: 900 }}>
+          <OddOneOutPlay onBack={handleBackToMenu} />
         </div>
       )
     }
