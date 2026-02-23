@@ -1,0 +1,186 @@
+:root {
+  --primary-green: #00a63f;
+  --bright-green: #00a63f;
+  --text-dark: #1e293b;
+  --text-muted: #64748b;
+  --white: #ffffff;
+}
+
+.exploreContainer {
+  height: 100dvh;
+  width: 100vw;
+  background: radial-gradient(circle at top left, #f0fdf4 0%, #ffffff 100%);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.exploreMainViewport {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.exploreScalingWrapper {
+  width: 1400px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.exploreInnerContent {
+  width: 100%;
+  padding: 0 2rem;
+}
+
+.exploreSplitGrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4rem;
+  width: 100%;
+}
+
+.exploreSection {
+  display: flex;
+  flex-direction: column;
+  align-items: center; /* Centers the Heading container */
+}
+
+/* 1. THE PARENT CONTAINER */
+.sectionLabel {
+  width: 100%;
+  /* CRITICAL: Fixed height ensures cards below start at the same line */
+  min-height: 5.5rem; 
+  margin-bottom: 2.5rem;
+  
+  display: flex;
+  justify-content: center; /* Center horizontally */
+  align-items: center;     /* Center vertically within the 5.5rem box */
+  text-align: center;
+}
+
+/* 2. THE HIGHLIGHTED TEXT */
+.labelHighlight {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--primary-green);
+  line-height: 1.4;
+  /* padding: 0.5rem 1.5rem; Balanced padding for the "pill" look */
+  
+  display: inline-block;
+  text-align: center;
+  border-radius: 99px;
+  
+  /* Background/Border to make it look professional as requested previously */
+  /* background: rgba(14, 95, 58, 0.05);  */
+  /* border: 1px solid rgba(14, 95, 58, 0.12); */
+  
+  box-shadow: 0 4px 12px rgba(14, 95, 58, 0.03);
+  /* max-width: 90%;  */
+}
+
+/* HERO CARD DESIGN */
+.heroCard {
+  background: var(--white);
+  border-radius: 2rem;
+  border: 1px solid rgba(14, 95, 58, 0.08);
+  box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  cursor: pointer;
+  height: 100%;
+  width: 100%;
+}
+
+.heroCard:hover {
+  transform: translateY(-15px);
+  border-color: var(--bright-green);
+  box-shadow: 0 40px 80px -20px rgba(14, 95, 58, 0.15);
+}
+
+.cardImageWrapper {
+  height: 280px;
+  width: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
+.heroImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s ease;
+}
+
+.heroCard:hover .heroImage {
+  transform: scale(1.1);
+}
+
+.floatingBadge {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  background: var(--primary-green);
+  color: white;
+  padding: 0.8rem;
+  border-radius: 1rem;
+  box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+  z-index: 2;
+}
+
+.cardInfo {
+  padding: 2.5rem;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.heroHeading {
+  font-size: 1.8rem;
+  font-weight: 800;
+  color: var(--primary-green);
+  margin-bottom: 1rem;
+}
+
+.heroText {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 2.5rem;
+  flex: 1;
+}
+
+.heroActionBtn {
+  width: 100%;
+  padding: 1.1rem;
+  border-radius: 1rem;
+  font-weight: 700;
+  font-size: 1rem;
+  background: var(--primary-green);
+  color: var(--white);
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  transition: all 0.3s ease;
+}
+
+.heroCard:hover .heroActionBtn {
+  background: var(--bright-green);
+  box-shadow: 0 5px 15px rgba(0, 166, 63, 0.4);
+}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 1024px) {
+  .exploreContainer { height: auto; min-height: 100vh; overflow-y: auto; }
+  .exploreMainViewport { display: block; padding: 40px 20px; }
+  .exploreScalingWrapper { width: 100% !important; max-width: 600px; margin: 0 auto; }
+  .exploreSplitGrid { grid-template-columns: 1fr; gap: 40px; }
+  .sectionLabel { min-height: auto; margin-bottom: 1.5rem; }
+  .labelHighlight { font-size: 1rem; padding: 0.6rem 1.2rem; }
+  .cardImageWrapper { height: 220px; }
+}

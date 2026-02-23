@@ -1,1 +1,29 @@
-.wg-root{width:min(760px,100%);margin:0 auto;height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px}.wg-header{display:flex;align-items:center;justify-content:space-between;gap:12px}.wg-title{font-weight:700;font-size:18px}.wg-back{border:1px solid rgba(0,0,0,.15);background:transparent;padding:6px 10px;border-radius:10px}.wg-body{padding:16px;border:1px dashed rgba(0,0,0,.2);border-radius:14px;text-align:center}
+.bab-container{font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;position:relative;width:100%;height:100%}
+.bab-fade-up{animation:babFadeUp .45s ease both}
+@keyframes babFadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.bab-word-grid{display:flex;flex-direction:column;align-items:center}
+.bab-word-row{display:flex;justify-content:center}
+
+.bab-letter-box{user-select:none;box-sizing:border-box}
+.bab-letter-box.correct{background-color:#008a39;color:#fff}
+.bab-letter-box.wrong-position{background-color:#ef4444;color:#fff}
+.bab-letter-box.not-in-word{background-color:#6b7280;color:#fff}
+
+.bab-keyboard{display:flex;flex-direction:column;align-items:center}
+.bab-kb-row{display:flex;align-items:center}
+.bab-kb-key{appearance:none;border:none;outline:none;min-height:44px}
+.bab-kb-key.bab-wide{padding-left:18px;padding-right:18px}
+
+.bab-btn-back{appearance:none}
+
+.bab-pulse{animation:babPulse 1s ease-in-out infinite}
+@keyframes babPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+
+@media (max-width: 768px){
+  .bab-container{padding-left:12px;padding-right:12px}
+}
+
+@media (max-width: 520px){
+  .bab-kb-key{min-height:40px}
+}

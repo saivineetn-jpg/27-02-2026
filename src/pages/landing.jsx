@@ -1,21 +1,21 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import styles from "../styles/Landing.module.css";
-import timelineImg1 from "../assets/image (1).png";
-import timelineImg2 from "../assets/image (2).png";
-import timelineImg3 from "../assets/Screenshot 2026-02-16 142738.png";
+import styles from "../styles/landing.module.css";
+import timelineImg1 from "../assets/1771584511278.jpeg";
+import timelineImg2 from "../assets/1771585412043.jpeg";
+import timelineImg3 from "../assets/1771585251600.jpeg";
 
 // --- THE MOBILE-STYLE SCROLLING FEED COMPONENT ---
 const MobileAppTimeline = () => {
   // We duplicate the list to ensure the infinite scroll loop is seamless
   const feedItems = [
-    { id: 1, user: "Prateek Kumar", tag: "Tambola Winners", date: "04-Feb-2026", type: "tambola" },
-    { id: 2, user: "Riya Aggarwal", tag: "Yoga Enthusiasts", date: "05-Feb-2026", type: "activity" },
-    { id: 3, user: "Santu Sahoo", tag: "Marathon Runners", date: "06-Feb-2026", type: "tambola" },
+    { id: 1, user: "Naveen Kummara", tag: "KAYAK-CON", date: "09 Dec 2025 11:24 AM", type: "tambola" },
+    { id: 2, user: "Bharath Kumar G", tag: "Duke 160", date: "15 Feb 2026 02:37 PM", type: "activity" },
+    { id: 3, user: "Shiva Reddy", tag: "Kayaking", date: "08 Dec 2025 04:38 PM", type: "tambola" },
     // Duplicates for looping
-    { id: 4, user: "Prateek Kumar", tag: "Tambola Winners", date: "04-Feb-2026", type: "tambola" },
-    { id: 5, user: "Riya Aggarwal", tag: "Yoga Enthusiasts", date: "05-Feb-2026", type: "activity" },
-    { id: 6, user: "Santu Sahoo", tag: "Marathon Runners", date: "06-Feb-2026", type: "tambola" },
+    { id: 4, user: "Naveen Kummara", tag: "KAYAK-CON", date: "09 Dec 2025 11:24 AM", type: "tambola" },
+    { id: 5, user: "Bharath Kumar G", tag: "Duke 160", date: "15 Feb 2026 02:37 PM", type: "activity" },
+    { id: 6, user: "Shiva Reddy", tag: "Kayaking", date: "08 Dec 2025 04:38 PM", type: "tambola" },
   ];
 
   const timelineImages = [timelineImg1, timelineImg2, timelineImg3];
@@ -59,9 +59,20 @@ const MobileAppTimeline = () => {
               </div>
 
               <div className={styles.miniPostActions}>
-                <span>😊 1 Shab#</span>
-                <span>💬 0</span>
-                <span>📤 Share</span>
+                <span className={styles.actionItem}>
+                  <i className="bi bi-emoji-smile"></i>
+                  <span>41 Like</span>
+                </span>
+
+                <span className={styles.actionItem}>
+                  <i className="bi bi-chat-square"></i>
+                  <span>0</span>
+                </span>
+
+                <span className={styles.actionItem}>
+                  <i className="bi bi-exclamation-circle"></i>
+                  <span>Report</span>
+                </span>
               </div>
             </div>
           ))}
@@ -82,6 +93,22 @@ export default function Home() {
 
     document.body.style.overflowY = 'auto';
     document.documentElement.style.overflowY = 'auto';
+
+    return () => {
+      document.body.style.overflowY = prevBodyOverflowY;
+      document.documentElement.style.overflowY = prevHtmlOverflowY;
+    };
+  }, []);
+
+  useEffect(() => {
+    const prevBodyOverflowY = document.body.style.overflowY;
+    const prevHtmlOverflowY = document.documentElement.style.overflowY;
+
+    document.body.style.overflowY = 'auto';
+    document.documentElement.style.overflowY = 'auto';
+
+    const zoom = Math.round((window.outerWidth / window.innerWidth) * 100);
+    console.log(`Browser zoom: ${zoom}%`);
 
     return () => {
       document.body.style.overflowY = prevBodyOverflowY;

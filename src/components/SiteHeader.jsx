@@ -1,22 +1,17 @@
-import styles from "../styles/Header.module.css";
-const logo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/cykul-logo.png";
-const blackLogo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/life_black_logo.webp";
 import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
+import styles from "../styles/header.module.css";
 
+const logo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/cykul-logo.png";
+const blackLogo = "https://web-studio-apps-bucket.s3.ap-south-1.amazonaws.com/lifecykul/images/life_black_logo.webp";
 
 const Header = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-
   useEffect(() => {
     const handleScroll = () => {
-      if (window.scrollY > 0) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
+      setIsScrolled(window.scrollY > 10);
     };
 
     window.addEventListener("scroll", handleScroll);
@@ -30,34 +25,26 @@ const Header = () => {
       }
     };
 
-
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
   useEffect(() => {
-    const prevBodyOverflow = document.body.style.overflow;
-
     if (isMobileMenuOpen) {
       document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.overflow = "auto";
     }
-
-    return () => {
-      document.body.style.overflow = prevBodyOverflow;
-    };
   }, [isMobileMenuOpen]);
-
 
   const handleMobileToggle = () => setIsMobileMenuOpen((v) => !v);
   const handleMobileNavClick = () => setIsMobileMenuOpen(false);
-
 
   return (
     <header className={`${styles.header} ${isScrolled ? styles.headerScrolled : ""}`}>
       <div className={styles.container}>
         <div className={styles.logo}>
           <Link to="/">
-
             <img
               src={isScrolled ? blackLogo : logo}
               alt="LifeCykul"
@@ -81,13 +68,13 @@ const Header = () => {
 
         <nav className={styles.nav}>
           {/* <a href="/" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Home</a> */}
-           <a href="#" className={styles.link}>Request a Demo</a>
-          <a href="#" className={styles.link}>Case Studies</a>
-          <a href="#" className={styles.link}>Pricing</a>
-          <a href="/about" className={styles.link}>About Us</a>
-          <a href="/contact" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Contact</a>
+          <a href="#" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Request a Demo</a>
+          <a href="#" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Case Studies</a>
+          <a href="#" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Pricing</a>
+          <a href="/about" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>About Us</a>
+          <a href="#" className={`${styles.link} ${isScrolled ? styles.linkScrolled : ""}`}>Get Started Now</a>
           <a
-            href="/login"
+            href="/login?type=admin"
             className={`${styles.link} ${styles.loginBtn} ${isScrolled ? styles.loginBtnScrolled : ""}`}
           >
             Login / Signup
@@ -96,21 +83,14 @@ const Header = () => {
       </div>
 
       {isMobileMenuOpen && (
-        <div className={styles.mobileMenuOverlay} role="dialog" aria-modal="true">
+        <div className={styles.mobileMenuOverlay}>
           <div className={styles.mobileMenuTopBar}>
             <div className={styles.mobileMenuLogo}>
               <Link to="/" onClick={handleMobileNavClick}>
                 <img src={logo} alt="LifeCykul" className={styles.logoImage} />
               </Link>
             </div>
-            <button
-              type="button"
-              className={styles.mobileMenuCloseBtn}
-              aria-label="Close menu"
-              onClick={handleMobileToggle}
-            >
-              ×
-            </button>
+            <button className={styles.mobileMenuCloseBtn} onClick={handleMobileToggle}>×</button>
           </div>
 
           <div className={styles.mobileMenuPanel}>
@@ -122,7 +102,7 @@ const Header = () => {
               Contact
             </a>
             <a
-              href="/login"
+              href="/login?type=admin"
               onClick={handleMobileNavClick}
               className={styles.mobileMenuPrimaryBtn}
             >

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import styles from '../../styles/quiz/PlayerAdmin.module.css'
+import styles from '../../styles/quiz/playeradmin.module.css'
 import '../../styles/quiz/Analytics.css'
 
 const pad2 = (n) => String(n).padStart(2, '0')

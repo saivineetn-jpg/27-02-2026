@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import styles from '../../styles/quiz/Team.module.css';
+import styles from '../../styles/quiz/team.module.css';
 import { apiListParticipants } from '../../api/quizApi.js';
 
 export default function Team() {

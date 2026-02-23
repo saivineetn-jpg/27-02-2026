@@ -512,7 +512,7 @@ export default function SortonymPlay({ onBack }) {
             <div className="sn-column-wrapper">
               <div className="sn-column-header">
                 <div className="sn-label-with-icon">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="#8CB43F"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z" /></svg>
                   <h3>SYNONYMS</h3>
                 </div>
                 <span className="sn-count-badge">{synonyms.length}/4</span>
@@ -533,7 +533,7 @@ export default function SortonymPlay({ onBack }) {
             <div className="sn-column-wrapper">
               <div className="sn-column-header">
                 <div className="sn-label-with-icon">
-                  <svg viewBox="0 0 24 24" width="16" height="16" fill="#EF476F"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
                   <h3>ANTONYMS</h3>
                 </div>
                 <span className="sn-count-badge">{antonyms.length}/4</span>

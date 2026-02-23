@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
-import styles from '../../styles/quiz/Individual.module.css';
+import styles from '../../styles/quiz/individual.module.css';
 import { apiListParticipants } from '../../api/quizApi.js';
 
 export default function Individual() {

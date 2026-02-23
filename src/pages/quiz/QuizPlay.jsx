@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import styles from '../../styles/quiz/Play.module.css';
+import styles from '../../styles/quiz/play.module.css';
 
 import WinRecordPanel from './WinRecordPanel';
 import QuizHeader from '../../components/quiz/QuizHeader/QuizHeader';

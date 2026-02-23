@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { FiPaperclip, FiUser, FiMail } from "react-icons/fi";
-import styles from "../styles/Contact.module.css";
+import styles from "../styles/contact.module.css";
 
 const Contact = () => {
   const [fileName, setFileName] = useState("");

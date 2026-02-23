@@ -14,6 +14,9 @@ import MagranaPlay from './magrana/MagranaPlay'
 import OddOneOutPlay from './odd-one-out/OddOneOutPlay'
 import HangmanPlay from './hangman/HangmanPlay'
 import SortonymPlay from './sortonym/SortonymPlay'
+import BullsAndBearsPlay from './bulls-and-bears/BullsAndBearsPlay'
+import WordGridPlay from './word-grid/WordGridPlay'
+import YellAndSpellPlay from './yell-and-spell/YellAndSpellPlay'
 
 export default function WordGameHome({ title, bannerImg, themeColor, onPlay }) {
   const [hoveredBox, setHoveredBox] = useState(null)
@@ -108,6 +111,30 @@ export default function WordGameHome({ title, bannerImg, themeColor, onPlay }) {
       return (
         <div className="console-content" style={{ maxWidth: 900 }}>
           <SortonymPlay onBack={handleBackToMenu} />
+        </div>
+      )
+    }
+
+    if (String(title || '').toLowerCase() === 'bulls and bears') {
+      return (
+        <div className="console-content" style={{ maxWidth: 900, width: '100%', height: '100%', padding: 0 }}>
+          <BullsAndBearsPlay onBack={handleBackToMenu} themeColor={themeColor} embedded />
+        </div>
+      )
+    }
+
+    if (String(title || '').toLowerCase() === 'word grid') {
+      return (
+        <div className="console-content" style={{ maxWidth: 900, width: '100%', height: '100%', padding: 0 }}>
+          <WordGridPlay bannerImg={bannerImg} themeColor={themeColor} onBack={handleBackToMenu} />
+        </div>
+      )
+    }
+
+    if (String(title || '').toLowerCase() === 'yell and spell') {
+      return (
+        <div className="console-content" style={{ maxWidth: 900, width: '100%', height: '100%', padding: 0 }}>
+          <YellAndSpellPlay onBack={handleBackToMenu} />
         </div>
       )
     }

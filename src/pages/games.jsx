@@ -1,5 +1,5 @@
 import { useState } from "react";
-import styles from "../styles/Games.module.css";
+import styles from "../styles/games.module.css";
 
 const gamesList = [
   {

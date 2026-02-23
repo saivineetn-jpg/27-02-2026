@@ -1,46 +1,84 @@
 /* --- Root Layout --- */
+
+:root {
+  --primary-green: #00A63F;
+  --dark-green: #0E5F3A;
+  --text-dark: #0a1929;
+  --text-gray: #475569;
+  /* Matches Header Padding for perfect alignment */
+  --page-padding-x: clamp(1rem, 3vw, 2rem);
+  --header-landing: clamp(3.5rem, 8vh, 5rem);
+}
+
+
 .pageBackground {
   background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  min-height: 100vh;
+  min-height: 100svh;
   width: 100%;
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  overflow-x: hidden;
 }
 
 .masterGrid {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 20px;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  /* max-width: min(100vw, 1780px); */
-  margin: -3px auto;
-  padding: 95px 0 0 0;
+  margin: 0 auto;
+  padding: var(--header-landing) 0 0 0;
   box-sizing: border-box;
 }
 
-/* --- LEFT SIDEBAR STYLING --- */
-.leftSide {
+/* --- HERO SECTION - ALIGNMENT FIXED --- */
+.heroSection {
+  min-height: calc(100svh - var(--header-landing));
+  background-image: linear-gradient(135deg, rgba(0, 0, 0, 0.7) 0%, rgba(0, 0, 0, 0.4) 100%),
+    url("../assets/cool_indoor_lighting_banner_1.webp");
+  background-size: cover;
+  background-position: center;
+  position: relative;
   display: flex;
-  flex-direction: column;
-  gap: 20px;
-  position: sticky;
-  top: 160px;
-  height: calc(85vh - 95px);
+  align-items: center;
+  /* This ensures content starts exactly where the logo starts */
+  justify-content: flex-start;
+  padding: 2rem var(--page-padding-x);
+  gap: clamp(2rem, 5vw, 6rem);
 }
 
-/* Premium Mobile Feed */
+.heroTimeline {
+  /* No longer absolute. Starts at the left padding boundary (Logo line) */
+  flex: 0 0 clamp(16rem, 22vw, 20.5rem);
+  z-index: 3;
+  position: relative;
+  display: block;
+  margin-left: -2rem;
+}
+
+.heroContainer {
+  /* Takes up remaining space and centers the text within it */
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  z-index: 2;
+  /* Removed the negative translateY to prevent zoom overlapping */
+}
+
+/* --- MOBILE FEED STYLING --- */
 .mobileTimelineWrapper {
   background: white;
-  border-radius: 24px;
+  border-radius: 1.5rem;
   border: 1px solid rgba(0, 0, 0, 0.05);
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: 647px;
-  box-shadow: 0 20px 35px -8px rgba(0, 0, 0, 0.1);
+  height: clamp(28rem, 68svh, 40.5rem);
+  box-shadow: 0 1.25rem 2.1875rem -0.5rem rgba(0, 0, 0, 0.1);
+  width: 100%;
 }
 
 .timelineTop {
-  background: #00A63F;
+  background: var(--primary-green);
   color: white;
 }
 
@@ -48,37 +86,21 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 10px 16px 6px;
+  padding: 0.6rem 1rem;
   font-weight: 700;
-  font-size: 12px;
-}
-
-.timelineTime {
-  letter-spacing: 0.3px;
-}
-
-.timelineStatusRight {
-  font-weight: 600;
-  opacity: 0.95;
+  font-size: 0.75rem;
 }
 
 .timelineAppHeader {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 8px 16px 10px;
+  padding: 0.5rem 1rem;
 }
 
 .timelineAppTitle {
-  font-size: 16px;
+  font-size: 1rem;
   font-weight: 800;
-}
-
-.timelineAppIcons {
-  display: inline-flex;
-  gap: 10px;
-  font-size: 16px;
-  opacity: 0.95;
 }
 
 .timelineTabs {
@@ -90,12 +112,11 @@
 .timelineTab {
   appearance: none;
   border: none;
-  background: #00A63F;
+  background: var(--primary-green);
   color: rgba(255, 255, 255, 0.92);
-  padding: 12px 10px;
-  font-size: 13px;
+  padding: 0.75rem 0.6rem;
+  font-size: 0.8rem;
   font-weight: 800;
-  cursor: default;
 }
 
 .timelineTabActive {
@@ -103,446 +124,238 @@
   color: #111827;
 }
 
-/* Scroll Window */
 .scrollWindow {
   flex: 1;
   min-height: 0;
   overflow: hidden;
   position: relative;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
   background: #fafbfc;
 }
 
-.scrollWindow::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 30px;
-  background: linear-gradient(to bottom, white, rgba(255,255,255,0));
-  z-index: 2;
-  pointer-events: none;
-}
-.scrollWindow::after {
-  content: '';
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 30px;
-  background: linear-gradient(to top, white, rgba(255,255,255,0));
-  z-index: 2;
-  pointer-events: none;
-}
 .scrollTrack {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding: 16px;
+  gap: 0.75rem;
+  padding: 1rem;
   animation: scrollAppFeed 35s linear infinite;
-}
-.scrollTrack:hover {
-  animation-play-state: paused;
 }
 
 @keyframes scrollAppFeed {
-  0% { transform: translateY(0); }
-  100% { transform: translateY(calc(-50% - 6px)); }
-}
+  0% {
+    transform: translateY(0);
+  }
 
-/* Premium Mini Post Cards */
+  100% {
+    transform: translateY(calc(-50% - 0.375rem));
+  }
+}
 .miniPostCard {
-  background: white;
   border: 1px solid rgba(0, 0, 0, 0.03);
-  border-radius: 20px;
-  padding: 16px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.02);
-  transition: all 0.2s ease;
-  height: 420px;
+  border-radius: 1.25rem;
+  padding: 1rem;
+  background: white;
+  height: clamp(15rem, 45vh, 20rem);
   display: flex;
   flex-direction: column;
-  justify-content: center; /* ✅ vertical center */
+  justify-content: flex-start;
+  /* was center — causes header to float */
+  gap: 0.5rem;
 }
 
-.miniPostCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -8px rgba(14, 95, 58, 0.15);
-  border-color: rgba(14, 95, 58, 0.1);
-}
-
+/* ---- POST HEADER ---- */
 .miniPostHeader {
   display: flex;
-  gap: 12px;
+  flex-direction: row;
   align-items: center;
-  margin-bottom: 12px;
+  /* avatar vertically centered with text */
+  gap: 0.6rem;
+  margin-bottom: 0.25rem;
 }
 
 .miniUserAvatar {
-  width: 44px;
-  height: 44px;
+  width: 2.5rem;
+  height: 2.5rem;
   background: linear-gradient(135deg, #e0f2e9, #b8e0d2);
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 20px;
-  color: #0E5F3A;
-  font-weight: 600;
-  border: 2px solid white;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  font-size: 1.2rem;
+  color: var(--dark-green);
+  flex-shrink: 0;
+  /* never squish the avatar */
 }
 
-.miniUserMeta p {
-  margin: 0;
-  line-height: 1.4;
+/* ---- USER META ---- */
+.miniUserMeta {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  overflow: hidden;
+  min-width: 0;
+  /* allows ellipsis to work */
 }
 
 .miniUserName {
-  font-size: 15px;
+  font-size: 0.9rem;
   font-weight: 700;
-  color: #0a1929;
+  color: var(--text-dark);
+  white-space: nowrap;
+  overflow: hidden;
+  margin-bottom: 0 !important;
+  text-overflow: ellipsis;
 }
 
 .miniUserTag {
-  font-size: 12px;
-  color: #0E5F3A;
-  font-weight: 600;
-  opacity: 0.9;
+  font-size: 0.75rem;
+  color: var(--primary-green);
+  margin-bottom: 0 !important;
+  /* green like your screenshot */
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .miniPostDate {
-  font-size: 11px;
+  font-size: 0.7rem;
   color: #94a3b8;
-  font-weight: 500;
+  white-space: nowrap;
 }
 
+/* ---- POST IMAGE ---- */
 .miniPostMedia {
-  background: linear-gradient(135deg, #f0f9f4, #dcfce7);
-  height: 190px;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  position: relative;
+  height: clamp(6rem, 18vh, 10rem);
+  border-radius: 1rem;
   overflow: hidden;
-  margin-bottom: 12px;
+  margin: 0.25rem 0;
+  flex-shrink: 0;
 }
 
 .miniPostImage {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
-
-/* .tambolaBadge {
-  background: linear-gradient(135deg, #a31d53, #c2185b);
-  color: white;
-  padding: 4px 10px;
-  border-radius: 40px;
-  font-size: 10px;
-  font-weight: 800;
-  position: absolute;
-  bottom: 1px;
-  left: 12px;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 8px rgba(163, 29, 83, 0.3);
-} */
 
 .miniPostActions {
   display: flex;
-  justify-content: space-between;
-  border-top: 1px solid rgba(0, 0, 0, 0.05);
-  padding-top: 12px;
-  margin-top: 4px;
-  font-size: 12px;
-  color: #64748b;
-  font-weight: 600;
-}
-
-.miniPostActions span {
-  display: flex;
+  flex-direction: row;
   align-items: center;
-  gap: 4px;
+  justify-content: space-between;
+  /* equal spacing between all 3 */
+  gap: 0;
+  /* remove gap, space-between handles it */
+  font-size: 0.8rem;
+  color: var(--text-gray);
+  margin-top: auto;
+  padding-top: 0.4rem;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
+  flex-wrap: nowrap;
+  width: 100%;
+  /* must be full width for space-between to work */
+}
+
+.actionItem {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 20px;
-  transition: all 0.2s ease;
 }
 
-.miniPostActions span:hover {
-  background: rgba(14, 95, 58, 0.05);
-  color: #0E5F3A;
-}
 
-/* --- RIGHT SIDE CONTENT IMPROVED --- */
+/* --- RIGHT SIDE CONTENT --- */
 .rightContent {
   display: flex;
   flex-direction: column;
-  /* gap: 5px;  */
 }
 
 /* Hero Section */
-.heroSection {
-  min-height: 850px;
-  background-image: linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 100%), url("../assets/LC_hp_bg.jpg");
-  background-size: cover;
-  background-position: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-  /* border-radius: 20px;  */
-  padding-left: 380px;
-  padding-right: 60px;
-}
 
-.heroTimeline {
-  position: absolute;
-  left: 36px;
-  top: 45%;
-  transform: translateY(-50%);
-  z-index: 3;
-  width: 320px;
-  max-width: calc(100% - 72px);
-  max-height: 560px;
-}
 
-.heroOverlay {
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(circle at 30% 50%, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 60%);
-  pointer-events: none;
-  z-index: 1;
-}
+
 
 .heroContainer {
   text-align: center;
-  max-width: 900px;
-  padding: 60px 40px;
+  max-width: 75.25rem;
+  padding: 2.5rem;
   position: relative;
   z-index: 2;
-  transform: translateY(-60px);
-}
-
-.heroBadge {
-  display: inline-block;
-  background: rgba(255,255,255,0.15);
-  backdrop-filter: blur(10px);
-  color: white;
-  padding: 8px 20px;
-  border-radius: 40px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 1px;
-  margin-bottom: 30px;
-  border: 1px solid rgba(255,255,255,0.2);
-}
-
-.heroTitle {
-  font-size: clamp(40px, 6vw, 45px);
-  color: white;
-  font-weight: 800;
-  line-height: 1.2;
-  margin-bottom: 15px;
-  text-shadow: 0 4px 30px rgba(0,0,0,0.3);
-  position: relative;
-  top: -10px;
-}
-
-@media (min-width: 1200px) {
-  .heroContainer {
-    max-width: 1100px;
-  }
-
-  .heroTitle {
-    white-space: nowrap;
-  }
-}
-
-.heroSubtitle {
-  font-size: clamp(18px, 2.5vw, 24px);
-  color: rgba(255,255,255,0.9);
-  margin-bottom: 40px;
-  line-height: 1.6;
-}
-
-.heroMessage {
-  margin-top: 16px;
-  margin-bottom: 24px;
-}
-
-.heroMessageLine {
-  margin: 0;
-  font-size: clamp(16px, 2.2vw, 20px);
-  color: rgba(255,255,255,0.9);
-  font-weight: 600;
-  line-height: 1.6;
-}
-
-.heroMessageLine + .heroMessageLine {
-  margin-top: 10px;
-}
-
-.heroSubtitleBoxes {
-  display: flex;
-  justify-content: center;
-  gap: 14px;
-  flex-wrap: wrap;
-  margin-top: -18px;
-  margin-bottom: 40px;
-}
-
-.heroSubtitleBox {
-  padding: 10px 16px;
-  border-radius: 14px;
-  background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  color: rgba(255, 255, 255, 0.95);
-  font-weight: 700;
-  font-size: 14px;
-  letter-spacing: 0.3px;
-}
-
-.heroHighlight {
-  color: #00A63F;
-  font-weight: 700;
-  position: relative;
-  display: inline-block;
-}
-
-.heroStats {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  gap: 40px;
-  margin-bottom: 40px;
-}
-
-.heroStat {
+  transform: translateY(-3.75rem);
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: space-between;
+  min-height: 35rem;
 }
 
-.statNumber {
-  font-size: 36px;
-  font-weight: 800;
+.heroTitle {
+  font-size: clamp(2rem, 5vw, 3.75rem);
   color: white;
+  font-weight: 800;
   line-height: 1.2;
+  text-shadow: 0 0.25rem 1.875rem rgba(0, 0, 0, 0.3);
 }
 
-.statLabel {
-  font-size: 14px;
-  color: rgba(255,255,255,0.7);
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.heroStatDivider {
-  width: 2px;
-  height: 40px;
-  background: rgba(255,255,255,0.2);
+.heroMessageLine {
+  font-size: clamp(1rem, 2vw, 1.75rem);
+  color: rgba(255, 255, 255, 0.9);
+  font-weight: 600;
+  line-height: 1.6;
 }
 
 .heroBtn {
-  padding: 18px 48px;
-  background: linear-gradient(135deg, #00A63F, #0E5F3A);
+  padding: 1.125rem 3rem;
+  background: linear-gradient(135deg, var(--primary-green), var(--dark-green));
   color: white;
   border: none;
-  border-radius: 60px;
+  border-radius: 3.75rem;
   font-weight: 700;
+  font-size: clamp(1.125rem, 2vw, 1.5rem);
+  box-shadow: 0 1.25rem 1.875rem -0.5rem rgba(0, 166, 63, 0.4);
   cursor: pointer;
-  font-size: 18px;
-  letter-spacing: 0.5px;
-  box-shadow: 0 20px 30px -8px rgba(0, 166, 63, 0.4);
-  transition: all 0.3s ease;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 20px;
+  gap: 0.625rem;
+  transition: all 0.3s ease;
 }
-
-.btnArrow {
-  font-size: 22px;
-  transition: transform 0.3s ease;
-}
-
-.heroBtn:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 30px 40px -10px rgba(0, 166, 63, 0.5);
-}
-
-.heroBtn:hover .btnArrow {
-  transform: translateX(5px);
-}
-
-/* Section Styles */
+/* --- SECTION CONTENT --- */
 .sectionContainer {
-  max-width: 1200px;
+  max-width: 80rem;
   margin: 0 auto;
-  padding: 0 60px;
+  padding: 0 var(--page-padding-x);
 }
 
 .contentGrid {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 60px;
+  gap: clamp(2rem, 6vw, 5rem);
   align-items: center;
-}
-
-.gridReverse {
-  direction: rtl;
-}
-
-.gridReverse .contentLeft,
-.gridReverse .contentRight {
-  direction: ltr;
+  padding: clamp(4rem, 10vh, 7rem) 0;
 }
 
 .sectionTag {
   display: inline-block;
   background: rgba(14, 95, 58, 0.1);
-  color: #0E5F3A;
-  padding: 6px 16px;
-  border-radius: 40px;
-  font-size: 14px;
+  color: var(--dark-green);
+  padding: 0.4rem 1.2rem;
+  border-radius: 2rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  margin-bottom: 20px;
+  margin-bottom: 1.5rem;
 }
 
 .sectionTitle {
-  font-size: 42px;
+  font-size: clamp(1.6rem, 3.5vw, 2.75rem);
   font-weight: 800;
-  color: #0a1929;
-  line-height: 1.2;
-  margin-bottom: 24px;
+  color: var(--text-dark);
 }
 
-.sectionDesc {
-  font-size: 18px;
-  color: #475569;
-  line-height: 1.8;
-  margin-bottom: 30px;
-}
-
-/* Engagement Section */
 .engagementSection {
-  background: #0e5f3a;
-  padding: 0;
-  min-height: 850px;
-  display: flex;
-  align-items: center;
-  /* border-radius: 20px;  */
-  gap: 20px;
-}
-
-.engagementSection .sectionTag {
-  background: rgba(255,255,255,0.2);
+  background: var(--dark-green);
   color: white;
+  
 }
 
 .engagementSection .sectionTitle,
@@ -550,175 +363,844 @@
   color: white;
 }
 
-.engagementImageWrapper {
-  height: 620px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  box-sizing: border-box;
-}
-
-/* Digital Section */
 .digitalSection {
   background: #f6f6f6;
-  padding: 0;
-  min-height: 750px;
-  display: flex;
-  align-items: center;
 }
 
-.digitalImageWrapper {
-  height: 620px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px;
-  box-sizing: border-box;
-}
-
-/* Image Wrapper */
 .imageWrapper {
-  position: relative;
-  border-radius: 24px;
+  border-radius: 1.5rem;
   overflow: hidden;
-  width: 100%;
-  max-width: 1100px;
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.1);
 }
 
 .contentImage {
   width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-}
-
-.engagementImage {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
+  height: auto;
   display: block;
 }
 
-.digitalImage {
-  width: 600px;
-  height: 100%;
-  object-fit: contain;
-  object-position: center;
-  display: block;
-}
+/* --- RESPONSIVE & SCALE FIXES --- */
 
-/* --- Premium Responsive --- */
-@media (max-width: 1024px) {
-  .masterGrid {
-    padding: 95px 0 0 0;
-  }
-  
-  .leftSide {
-    display: none;
+@media (max-width: 1100px) {
+  .heroSection {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
   }
 
   .heroTimeline {
     display: none;
+    /* Hide phone when space is tight or zoom is high */
   }
 
-
-  .heroSection {
-    padding-left: 0;
-    padding-right: 0;
-  }
-  
   .contentGrid {
     grid-template-columns: 1fr;
-    gap: 40px;
+    text-align: center;
   }
-  
+
   .gridReverse {
     direction: ltr;
-  }
-  
-  .sectionTitle {
-    font-size: 36px;
-  }
-  
-  .heroStats {
-    flex-direction: column;
-    gap: 20px;
-  }
-  
-  .heroStatDivider {
-    display: none;
-  }
-
-  .engagementImageWrapper {
-    height: 380px;
-  }
-
-  .digitalImageWrapper {
-    height: 280px;
-  }
-
-  .digitalImage {
-    width: 100%;
-    max-width: 100%;
   }
 }
 
 @media (max-width: 640px) {
+  :root {
+    --page-padding-x: 1rem;
+    /* Matches Header Mobile Padding */
+  }
+
   .masterGrid {
-    padding: 95px 12px 0 12px;
+    padding-top: 3.5rem;
   }
 
   .heroSection {
+    padding: 2.5rem var(--page-padding-x);
     min-height: 500px;
   }
-  
-  .heroContainer {
-    padding: 40px 20px;
-  }
-  
+
   .heroTitle {
-    font-size: 32px;
+    font-size: 1.85rem;
   }
-  
-  .heroSubtitle {
-    font-size: 16px;
+}
+
+/* ============================================
+   FULL 150% ZOOM COMPENSATION
+   Add at the very bottom of landing.module.css
+   ============================================ */
+
+@media (max-width: 1280px) and (min-width: 900px) {
+
+  /* --- ROOT VARIABLES OVERRIDE --- */
+  :root {
+    --page-padding-x: 1rem;
+    --header-landing: 3.2rem;
   }
-  
+
+  /* ---- PAGE WRAPPER ---- */
+  .pageBackground {
+    overflow-x: hidden;
+  }
+
+  .masterGrid {
+    padding-top: 3.2rem;
+  }
+
+  /* ---- HERO SECTION ---- */
+  .heroSection {
+    min-height: calc(100svh - 3.2rem);
+    padding: 1rem var(--page-padding-x);
+    gap: 1.5rem;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  .heroTimeline {
+    flex: 0 0 13rem;
+    margin-left: 0;
+  }
+
+  .heroContainer {
+    min-height: 22rem;
+    padding: 1rem 1.5rem;
+    transform: translateY(-1rem);
+  }
+
+  .heroTitle {
+    font-size: 2.5rem;
+    line-height: 1.2;
+  }
+
+  .heroMessage {
+    margin: 0.5rem 0;
+  }
+
+  .heroMessageLine {
+    font-size: 1.2rem;
+    line-height: 1.5;
+  }
+
   .heroBtn {
-    padding: 14px 32px;
-    font-size: 16px;
+    padding: 0.75rem 1.8rem;
+    font-size: 1rem;
+    border-radius: 3rem;
   }
-  
-  .engagementSection,
+
+  .btnArrow {
+    font-size: 0.9rem;
+  }
+
+  /* ---- PHONE MOCKUP WRAPPER ---- */
+  .mobileTimelineWrapper {
+    height: 26rem;
+    border-radius: 1rem;
+    box-shadow: 0 0.8rem 1.5rem -0.3rem rgba(0, 0, 0, 0.1);
+  }
+
+  /* ---- PHONE STATUS BAR ---- */
+  .timelineStatusBar {
+    padding: 0.35rem 0.75rem;
+    font-size: 0.62rem;
+  }
+
+  .timelineTime {
+    font-size: 0.62rem;
+  }
+
+  .timelineStatusRight {
+    font-size: 0.6rem;
+  }
+
+  /* ---- PHONE APP HEADER ---- */
+  .timelineAppHeader {
+    padding: 0.3rem 0.75rem;
+  }
+
+  .timelineAppTitle {
+    font-size: 0.8rem;
+    font-weight: 800;
+  }
+
+  .timelineAppIcons {
+    font-size: 0.8rem;
+  }
+
+  /* ---- PHONE TABS ---- */
+  .timelineTabs {
+    border-radius: 0;
+  }
+
+  .timelineTab {
+    font-size: 0.62rem;
+    padding: 0.45rem 0.3rem;
+    font-weight: 700;
+  }
+
+  /* ---- SCROLL FEED ---- */
+  .scrollWindow {
+    overflow: hidden;
+  }
+
+  .scrollTrack {
+    gap: 0.5rem;
+    padding: 0.6rem;
+  }
+
+  /* ---- POST CARDS ---- */
+  .miniPostCard {
+    height: 14rem;
+    padding: 0.6rem;
+    border-radius: 0.875rem;
+  }
+
+  .miniPostHeader {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    margin-bottom: 0.3rem;
+  }
+
+  .miniUserAvatar {
+    width: 1.75rem;
+    height: 1.75rem;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+  }
+
+  .miniUserMeta {
+    overflow: hidden;
+  }
+
+  .miniUserName {
+    font-size: 0.58rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .miniUserTag {
+    font-size: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .miniPostDate {
+    font-size: 0.46rem;
+    white-space: nowrap;
+    /* FIXES the date wrapping issue */
+  }
+
+  /* ---- POST IMAGE ---- */
+  .miniPostMedia {
+    height: 5rem;
+    margin: 0.35rem 0;
+    border-radius: 0.6rem;
+  }
+
+  .miniPostImage {
+    object-fit: cover;
+    /* cover looks better at small size vs contain */
+  }
+
+  /* ---- POST ACTIONS ---- */
+  .miniPostActions {
+    font-size: 0.58rem;
+    gap: 0.5rem;
+    margin-top: 0.3rem;
+  }
+
+  .actionItem {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+  }
+
+  /* ---- ENGAGEMENT SECTION (dark green) ---- */
+  .engagementSection {
+    padding: 0;
+  }
+
+  .engagementSection .sectionTitle {
+    font-size: 1.5rem;
+  }
+
+  .engagementSection .sectionDesc {
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+
+  /* ---- DIGITAL SECTION (light gray) ---- */
   .digitalSection {
-    padding: 60px 24px;
-    min-height: auto;
+    padding: 0;
   }
-  
-  .sectionTitle {
-    font-size: 28px;
+
+  .digitalSection .sectionTitle {
+    font-size: 1.5rem;
   }
-  
-  .sectionDesc {
-    font-size: 16px;
+
+  .digitalSection .sectionDesc {
+    font-size: 0.88rem;
+    line-height: 1.6;
   }
-  
+
+  /* ---- SHARED SECTION LAYOUT ---- */
   .sectionContainer {
-    padding: 0 24px;
-  }
-  
-  .engagementImageWrapper {
-    height: 320px;
+    padding: 0 var(--page-padding-x);
   }
 
-  .digitalImageWrapper {
-    height: 240px;
+  .contentGrid {
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    padding: 3rem 0;
   }
 
-  .digitalImage {
+  .sectionTag {
+    font-size: 0.75rem;
+    padding: 0.3rem 0.9rem;
+    margin-bottom: 1rem;
+  }
+
+  .sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+
+  .sectionDesc {
+    font-size: 0.88rem;
+    line-height: 1.6;
+    margin-top: 0.75rem;
+  }
+
+  /* ---- IMAGES ---- */
+  .imageWrapper {
+    border-radius: 1rem;
+    box-shadow: 0 0.75rem 2rem rgba(0, 0, 0, 0.1);
+  }
+
+  .contentImage {
     width: 100%;
-    max-width: 100%;
+    height: auto;
   }
+
+  .engagementImage,
+  .digitalImage {
+    border-radius: 1rem;
+  }
+
+  /* ---- GRID REVERSE (digital section) ---- */
+  .gridReverse {
+    direction: rtl;
+  }
+
+  .gridReverse>* {
+    direction: ltr;
+  }
+    /* ---- ENGAGEMENT SECTION (dark green) ---- */
+    .engagementSection .contentGrid {
+      grid-template-columns: 3fr 3fr;
+      gap: 1.5rem;
+      padding: 2.5rem 0;
+      align-items: center;
+    }
+  
+    .engagementImageWrapper {
+      max-width: 100%;
+      overflow: hidden;
+      border-radius: 1rem;
+    }
+  
+    .engagementImage {
+      width: 100%;
+      height: auto;
+      max-height: 22rem;
+      /* STOPS the circle from growing too tall */
+      object-fit: contain;
+      /* keeps full circle visible, no cropping */
+    }
+  
+    .engagementSection .contentLeft {
+      padding-left: 1.5rem;
+    }
+  
+    .engagementSection .sectionTitle {
+      font-size: 1.4rem;
+      line-height: 1.3;
+      margin-bottom: 0.75rem;
+    }
+  
+    .engagementSection .sectionDesc {
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+  
+    /* ---- DIGITAL SECTION (gray) ---- */
+    .digitalImageWrapper {
+      max-width: 100%;
+      overflow: hidden;
+      border-radius: 1rem;
+    }
+  
+    .digitalImage {
+      width: 100%;
+      height: auto;
+      max-height: 22rem;
+      /* same fix for consistency */
+      object-fit: contain;
+    }
+  
+    .digitalSection .sectionTitle {
+      font-size: 1.4rem;
+      line-height: 1.3;
+      margin-bottom: 0.75rem;
+    }
+  
+    .digitalSection .sectionDesc {
+      font-size: 0.85rem;
+      line-height: 1.6;
+    }
+    .miniPostActions {
+      justify-content: space-between;
+      gap: 0;
+      width: 100%;
+      font-size: 0.58rem;
+    }
+}
+/* ============================================
+   125% ZOOM COMPENSATION
+   1920px @ 125% = innerWidth ~1536px
+   1440px @ 125% = innerWidth ~1152px
+   ============================================ */
+
+@media (max-width: 1536px) and (min-width: 1281px) {
+
+  :root {
+    --page-padding-x: 1.5rem;
+    --header-landing: 3.8rem;
+  }
+
+  .masterGrid {
+    padding-top: 3.8rem;
+  }
+
+  /* ---- HERO ---- */
+  .heroSection {
+    min-height: calc(100svh - 3.8rem);
+    padding: 1.5rem var(--page-padding-x);
+    gap: 3rem;
+  }
+
+  .heroTimeline {
+    flex: 0 0 16rem;
+    margin-left: 0;
+  }
+
+  .mobileTimelineWrapper {
+    height: 30rem;
+    border-radius: 1.25rem;
+  }
+
+  .heroContainer {
+    min-height: 28rem;
+    padding: 1.5rem 2rem;
+    transform: translateY(-2rem);
+  }
+
+  .heroTitle {
+    font-size: 3rem;
+    line-height: 1.2;
+  }
+
+  .heroMessageLine {
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+
+  .heroBtn {
+    padding: 0.9rem 2.2rem;
+    font-size: 1.1rem;
+  }
+
+  /* ---- PHONE STATUS BAR ---- */
+  .timelineStatusBar {
+    padding: 0.5rem 0.9rem;
+    font-size: 0.7rem;
+  }
+
+  .timelineAppHeader {
+    padding: 0.4rem 0.9rem;
+  }
+
+  .timelineAppTitle {
+    font-size: 0.9rem;
+  }
+
+  .timelineTab {
+    font-size: 0.72rem;
+    padding: 0.6rem 0.4rem;
+  }
+
+  /* ---- POST CARDS ---- */
+  .scrollTrack {
+    gap: 0.6rem;
+    padding: 0.75rem;
+  }
+
+  .miniPostCard {
+    height: 16rem;
+    padding: 0.75rem;
+    border-radius: 1rem;
+  }
+
+  .miniUserAvatar {
+    width: 2rem;
+    height: 2rem;
+    font-size: 1rem;
+  }
+
+  .miniUserName {
+    font-size: 0.58rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .miniUserTag {
+    font-size: 0.48rem;
+    white-space: nowrap;
+  }
+
+  .miniPostDate {
+    font-size: 0.42rem;
+    white-space: nowrap;
+  }
+
+  .miniPostMedia {
+    height: 6rem;
+    margin: 0.5rem 0;
+    border-radius: 0.75rem;
+  }
+
+  .miniPostActions {
+    font-size: 0.65rem;
+    gap: 0.6rem;
+  }
+
+  /* ---- SECTIONS ---- */
+  .contentGrid {
+    gap: 3rem;
+    padding: 4rem 0;
+  }
+
+  .sectionTitle {
+    font-size: 2rem;
+  }
+
+  .sectionDesc {
+    font-size: 1rem;
+  }
+
+  .sectionTag {
+    font-size: 0.8rem;
+    padding: 0.35rem 1rem;
+  }
+
+  .engagementImage,
+  .digitalImage {
+    max-height: 26rem;
+    object-fit: contain;
+  }
+
+  /* ---- HEADER ---- */
+  .dashboard-header {
+    height: 3.5rem;
+    padding: 0 1rem;
+  }
+
+  .page-title h1 {
+    font-size: 1.1rem;
+  }
+
+  .subtitle {
+    font-size: 0.72rem;
+  }
+
+  .search-input {
+    width: 11rem;
+    padding: 0.5rem 0.8rem 0.5rem 2.2rem;
+    font-size: 0.8rem;
+  }
+
+  .btn-new-tournament {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+  }
+
+  .user-avatar-small {
+    width: 2rem;
+    height: 2rem;
+    font-size: 0.75rem;
+  }
+    .miniPostActions {
+      justify-content: space-between;
+      gap: 0;
+      width: 100%;
+      font-size: 0.65rem;
+    }
+}
+
+
+/* ============================================
+   175% ZOOM COMPENSATION
+   1920px @ 175% = innerWidth ~1097px
+   1440px @ 175% = innerWidth ~823px
+   ============================================ */
+
+/* ============================================
+   175% ZOOM COMPENSATION
+   1920px @ 175% = innerWidth ~1097px
+   1440px @ 175% = innerWidth ~823px
+   ============================================ */
+
+@media (max-width: 1100px) and (min-width: 820px) {
+
+  :root {
+    --page-padding-x: 0.75rem;
+    --header-landing: 2.8rem;
+  }
+
+  .masterGrid {
+    padding-top: 2.8rem;
+  }
+
+  /* ---- HERO ---- */
+  .heroSection {
+    min-height: calc(100svh - 2.8rem);
+    padding: 0.75rem var(--page-padding-x);
+    gap: 1rem;
+    align-items: center;
+    flex-direction: row;
+    /* OVERRIDE the column from 1100px breakpoint */
+    justify-content: flex-start;
+    text-align: left;
+  }
+
+  /* ---- THIS IS THE KEY FIX — force phone back visible ---- */
+  .heroTimeline {
+    display: block !important;
+    /* overrides display:none from max-width:1100px */
+    flex: 0 0 9.5rem;
+    margin-left: 0;
+    align-self: center;
+  }
+
+  .mobileTimelineWrapper {
+    height: 19rem;
+    border-radius: 0.75rem;
+    width: 100%;
+  }
+
+  .heroContainer {
+    flex: 1;
+    min-height: 18rem;
+    padding: 0.75rem 1rem;
+    transform: translateY(-0.25rem);
+    align-items: center;
+    text-align: center;
+  }
+
+  .heroTitle {
+    font-size: 1.6rem;
+    line-height: 1.2;
+  }
+
+  .heroMessageLine {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+
+  .heroBtn {
+    padding: 0.55rem 1.4rem;
+    font-size: 0.78rem;
+    border-radius: 2.5rem;
+  }
+
+  /* ---- PHONE STATUS BAR ---- */
+  .timelineStatusBar {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.52rem;
+  }
+
+  .timelineAppHeader {
+    padding: 0.2rem 0.5rem;
+  }
+
+  .timelineAppTitle {
+    font-size: 0.62rem;
+  }
+
+  .timelineAppIcons {
+    font-size: 0.62rem;
+  }
+
+  .timelineTab {
+    font-size: 0.52rem;
+    padding: 0.35rem 0.2rem;
+  }
+
+  /* ---- POST CARDS ---- */
+  .scrollTrack {
+    gap: 0.35rem;
+    padding: 0.4rem;
+  }
+
+  .miniPostCard {
+    height: 10rem;
+    padding: 0.4rem;
+    border-radius: 0.6rem;
+  }
+
+  .miniPostHeader {
+    gap: 0.3rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .miniUserAvatar {
+    width: 1.4rem;
+    height: 1.4rem;
+    font-size: 0.65rem;
+    flex-shrink: 0;
+  }
+
+  .miniUserName {
+    font-size: 0.45rem;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .miniUserTag {
+    font-size: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .miniPostDate {
+    font-size: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .miniPostMedia {
+    height: 3.5rem;
+    margin: 0.25rem 0;
+    border-radius: 0.4rem;
+  }
+
+  .miniPostImage {
+    object-fit: cover;
+  }
+
+  .miniPostActions {
+    font-size: 0.46rem;
+    gap: 0.3rem;
+    margin-top: 0.15rem;
+  }
+
+  /* ---- SECTIONS ---- */
+  .contentGrid {
+    grid-template-columns: 1fr 1fr;
+    /* restore 2 col — 1100px broke it to 1col */
+    gap: 1.25rem;
+    padding: 2rem 0;
+    text-align: left;
+  }
+
+  .gridReverse {
+    direction: rtl;
+  }
+
+  .gridReverse>* {
+    direction: ltr;
+  }
+
+  .sectionTitle {
+    font-size: 1.15rem;
+    line-height: 1.3;
+  }
+
+  .sectionDesc {
+    font-size: 0.72rem;
+    line-height: 1.5;
+  }
+
+  .sectionTag {
+    font-size: 0.62rem;
+    padding: 0.22rem 0.7rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .engagementImage,
+  .digitalImage {
+    max-height: 16rem;
+    object-fit: contain;
+  }
+
+  .engagementSection .sectionTitle,
+  .digitalSection .sectionTitle {
+    font-size: 1.15rem;
+  }
+
+  .engagementSection .sectionDesc,
+  .digitalSection .sectionDesc {
+    font-size: 0.72rem;
+  }
+
+  /* ---- HEADER ---- */
+  .dashboard-header {
+    height: 2.6rem;
+    padding: 0 0.5rem;
+  }
+
+  .page-title h1 {
+    font-size: 0.75rem;
+  }
+
+  .subtitle {
+    font-size: 0.55rem;
+    margin-top: 0.08rem;
+  }
+
+  .header-right {
+    gap: 0.35rem;
+  }
+
+  .search-input {
+    width: 6.5rem;
+    padding: 0.28rem 0.5rem 0.28rem 1.5rem;
+    font-size: 0.6rem;
+    border-radius: 0.28rem;
+  }
+
+  .search-icon {
+    left: 0.4rem;
+    font-size: 0.55rem;
+  }
+
+  .btn-new-tournament {
+    padding: 0.28rem 0.6rem;
+    font-size: 0.6rem;
+    border-radius: 0.28rem;
+    gap: 0.22rem;
+  }
+
+  .user-avatar-small {
+    width: 1.45rem;
+    height: 1.45rem;
+    font-size: 0.55rem;
+  }
+    .miniPostActions {
+      justify-content: space-between;
+      gap: 0;
+      width: 100%;
+      font-size: 0.46rem;
+    }
 }
