@@ -1,1 +1,0 @@
-export default function MagranaResults() { return null }

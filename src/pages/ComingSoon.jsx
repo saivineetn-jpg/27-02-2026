@@ -1,50 +1,31 @@
-import { useEffect } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import React from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import styles from '../styles/ComingSoon.module.css';
 
-const ComingSoon = () => {
-  const navigate = useNavigate();
-  const { featureName } = useParams();
+export default function ComingSoon() {
+    const { featureName } = useParams();
+    const navigate = useNavigate();
 
-  useEffect(() => {
-    const prevBodyOverflowY = document.body.style.overflowY;
-    const prevHtmlOverflowY = document.documentElement.style.overflowY;
-
-    document.body.style.overflowY = 'auto';
-    document.documentElement.style.overflowY = 'auto';
-
-    return () => {
-      document.body.style.overflowY = prevBodyOverflowY;
-      document.documentElement.style.overflowY = prevHtmlOverflowY;
-    };
-  }, []);
-
-  const formattedFeatureName = featureName
-    ? featureName
-        .split('-')
-        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-        .join(' ')
-    : "Feature";
-
-  return (
-    <section className={styles.comingSoonSection}>
-      <div className={styles.contentWrapper}>
-
-
-        <h1 className={styles.title}>Coming Soon</h1>
-
-        <p className={styles.featureName}>{formattedFeatureName}</p>
-
-  <button
-  className={styles.backButton}
-  onClick={() => navigate(-1)}
->
-  <span className={styles.arrow}>←</span> Back to Categories
-</button>
-
-      </div>
-    </section>
-  );
-};
-
-export default ComingSoon;
+    return (
+        <div className={styles.comingSoonSection}>
+            <div className={styles.contentWrapper}>
+                <div className={styles.rocket}>🚀</div>
+                <h1 className={styles.title}>Coming Soon!</h1>
+                {featureName && (
+                    <div className={styles.featureName}>
+                        {featureName.split('-').map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ')}
+                    </div>
+                )}
+                <p className={styles.description}>
+                    We're working hard to bring you this feature. Stay tuned for updates!
+                </p>
+                <button
+                    className={styles.backButton}
+                    onClick={() => navigate(-1)}
+                >
+                    <span className={styles.arrow}>←</span> Back
+                </button>
+            </div>
+        </div>
+    );
+}

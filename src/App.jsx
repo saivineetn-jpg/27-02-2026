@@ -38,8 +38,7 @@ import QuizOrganisationSetupModal from './components/quiz/QuizOrganisationSetupM
 import ScrollToTop from './ScrollToTop'; // Ensure the file is moved into the 'src' folder
 import About from './pages/About';
 import QuizMainTileSetup from './pages/quiz/QuizMainTileSetup';
-
-import './styles/App.css';
+import ResponsiveQuiz from './pages/quiz/ResponsiveQuiz';
 
 function DashboardRedirect() {
   const location = useLocation()
@@ -371,6 +370,9 @@ function App() {
             />
           }
         />
+
+        {/* Responsive Quiz */}
+        <Route path="/quiz" element={<ResponsiveQuiz />} />
 
         {/* Backward compatible routes */}
         <Route path="/dashboard" element={<DashboardRedirect />} />

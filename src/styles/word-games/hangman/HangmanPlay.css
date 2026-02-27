@@ -1,7 +1,14 @@
-/* ── HangmanPlay.css ─────────────────────────────────────────────────────── */
+/* -- HangmanPlay.css ------------------------------------------------------- */
 @import url('https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap');
 
-/* ── Root / variables ─────────────────────────────────────────────────────── */
+/* -- Professional Dashboard Height Fix ------------------------------------- */
+html,
+body {
+    min-height: 100%;
+    margin: 0;
+}
+
+/* -- Root / variables ------------------------------------------------------- */
 .hm-game-root {
     --hm-accent: var(--word-game-theme, #915447);
     --hm-accent-light: color-mix(in srgb, var(--hm-accent), #fff 30%);
@@ -16,17 +23,25 @@
     --hm-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
 
     width: 100%;
-    height: 100%;
+    min-height: 100%;
+    height: auto;
+    max-width: 100%;
     display: flex;
     flex-direction: column;
     gap: 8px;
-    padding: 12px 16px;
+    padding: 8px 12px;
     box-sizing: border-box;
     font-family: 'Outfit', sans-serif;
     color: var(--hm-text);
     position: relative;
-    overflow: hidden;
-    /* Strict containment */
+    overflow-y: visible;
+    /* Allow scrolling if content is too tall */
+    background: transparent;
+    /* Background removed as requested */
+
+    /* Borders removed as requested */
+    border: none;
+    box-shadow: none;
 }
 
 /* dark-mode aware */
@@ -36,12 +51,22 @@ body.dark-mode .hm-game-root {
     --hm-muted: #94a3b8;
 }
 
-/* ── Top bar ──────────────────────────────────────────────────────────────── */
+/* dark-mode aware */
+body.dark-mode .hm-hint-card {
+    background: rgba(145, 84, 71, 0.12);
+    border-color: rgba(145, 84, 71, 0.30);
+}
+
+/* -- Top bar ---------------------------------------------------------------- */
 .hm-topbar {
     display: flex;
     align-items: center;
     justify-content: space-between;
     flex-shrink: 0;
+    padding-bottom: 12px;
+    border-bottom: none;
+    /* Dashed line removed */
+    margin-bottom: 0;
 }
 
 .hm-btn-back {
@@ -51,52 +76,170 @@ body.dark-mode .hm-game-root {
     font-family: inherit;
     font-size: 14px;
     font-weight: 600;
-    padding: 6px 14px;
+    padding: 8px 16px;
     border-radius: 20px;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    min-width: 80px;
+    text-align: center;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    outline: none;
+    transform: none;
+}
+
+.hm-btn-back:focus {
+    outline: none;
+}
+
+.hm-btn-back:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Admin Back Button Glow Effect */
+.hm-btn-back::before {
+    content: '';
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    background: linear-gradient(45deg, var(--hm-accent), rgba(145, 84, 71, 0.3), var(--hm-accent));
+    border-radius: 20px;
+    z-index: -1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    filter: blur(8px);
 }
 
 .hm-btn-back:hover {
     background: var(--hm-accent);
     color: #fff;
-    transform: translateX(-2px);
+    transform: none;
+    box-shadow: 0 4px 12px rgba(145, 84, 71, 0.3);
+}
+
+.hm-btn-back:hover::before {
+    opacity: 1;
+    animation: none;
+}
+
+.hm-btn-back:active {
+    transform: none;
+    box-shadow: 0 2px 6px rgba(145, 84, 71, 0.2);
 }
 
 .hm-stats {
     display: flex;
-    gap: 16px;
+    gap: 30px;
+    /* More space between items */
+    align-items: center;
+    background: transparent;
+    padding: 10px 0;
+    border-radius: 0;
+    backdrop-filter: none;
+    border: none;
+    box-shadow: none;
 }
 
 .hm-stat {
-    font-size: 13px;
-    color: var(--hm-muted);
-    letter-spacing: 0.02em;
+    display: flex;
+    flex-direction: column;
+    /* Stack label over number */
+    align-items: center;
+    gap: 2px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    color: #94a3b8;
+    font-size: 11px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
 }
 
 .hm-stat strong {
-    color: var(--hm-accent);
-    font-size: 15px;
+    font-size: 36px;
+    font-weight: 950;
+    line-height: 1;
+    color: #1e293b;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hm-pop-anim {
+    animation: hm-stat-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes hm-stat-pop {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.3);
+        color: var(--hm-accent);
+    }
+
+    100% {
+        transform: scale(1);
+    }
 }
 
 .hm-score strong {
-    color: var(--hm-correct);
+    color: #16a34a;
+    /* Simple green for score */
 }
 
+/* Round Badge - No border needed, just simple color */
+.hm-stat:not(.hm-score) {
+    border-left: none;
+}
 
-/* ── Body: column layout — image on top, word below ─────────────────── */
+/* Score Badge - Simple text shadow for depth */
+.hm-score {
+    background: transparent;
+    border-left: none;
+}
+
+/* Add a subtle pulse to the score when it's high */
+.hm-score strong::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--hm-correct);
+    opacity: 0;
+    filter: blur(10px);
+    transition: opacity 0.3s;
+}
+
+.hm-score:hover strong {
+    transform: scale(1.1);
+    transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* -- Body: column layout - image on top, word below ------------------- */
 .hm-body {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 12px;
-    flex: 1;
-    overflow: hidden;
+    gap: 8px;
+    /* Extra tight gap */
+    flex-shrink: 0;
     width: 100%;
+    overflow: visible;
     justify-content: center;
+    margin: 5px 0;
+    /* Minimal margin */
+    transform: scale(1);
+    transform-origin: center;
 }
 
-/* ── Image stage: full width, centered ────────────────────────────── */
+/* -- Image stage: full width, centered ------------------------------ */
 .hm-image-stage {
     display: flex;
     flex-direction: column;
@@ -104,10 +247,14 @@ body.dark-mode .hm-game-root {
     gap: 0;
     flex-shrink: 0;
     width: 100%;
-    max-width: 560px;
+    max-width: none;
+    /* Removed restriction */
+    overflow: visible;
+    /* Prevents image from being cut */
+    margin-top: 0;
 }
 
-/* ── Word section: centered below image ─────────────────────────── */
+/* -- Word section: centered below image --------------------------- */
 .hm-word-section {
     width: 100%;
     max-width: 600px;
@@ -118,7 +265,7 @@ body.dark-mode .hm-game-root {
     text-align: center;
 }
 
-/* ── Right info column ───────────────────────────────────────────────────── */
+/* -- Right info column ----------------------------------------------------- */
 .hm-right-col {
     flex: 1;
     display: flex;
@@ -128,72 +275,57 @@ body.dark-mode .hm-game-root {
     min-width: 0;
 }
 
-/* ── Info row (lives + hint side by side) ────────────────────────────────── */
+/* -- Info row (lives + hint side by side) ---------------------------------- */
 .hm-info-row {
     display: flex;
     align-items: center;
-    gap: 14px;
+    gap: 20px;
+    /* Reduced gap */
     flex-wrap: wrap;
     justify-content: center;
+    width: 100%;
+    margin: 5px 0;
+    /* Reduced margin */
 }
 
-
-/* ── Hangman cartoon image ───────────────────────────────────────────────── */
+/* -- Hangman cartoon image ------------------------------------------------- */
 .hangman-img-wrapper {
     width: 100%;
-    height: clamp(140px, 30vh, 260px);
+    height: clamp(180px, 40vh, 400px);
+    /* Further reduced to fit history row */
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 24px;
-    background: #ffffff;
-    border: 2.5px solid rgba(145, 84, 71, 0.18);
-    box-shadow:
-        0 4px 8px rgba(145, 84, 71, 0.08),
-        0 12px 32px rgba(145, 84, 71, 0.16),
-        0 32px 80px rgba(145, 84, 71, 0.12),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
-    overflow: hidden;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    overflow: visible;
     position: relative;
-    transition: box-shadow 0.3s ease;
+    transition: none;
 }
 
 /* Subtle shimmer line at the top */
+/* Shimmer removed */
 .hangman-img-wrapper::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg,
-            transparent 0%,
-            rgba(145, 84, 71, 0.35) 30%,
-            rgba(196, 133, 110, 0.6) 50%,
-            rgba(145, 84, 71, 0.35) 70%,
-            transparent 100%);
-    border-radius: 24px 24px 0 0;
-    z-index: 1;
+    display: none;
 }
 
 .hangman-img-wrapper:hover {
-    box-shadow:
-        0 4px 8px rgba(145, 84, 71, 0.10),
-        0 16px 48px rgba(145, 84, 71, 0.22),
-        0 40px 100px rgba(145, 84, 71, 0.16),
-        inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    box-shadow: none;
 }
 
 .hangman-state-img {
-    width: 95%;
-    height: 95%;
+    width: 100%;
+    /* Fill the space */
+    height: 100%;
     object-fit: contain;
     display: block;
     opacity: 0;
     animation: hm-img-appear 0.45s cubic-bezier(0.34, 1.4, 0.64, 1) 0.05s forwards;
     position: relative;
     z-index: 0;
-    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.08));
+    filter: none;
+    /* Removed drop shadow for a cleaner look */
 }
 
 .hm-img-in {
@@ -326,15 +458,38 @@ body.dark-mode .hm-game-root {
     }
 }
 
-/* ── Word display ─────────────────────────────────────────────────────────── */
+/* -- Word display ----------------------------------------------------------- */
 .hm-word-wrap {
-    background: var(--hm-card);
-    border-radius: var(--hm-radius);
-    padding: 16px 12px;
-    box-shadow: var(--hm-shadow);
-    border: 1.5px solid rgba(145, 84, 71, 0.12);
+    background: rgba(255, 255, 255, 0.45);
+    border-radius: 20px;
+    /* Compact borders */
+    padding: 10px 30px;
+    /* Reduced padding */
+    backdrop-filter: blur(16px);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow:
+        0 30px 60px rgba(0, 0, 0, 0.12),
+        inset 0 0 30px rgba(255, 255, 255, 0.6);
     display: flex;
     justify-content: center;
+    position: relative;
+    overflow: hidden;
+    animation: box-glow-float 3s ease-in-out infinite;
+    margin: 6px 0;
+}
+
+@keyframes box-glow-float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.08), inset 0 0 20px rgba(255, 255, 255, 0.6);
+    }
+
+    50% {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 40px rgba(0, 0, 0, 0.1), inset 0 0 30px rgba(255, 255, 255, 0.8);
+    }
 }
 
 .hm-word-row {
@@ -348,14 +503,16 @@ body.dark-mode .hm-game-root {
     display: flex;
     flex-direction: column;
     align-items: center;
-    width: 32px;
+    width: 48px;
+    /* Larger boxes */
 }
 
 .hm-letter-char {
-    font-size: 24px;
+    font-size: 36px;
+    /* Larger letters */
     font-weight: 800;
-    height: 32px;
-    line-height: 32px;
+    height: 48px;
+    line-height: 48px;
     color: var(--hm-accent-dark);
     transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
     transform-origin: bottom;
@@ -385,11 +542,13 @@ body.dark-mode .hm-game-root {
 .hm-letter-line {
     display: block;
     width: 100%;
-    height: 3px;
-    border-radius: 2px;
-    background: var(--hm-accent);
-    margin-top: 4px;
-    opacity: 0.5;
+    height: 6px;
+    /* Thick shocking lines */
+    border-radius: 3px;
+    background: #cbd5e1;
+    margin-top: 10px;
+    opacity: 0.8;
+    transition: all 0.3s ease;
 }
 
 .hm-letter-box--revealed .hm-letter-line {
@@ -401,7 +560,7 @@ body.dark-mode .hm-game-root {
     background: var(--hm-wrong);
 }
 
-/* ── Status text ──────────────────────────────────────────────────────────── */
+/* -- Status text ----------------------------------------------------------- */
 .hm-status {
     text-align: center;
     font-size: 15px;
@@ -439,7 +598,7 @@ body.dark-mode .hm-game-root {
     }
 }
 
-/* ── Guessed letters tracker ─────────────────────────────── */
+/* -- Guessed letters tracker ------------------------------- */
 .hm-guessed-tracker {
     background: var(--hm-card);
     border-radius: var(--hm-radius);
@@ -506,18 +665,7 @@ body.dark-mode .hm-game-root {
     }
 }
 
-
-@keyframes key-flip {
-    0% {
-        transform: rotateX(90deg);
-    }
-
-    100% {
-        transform: rotateX(0deg);
-    }
-}
-
-/* ── Action buttons ───────────────────────────────────────────────────────── */
+/* -- Action buttons --------------------------------------------------------- */
 .hm-action-row {
     display: flex;
     gap: 12px;
@@ -566,7 +714,7 @@ body.dark-mode .hm-game-root {
     background: rgba(145, 84, 71, 0.08);
 }
 
-/* ── Progress bar ─────────────────────────────────────────────────────────── */
+/* -- Progress bar ----------------------------------------------------------- */
 .hm-progress-bar-track {
     height: 6px;
     border-radius: 4px;
@@ -582,7 +730,7 @@ body.dark-mode .hm-game-root {
     transition: width 0.4s ease;
 }
 
-/* ── Confetti ─────────────────────────────────────────────────────────────── */
+/* -- Confetti --------------------------------------------------------------- */
 .hm-confetti-wrapper {
     position: absolute;
     inset: 0;
@@ -612,7 +760,7 @@ body.dark-mode .hm-game-root {
     }
 }
 
-/* ── Lives / Hearts row ───────────────────────────────────────────────────── */
+/* -- Lives / Hearts row ----------------------------------------------------- */
 .hm-lives-row {
     display: flex;
     gap: 6px;
@@ -651,7 +799,7 @@ body.dark-mode .hm-game-root {
     }
 }
 
-/* ── Hint card ────────────────────────────────────────────────────────────── */
+/* -- Hint card -------------------------------------------------------------- */
 .hm-hint-card {
     display: flex;
     align-items: center;
@@ -693,7 +841,7 @@ body.dark-mode .hm-game-root {
     opacity: 0.85;
 }
 
-/* ── Word length helper ───────────────────────────────────────────────────── */
+/* -- Word length helper ----------------------------------------------------- */
 .hm-word-length {
     font-size: 12px;
     color: var(--hm-muted);
@@ -703,27 +851,31 @@ body.dark-mode .hm-game-root {
     font-weight: 600;
 }
 
-/* ── On-screen Keyboard ───────────────────────────────────────────────────── */
+/* -- On-screen Keyboard ----------------------------------------------------- */
 .hm-keyboard {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 4px;
-    max-width: 500px;
+    gap: 12px;
+    /* Increased gap */
+    max-width: 800px;
+    /* Wider keyboard for larger keys */
     width: 100%;
-    padding: 0;
+    padding: 24px 0;
 }
 
 .hm-key {
-    width: 32px;
-    height: 36px;
-    border-radius: 6px;
-    border: 1.5px solid rgba(145, 84, 71, 0.2);
+    width: 44px;
+    /* Larger keys */
+    height: 48px;
+    border-radius: 10px;
+    border: 2px solid rgba(45, 52, 70, 0.15);
     background: #ffffff;
     color: var(--hm-text);
     font-family: inherit;
-    font-size: 13px;
-    font-weight: 700;
+    font-size: 18px;
+    /* Larger font */
+    font-weight: 800;
     cursor: pointer;
     transition: all 0.18s cubic-bezier(0.34, 1.4, 0.64, 1);
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -744,7 +896,6 @@ body.dark-mode .hm-game-root {
     transform: scale(0.93);
 }
 
-/* Correct guess — green */
 .hm-key--correct {
     background: var(--hm-correct) !important;
     color: #fff !important;
@@ -753,7 +904,6 @@ body.dark-mode .hm-game-root {
     animation: hm-key-flip 0.35s ease-out;
 }
 
-/* Wrong guess — red faded */
 .hm-key--wrong {
     background: rgba(220, 38, 38, 0.08) !important;
     color: rgba(220, 38, 38, 0.6) !important;
@@ -794,15 +944,381 @@ body.dark-mode .hm-hint-card {
     border-color: rgba(145, 84, 71, 0.30);
 }
 
-/* ── Responsive — Tablet (≤700px) ────────────────────────────────────────── */
-@media (max-width: 700px) {
+/* -- Performance Optimizations --------------------------------------------- */
+.ho-game-root {
+    will-change: auto;
+    contain: layout style paint;
+}
+
+.hangman-state-img {
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+    perspective: 1000px;
+}
+
+.ho-key {
+    will-change: transform, background-color;
+    backface-visibility: hidden;
+    transform: translateZ(0);
+}
+
+.ho-keyboard {
+    contain: layout style;
+}
+
+.ho-result-overlay {
+    will-change: opacity, transform;
+    backface-visibility: hidden;
+}
+
+/* Hardware acceleration for smooth animations */
+@keyframes hm-img-appear {
+    from {
+        opacity: 0;
+        transform: scale(0.9) translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+@keyframes hm-stat-pop {
+    0% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.3);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* Fast transitions */
+.ho-key {
+    transition: all 0.15s ease-out;
+}
+
+.ho-btn-back {
+    transition: background 0.15s ease-out, color 0.15s ease-out, box-shadow 0.15s ease-out;
+}
+
+.ho-hint-card {
+    transition: all 0.2s ease-out;
+}
+
+/* -- Responsive — Desktop Large (>=1200px) ----------------------------------- */
+@media (min-width: 1200px) {
     .hm-game-root {
-        padding: 12px 14px 16px;
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px 24px;
+        gap: 12px;
+    }
+
+    .hangman-img-wrapper {
+        height: clamp(400px, 45vh, 500px);
+        max-width: 600px;
+    }
+
+    .hm-hangman-img {
+        width: 500px;
+        height: auto;
+    }
+
+    .hm-visual-container {
+        width: 500px;
+        height: 400px;
+    }
+
+    .hm-word-section {
+        max-width: 800px;
+    }
+
+    .hm-key {
+        width: 48px;
+        height: 52px;
+        font-size: 16px;
+        gap: 6px;
+        border-radius: 10px;
+    }
+
+    .hm-keyboard {
+        gap: 8px;
+        max-width: 800px;
+    }
+
+    .hm-hint-card {
+        padding: 16px 24px;
+        max-width: 600px;
+    }
+
+    .hm-hint-text {
+        font-size: 16px;
+    }
+
+    .hm-stats {
+        gap: 40px;
+    }
+
+    .hm-stat strong {
+        font-size: 42px;
+    }
+
+    .hm-btn-back {
+        font-size: 16px;
+        padding: 12px 24px;
+        min-width: 100px;
+    }
+
+    /* Result overlay desktop optimizations */
+    .hm-result-hero {
+        gap: 30px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    .hm-result-img {
+        width: 400px;
+        height: 300px;
+    }
+
+    .hm-total-score-badge {
+        min-width: 160px;
+        padding: 20px 32px;
+    }
+
+    .hm-total-score-val {
+        font-size: 48px;
+    }
+
+    .hm-result-btn {
+        padding: 14px 32px;
+        font-size: 16px;
+        min-width: 140px;
+    }
+
+    .hm-result-actions {
+        gap: 24px;
+    }
+}
+
+/* -- Responsive — Desktop Medium (>=992px) ----------------------------------- */
+@media (min-width: 992px) and (max-width: 1199px) {
+    .hm-game-root {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 16px 20px;
         gap: 10px;
     }
 
     .hangman-img-wrapper {
-        height: clamp(200px, 36vw, 300px);
+        height: clamp(350px, 42vh, 450px);
+        max-width: 500px;
+    }
+
+    .hm-hangman-img {
+        width: 450px;
+        height: auto;
+    }
+
+    .hm-visual-container {
+        width: 450px;
+        height: 350px;
+    }
+
+    .hm-word-section {
+        max-width: 700px;
+    }
+
+    .hm-key {
+        width: 44px;
+        height: 48px;
+        font-size: 15px;
+        gap: 5px;
+        border-radius: 9px;
+    }
+
+    .hm-keyboard {
+        gap: 7px;
+        max-width: 700px;
+    }
+
+    .hm-hint-card {
+        padding: 14px 20px;
+        max-width: 500px;
+    }
+
+    .hm-hint-text {
+        font-size: 15px;
+    }
+
+    .hm-stats {
+        gap: 35px;
+    }
+
+    .hm-stat strong {
+        font-size: 38px;
+    }
+
+    .hm-btn-back {
+        font-size: 15px;
+        padding: 10px 20px;
+        min-width: 90px;
+    }
+
+    /* Result overlay desktop medium optimizations */
+    .hm-result-hero {
+        gap: 25px;
+        max-width: 900px;
+        margin: 0 auto;
+    }
+
+    .hm-result-img {
+        width: 350px;
+        height: 280px;
+    }
+
+    .hm-total-score-badge {
+        min-width: 140px;
+        padding: 18px 28px;
+    }
+
+    .hm-total-score-val {
+        font-size: 42px;
+    }
+
+    .hm-result-btn {
+        padding: 12px 28px;
+        font-size: 15px;
+        min-width: 130px;
+    }
+
+    .hm-result-actions {
+        gap: 20px;
+    }
+}
+
+/* -- Responsive — Desktop Small (>=768px) ------------------------------------- */
+@media (min-width: 768px) and (max-width: 991px) {
+    .hm-game-root {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 14px 18px;
+        gap: 9px;
+    }
+
+    .hangman-img-wrapper {
+        height: clamp(300px, 40vh, 400px);
+        max-width: 450px;
+    }
+
+    .hm-hangman-img {
+        width: 400px;
+        height: auto;
+    }
+
+    .hm-visual-container {
+        width: 400px;
+        height: 300px;
+    }
+
+    .hm-word-section {
+        max-width: 600px;
+    }
+
+    .hm-key {
+        width: 40px;
+        height: 44px;
+        font-size: 14px;
+        gap: 4px;
+        border-radius: 8px;
+    }
+
+    .hm-keyboard {
+        gap: 6px;
+        max-width: 600px;
+    }
+
+    .hm-hint-card {
+        padding: 12px 18px;
+        max-width: 450px;
+    }
+
+    .hm-hint-text {
+        font-size: 14px;
+    }
+
+    .hm-stats {
+        gap: 30px;
+    }
+
+    .hm-stat strong {
+        font-size: 34px;
+    }
+
+    .hm-btn-back {
+        font-size: 14px;
+        padding: 9px 18px;
+        min-width: 85px;
+    }
+
+    /* Result overlay desktop small optimizations */
+    .hm-result-hero {
+        gap: 22px;
+        max-width: 800px;
+        margin: 0 auto;
+    }
+
+    .hm-result-img {
+        width: 320px;
+        height: 260px;
+    }
+
+    .hm-total-score-badge {
+        min-width: 130px;
+        padding: 16px 26px;
+    }
+
+    .hm-total-score-val {
+        font-size: 36px;
+    }
+
+    .hm-result-btn {
+        padding: 11px 26px;
+        font-size: 14px;
+        min-width: 120px;
+    }
+
+    .hm-result-actions {
+        gap: 18px;
+    }
+}
+
+/* -- Responsive — Tablet (<=700px) ----------------------------------------- */
+@media (max-width: 700px) {
+    .hm-game-root {
+        padding: 10px 12px 14px;
+        gap: 8px;
+        width: 100vw;
+        height: 100vh;
+        /* Perfect mobile display */
+    }
+
+    .hangman-img-wrapper {
+        height: clamp(280px, 45vw, 380px);
+        /* Larger on tablets */
+    }
+
+    .hm-hangman-img {
+        width: 280px;
+        height: auto;
+    }
+
+    .hm-visual-container {
+        width: 280px;
+        height: 240px;
     }
 
     .hm-hint-card {
@@ -814,15 +1330,124 @@ body.dark-mode .hm-hint-card {
     }
 
     .hm-key {
-        width: 32px;
-        height: 34px;
-        font-size: 13px;
-        gap: 4px;
-        border-radius: 7px;
+        width: 30px;
+        height: 32px;
+        font-size: 12px;
+        gap: 3px;
+        border-radius: 6px;
     }
 
     .hm-keyboard {
-        gap: 5px;
+        gap: 4px;
+    }
+
+    .hm-letter-char {
+        font-size: 16px;
+    }
+
+    .hm-letter-box {
+        width: 26px;
+    }
+
+    /* Result overlay responsive fixes */
+    .hm-result-hero {
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .hm-total-score-badge {
+        min-width: 120px;
+        padding: 15px 25px;
+    }
+
+    .hm-total-score-val {
+        font-size: 32px;
+    }
+
+    .hm-result-btn {
+        padding: 10px 24px;
+        font-size: 13px;
+        min-width: 120px;
+    }
+
+    .hm-result-actions {
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+}
+
+/* -- Responsive — Mobile (<=420px) ------------------------------------------ */
+@media (max-width: 420px) {
+    .hm-game-root {
+        padding: 8px 10px 12px;
+        gap: 6px;
+        width: 100vw;
+        height: 100vh;
+        /* Perfect mobile display */
+    }
+
+    .hm-body {
+        transform: scale(0.8);
+        gap: 4px;
+    }
+
+    .hangman-img-wrapper {
+        height: clamp(220px, 50vw, 320px);
+        /* Larger on mobile */
+        border-radius: 16px;
+    }
+
+    .hm-key {
+        width: 24px;
+        height: 26px;
+        font-size: 10px;
+        border-radius: 4px;
+    }
+
+    .hm-keyboard {
+        gap: 2px;
+    }
+
+    .hm-heart {
+        font-size: 14px;
+    }
+
+    .hm-word-length {
+        font-size: 10px;
+    }
+
+    .hm-letter-char {
+        font-size: 14px;
+    }
+
+    .hm-letter-box {
+        width: 18px;
+    }
+}
+
+/* -- SMALL HEIGHT LAPTOP FIX ------------------------------------------ */
+@media (max-height: 750px) {
+    .hm-game-root {
+        padding: 6px 10px;
+        gap: 4px;
+    }
+
+    .hm-body {
+        transform: scale(0.85);
+        /* Smaller scale for small laptops */
+        gap: 6px;
+    }
+
+    .hangman-img-wrapper {
+        height: clamp(250px, 40vh, 400px);
+        /* Larger even on small laptops */
+        border-radius: 24px;
+    }
+
+    .hm-key {
+        width: 28px;
+        height: 30px;
+        font-size: 11px;
     }
 
     .hm-letter-char {
@@ -830,86 +1455,98 @@ body.dark-mode .hm-hint-card {
     }
 
     .hm-letter-box {
-        width: 28px;
-    }
-}
-
-/* ── Responsive — Mobile (≤420px) ────────────────────────────────────────── */
-@media (max-width: 420px) {
-    .hm-game-root {
-        padding: 10px 10px 12px;
-        gap: 8px;
+        width: 24px;
     }
 
-    .hangman-img-wrapper {
-        height: clamp(140px, 40vw, 200px);
-        border-radius: 12px;
+    .hm-hint-card {
+        padding: 6px 10px;
     }
 
-    .hm-key {
-        width: 26px;
-        height: 28px;
-        font-size: 10px;
-        border-radius: 4px;
-    }
-
-    .hm-keyboard {
-        gap: 3px;
-    }
-
-    .hm-heart {
-        font-size: 16px;
-    }
-
-    .hm-word-length {
+    .hm-hint-text {
         font-size: 11px;
     }
-
-    .hm-letter-char {
-        font-size: 16px;
-    }
-
-    .hm-letter-box {
-        width: 20px;
-    }
 }
 
-/* ══════════════════════════════════════════════════════════════
+/* --------------------------------------------------------------
    GAME RESULT OVERLAY
-══════════════════════════════════════════════════════════════ */
+-------------------------------------------------------------- */
 .hm-result-overlay {
     position: absolute;
-    inset: 0;
-    z-index: 100;
+    /* Massive offsets to counteract parent padding and fill the entire boarder space perfectly */
+    top: -100px;
+    left: -100px;
+    right: -100px;
+    bottom: -100px;
+    z-index: 2000;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 16px;
-    padding: 20px;
+    gap: 12px;
+    padding: 130px 10px 100px;
+    /* More top padding for title breathing room */
     text-align: center;
-    animation: hm-fade-in 0.4s ease-out forwards;
+    animation: hm-result-bloom 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     box-sizing: border-box;
-    width: 100%;
-    height: 100%;
     overflow: hidden;
 }
 
 .hm-result-overlay--won {
-    background: radial-gradient(circle at center, rgba(240, 253, 244, 0.98), rgba(220, 252, 231, 1));
+    background: radial-gradient(circle at center, #fdfaf8 0%, #f9f2ed 100%);
+    color: #915447;
 }
 
 .hm-result-overlay--lost {
-    background: radial-gradient(circle at center, rgba(254, 242, 242, 0.98), rgba(254, 226, 226, 1));
+    background: radial-gradient(circle at center, #fdfaf8 0%, #f9f2ed 100%);
+    /* Same light pale brown as won state */
+    color: #915447;
+    /* Same brown text color */
 }
 
-/* dark mode fix for overlay */
+.hm-result-overlay--lost .hm-result-title {
+    color: #915447;
+    /* Same brown as won state */
+    text-shadow: 0 4px 15px rgba(145, 84, 71, 0.2);
+    /* Soft brown shadow */
+}
+
+.hm-result-overlay--lost .hm-result-sub {
+    color: #64748b;
+    /* Same muted color as won state */
+}
+
+.hm-result-overlay--lost .hm-result-breakdown {
+    background: #ffffff;
+    /* Same white background */
+    backdrop-filter: none;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    /* Same border styling */
+}
+
+.hm-result-overlay--lost .hm-breakdown-row {
+    color: #915447;
+    /* Same brown text color */
+}
+
+@keyframes hm-result-bloom {
+    from {
+        opacity: 0;
+        backdrop-filter: blur(0px);
+    }
+
+    to {
+        opacity: 1;
+        backdrop-filter: blur(4px);
+    }
+}
+
 body.dark-mode .hm-result-overlay--won {
     background: radial-gradient(circle at center, rgba(20, 83, 45, 0.98), rgba(6, 78, 59, 1));
 }
 
 body.dark-mode .hm-result-overlay--lost {
-    background: radial-gradient(circle at center, rgba(127, 29, 29, 0.98), rgba(153, 27, 27, 1));
+    background: radial-gradient(circle at center, #1e2030, #181c2e);
+    animation: hm-fade-in 0.4s ease-out forwards;
 }
 
 @keyframes hm-fade-in {
@@ -934,42 +1571,68 @@ body.dark-mode .hm-result-overlay--lost {
     }
 }
 
-/* ── Result image card (for lost state — shows hangman-6) ─────────── */
+/* -- Result image card (for lost state - shows hangman-6) ----------- */
 .hm-result-img-wrap {
     border-radius: 22px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    overflow: hidden;
+    overflow: visible;
     position: relative;
-    background: #ffffff;
+    background: transparent;
+    margin-top: 0;
+}
+
+/* ── New Hero Section (Image & Score beside each other) ── */
+.hm-result-hero {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(15px, 3vw, 40px);
+    width: 100%;
+    flex-wrap: wrap;
+    margin: 8px 0;
 }
 
 .hm-result-img-wrap--lost {
-    width: clamp(160px, 30vw, 240px);
-    height: clamp(160px, 30vw, 240px);
-    border: 3px solid rgba(220, 38, 38, 0.3);
-    box-shadow: 0 8px 32px rgba(220, 38, 38, 0.15);
+    width: 280px;
+    /* Enhanced medium size */
+    height: 240px;
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 5px 25px rgba(0, 0, 0, 0.05);
+    /* Soft shadow for depth */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(0, 0, 0, 0.03);
 }
 
 .hm-result-img {
     width: 90%;
     height: 90%;
     object-fit: contain;
+    display: block;
+    margin-top: 5px;
 }
 
 .hm-result-title {
-    font-size: clamp(24px, 4vw, 42px);
-    font-weight: 800;
+    font-size: clamp(28px, 5vh, 42px);
+    font-weight: 1000;
     margin: 0;
-    color: var(--hm-text);
+    color: var(--hm-accent);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
 }
 
 .hm-result-sub {
-    font-size: 14px;
-    color: var(--hm-muted);
-    margin: 0;
+    font-size: 13px;
+    font-weight: 800;
+    color: #64748b;
+    margin: 4px 0 0;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
 }
 
 .hm-result-word {
@@ -980,12 +1643,23 @@ body.dark-mode .hm-result-overlay--lost {
 }
 
 .hm-result-letter {
-    padding: 6px 10px;
-    background: var(--hm-card);
-    border-radius: 8px;
-    font-weight: 800;
-    font-size: 18px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    width: 44px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ffffff;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 20px;
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.08),
+        inset 0 -2px 0 rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.hm-result-letter:hover {
+    transform: translateY(-4px) scale(1.1);
 }
 
 .hm-result-letter--won {
@@ -996,37 +1670,641 @@ body.dark-mode .hm-result-overlay--lost {
     color: var(--hm-wrong);
 }
 
-.hm-result-score {
+/* -- Answer Display (Game Over) ------------------------------------------- */
+.hm-answer-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin: 15px 0;
+    animation: hm-answer-appear 0.6s ease-out forwards;
+}
+
+.hm-answer-label {
     font-size: 14px;
-    color: var(--hm-muted);
+    font-weight: 700;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin: 0;
+}
+
+.hm-answer-word {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.hm-answer-letter {
+    width: 48px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
+    border: 2px solid var(--hm-accent);
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 22px;
+    color: var(--hm-accent);
+    box-shadow: 0 4px 12px rgba(145, 84, 71, 0.15);
+    transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    animation: hm-answer-letter-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.hm-answer-letter:hover {
+    transform: translateY(-3px) scale(1.1);
+    box-shadow: 0 8px 20px rgba(145, 84, 71, 0.25);
+}
+
+@keyframes hm-answer-appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hm-answer-letter-pop {
+    from {
+        opacity: 0;
+        transform: scale(0.8) rotateY(90deg);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) rotateY(0deg);
+    }
+}
+
+/* -- Result Score Breakdown -------------------------------- */
+.hm-result-breakdown {
+    width: 100%;
+    max-width: 420px;
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 12px 20px;
+    margin: 5px 0;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+}
+
+/* -- New Session Score Badge (Styled for side-by-side) -- */
+.hm-total-score-badge {
+    background: #f5e6da;
+    /* Light pale brown background */
+    color: #915447;
+    /* Dark brown text for contrast */
+    padding: 20px 30px;
+    border-radius: 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    box-shadow: 0 10px 25px rgba(145, 84, 71, 0.15);
+    /* Soft brown shadow */
+    min-width: 140px;
+    border: 2px solid #e8d0c0;
+    /* Matching light pale brown border */
+}
+
+.hm-total-score-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    opacity: 0.7;
+}
+
+.hm-total-score-val {
+    font-size: 42px;
+    /* Even bolder score */
+    font-weight: 1000;
+    line-height: 0.9;
+    letter-spacing: -0.02em;
+}
+
+.hm-breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #915447;
+}
+
+.hm-breakdown-row--total {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 2px solid rgba(145, 84, 71, 0.3);
+    font-size: 16px;
+    font-weight: 900;
+    color: #915447;
+    /* Theme Brown */
+}
+
+.hm-result-score {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 20px;
+    background: linear-gradient(135deg, rgba(145, 84, 71, 0.1) 0%, rgba(145, 84, 71, 0.05) 100%);
+    border-radius: 16px;
+    border: 2px solid rgba(145, 84, 71, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(145, 84, 71, 0.15);
+    animation: score-full-appear 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes score-full-appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.9);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
 .hm-result-score strong {
-    color: var(--hm-accent);
-    font-size: 18px;
+    font-size: clamp(32px, 6vw, 48px);
+    font-weight: 900;
+    color: #915447;
+    text-shadow: 0 4px 12px rgba(145, 84, 71, 0.3);
+    display: block;
+    margin: 8px 0;
+    animation: score-pulse 2s ease-in-out infinite;
+}
+
+.text-gradient {
+    background: linear-gradient(135deg, #1e293b 0%, #915447 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+@keyframes score-pulse {
+
+    0%,
+    100% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.05);
+    }
 }
 
 .hm-result-actions {
     display: flex;
-    gap: 12px;
+    gap: 24px;
+    margin-top: 25px;
+    width: 100%;
+    justify-content: center;
+    /* Ensure buttons are never clipped */
+    padding-bottom: 20px;
+    animation: hm-btn-reveal 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) both 0.4s;
+}
+
+@keyframes hm-btn-reveal {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
 }
 
 .hm-result-btn {
-    padding: 10px 24px;
-    border-radius: 24px;
+    position: relative;
+    padding: 12px 32px;
+    /* Smaller padding */
+    border-radius: 50px;
     font-weight: 700;
+    /* Reduced font weight */
+    font-size: 14px;
+    /* Smaller font size */
     cursor: pointer;
     border: none;
-    transition: transform 0.2s;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    /* Reduced letter spacing */
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow: hidden;
+    min-width: 140px;
+    /* Smaller minimum width */
+    justify-content: center;
+}
+
+/* Exit / Primary Button - Shocking Brown/Gold Gradient */
+.hm-result-btn--primary {
+    background: linear-gradient(135deg, #915447 0%, #7a463b 100%);
+    color: #ffffff;
+    box-shadow:
+        0 8px 24px rgba(145, 84, 71, 0.4),
+        0 2px 4px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(198, 153, 128, 0.4);
+    /* Pale brown inset instead of white */
+}
+
+/* Restart / Secondary Button - Premium Dark Slate */
+.hm-result-btn--secondary {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    color: #ffffff;
+    box-shadow:
+        0 8px 24px rgba(30, 41, 59, 0.3),
+        0 2px 4px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
 }
 
 .hm-result-btn:hover {
-    transform: scale(1.05);
+    transform: translateY(-6px) scale(1.04);
+}
+
+.hm-result-btn--primary:hover {
+    box-shadow: 0 15px 35px rgba(145, 84, 71, 0.55);
+}
+
+.hm-result-btn--secondary:hover {
+    box-shadow: 0 15px 35px rgba(15, 23, 42, 0.45);
+}
+
+.hm-result-btn:active {
+    transform: translateY(-1px) scale(0.96);
+}
+
+/* Shimmering Shine Effect */
+.hm-result-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(255, 255, 255, 0.25) 50%,
+            transparent 100%);
+    transition: none;
+    animation: hm-shimmer 3s infinite;
+}
+
+@keyframes hm-shimmer {
+    0% {
+        left: -100%;
+    }
+
+    20% {
+        left: 100%;
+    }
+
+    100% {
+        left: 100%;
+    }
+}
+
+.hm-result-btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.6s;
+}
+
+.hm-result-btn:hover::before {
+    left: 100%;
 }
 
 .hm-result-btn--primary {
     background: var(--hm-accent);
     color: white;
+}
+
+/* ─── DYNAMIC SHOCK VISUALS ────────────────────────────────────────── */
+.hm-visual-container {
+    position: relative;
+    width: 320px;
+    height: 280px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    perspective: 1000px;
+}
+
+.hm-stage-main {
+    position: relative;
+    z-index: 5;
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.hm-hangman-img {
+    width: 350px;
+    height: auto;
+    max-width: 100%;
+    filter: drop-shadow(0 8px 16px rgba(145, 84, 71, 0.2));
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.hm-hangman-img:hover {
+    transform: scale(1.02);
+    filter: drop-shadow(0 12px 24px rgba(145, 84, 71, 0.3));
+}
+
+.hangman-pixel-art {
+    width: 400px;
+    height: auto;
+    filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.1));
+}
+
+/* DYNAMIC STOOL */
+.hm-stool {
+    position: absolute;
+    bottom: 40px;
+    width: 60px;
+    height: 40px;
+    z-index: 2;
+    transition: all 0.6s cubic-bezier(0.6, -0.28, 0.735, 0.045);
+}
+
+.hm-stool-seat {
+    width: 60px;
+    background: #5d4037;
+    border-radius: 4px;
+    box-shadow: inset 0 2px 4px rgba(255, 255, 255, 0.2);
+}
+
+
+/* Lose State: Kick stool away! */
+.hm-stool--kicked {
+    transform: translate(150px, 80px) rotate(120deg);
+    opacity: 0;
+    filter: blur(4px);
+}
+
+/* Win Level 6: Stool removed safely */
+.hm-stool--removed {
+    transform: translateY(100px);
+    opacity: 0;
+    filter: blur(80px);
+}
+
+/* Ultimate Rescue birds */
+.hm-rescue-birds {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.hm-bird {
+    position: absolute;
+    font-size: 24px;
+    animation: bird-fly 4s infinite linear;
+}
+
+.hm-bird:nth-child(1) {
+    top: -20px;
+    left: 0;
+    animation-delay: 0s;
+}
+
+.hm-bird:nth-child(2) {
+    top: 10px;
+    right: 0;
+    animation-delay: 1.5s;
+}
+
+@keyframes bird-fly {
+    0% {
+        transform: translate(-100px, 100px) rotate(0deg);
+        opacity: 0;
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    80% {
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(400px, -200px) rotate(20deg);
+        opacity: 0;
+    }
+}
+
+/* Ultimate character glow */
+.hm-state-ultimate .hangman-pixel-art {
+    filter: drop-shadow(0 0 30px rgba(255, 215, 0, 0.6)) brightness(1.1);
+    animation: character-float 3s infinite ease-in-out;
+}
+
+@keyframes character-float {
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-15px);
+    }
+}
+
+/* Shock Flash Overlay */
+.hm-key-flash {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 15rem;
+    font-weight: 1000;
+    z-index: 9999;
+    pointer-events: none;
+    opacity: 0;
+    animation: shock-pulse 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hm-key-flash--correct {
+    color: rgba(22, 163, 74, 0.4);
+    filter: blur(2px);
+}
+
+.hm-key-flash--wrong {
+    color: rgba(220, 38, 38, 0.4);
+    filter: blur(5px);
+}
+
+@keyframes shock-pulse {
+    0% {
+        transform: translate(-50%, -50%) scale(0.5);
+        opacity: 0;
+    }
+
+    20% {
+        transform: translate(-50%, -50%) scale(1.2);
+        opacity: 1;
+    }
+
+    100% {
+        transform: translate(-50%, -50%) scale(2);
+        opacity: 0;
+    }
+}
+
+/* -- SHOCKING KEYBOARD FEEDBACK
+-------------------------------------------------------------- */
+.hm-key-flash {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 15rem;
+    /* Massive size */
+    font-weight: 900;
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0;
+    animation: key-shock-burst 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+    font-family: 'Outfit', sans-serif;
+}
+
+@keyframes key-shock-burst {
+    0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.2);
+        filter: blur(20px);
+    }
+
+    15% {
+        opacity: 0.8;
+        transform: translate(-50%, -50%) scale(1.1);
+        filter: blur(0px);
+    }
+
+    80% {
+        opacity: 0.8;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.5);
+    }
+}
+
+.hm-key-flash--correct {
+    color: #16a34a;
+    text-shadow:
+        0 0 30px rgba(22, 163, 74, 0.4),
+        0 0 60px rgba(22, 163, 74, 0.2);
+}
+
+.hm-key-flash--wrong {
+    color: #dc2626;
+    text-shadow:
+        0 0 30px rgba(220, 38, 38, 0.4),
+        0 0 60px rgba(220, 38, 38, 0.2);
+}
+
+/* -- History Row ------------------------------------------ */
+.hm-tried-letters-container {
+    margin-top: 10px;
+    padding-bottom: 0;
+    /* Removed padding to prevent cutoff */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+}
+
+.hm-tried-label {
+    font-size: 17px;
+    /* Slightly larger */
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: #94a3b8;
+    margin-bottom: 5px;
+    line-height: 1.5;
+    /* Proper line height to avoid cutting */
+}
+
+.hm-tried-letters-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+}
+
+.hm-tried-dot {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-weight: 800;
+    font-size: 16px;
+    background: #ffffff;
+    border: 2px solid #e2e8f0;
+    color: #475569;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+    animation: dot-pop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes dot-pop {
+    from {
+        transform: scale(0.5);
+        opacity: 0;
+    }
+
+    to {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.hm-tried-dot--correct {
+    background: #f0fdf4;
+    border-color: #16a34a;
+    color: #16a34a;
+}
+
+.hm-tried-dot--wrong {
+    background: #fef2f2;
+    border-color: #dc2626;
+    color: #dc2626;
+    text-decoration: line-through;
+    opacity: 0.7;
+}
+
+@media (max-width: 600px) {
+    .hm-key-flash {
+        font-size: 8rem;
+    }
 }
 
 .hm-result-btn--secondary {

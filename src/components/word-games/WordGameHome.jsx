@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 
 import '../../styles/wordGamesHome.css'
 
@@ -45,22 +45,138 @@ export default function WordGameHome({ title, bannerImg, themeColor, onPlay }) {
 
   const handleBackToMenu = () => setActiveView('menu')
 
-  const renderConsolePlaceholder = ({ heading, description, actionLabel, onAction }) => (
-    <div className="console-content">
-      <div className="console-image-wrapper">
-        <img src={bannerImg} alt={`${title} Game Preview`} className="console-banner-img" />
+  const isHangman = String(title || '').toLowerCase() === 'hangman'
+
+  const renderConsolePlaceholder = ({ heading, description, actionLabel, onAction }) => {
+    if (isHangman) {
+      return (
+        <div className="hm-intro-root hm-shock-intro">
+          {/* Immersive Animated Background for Shock */}
+          <div className="hm-intro-bg-glow" />
+          <div className="hm-floating-letters">
+            {['H', 'A', 'N', 'G', 'M', 'A', 'N'].map((l, i) => (
+              <span key={i} className="hm-float-char" style={{ animationDelay: `${i * 0.15}s` }}>{l}</span>
+            ))}
+          </div>
+
+          <div className="hm-intro-card">
+            {/* Full banner image with dramatic frame */}
+            <div className="hm-intro-img-wrap">
+              <img
+                src={bannerImg}
+                alt="Hangman Game"
+                className="hm-intro-img"
+                onError={(e) => {
+                  e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzkyNTQ0NyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+SGFuZ21hbiBHYW1lPC90ZXh0Pjwvc3ZnPg==';
+                }}
+              />
+              <div className="hm-intro-img-shimmer" />
+            </div>
+
+            <div className="hm-intro-content">
+              {/* Ultra-Modern Play button */}
+              <button className="hm-intro-play-btn" onClick={() => setActiveView('how-to-play')}>
+                <span className="hm-btn-label">PLAY NOW</span>
+                <div className="hm-btn-glow" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="console-content">
+        <div className="console-image-wrapper">
+          <img 
+            src={bannerImg} 
+            alt={`${title} Game Preview`} 
+            className="console-banner-img"
+            onError={(e) => {
+              e.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjIwMCIgZmlsbD0iIzkyNTQ0NyIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmaWxsPSJ3aGl0ZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmb250LXNpemU9IjI0IiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBkeT0iLjNlbSI+R2FtZSBQcmV2aWV3PC90ZXh0Pjwvc3ZnPg==';
+            }}
+          />
+        </div>
+        <div className="console-instructions-box" style={{ maxWidth: 650 }}>
+          <h4>{heading}</h4>
+          <ul>
+            {typeof description === 'string' ? <li>{description}</li> : description}
+          </ul>
+          <div className="instructions-footer">
+            <button className="console-play-btn" onClick={onAction}>
+              {actionLabel}
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const renderHangmanHowToPlay = () => (
+    <div className="hm-htp-root">
+      {/* Header */}
+      <div className="hm-htp-header">
+        <h2 className="hm-htp-title">How to Play</h2>
+        <p className="hm-htp-sub">Master the gallows in seconds</p>
       </div>
 
-      <div className="console-instructions-box" style={{ maxWidth: 650 }}>
-        <h4>{heading}</h4>
-        <ul>
-          {typeof description === 'string' ? <li>{description}</li> : description}
-        </ul>
-        <div className="instructions-footer">
-          <button className="console-play-btn" onClick={onAction}>
-            {actionLabel}
-          </button>
+      {/* Steps */}
+      <div className="hm-htp-steps">
+        <div className="hm-htp-step">
+          <div className="hm-htp-step-num">1</div>
+          <div className="hm-htp-step-body">
+            <strong>Guess the hidden word</strong>
+            <span>A secret word is chosen — you see only blanks (_ _ _ _)</span>
+          </div>
         </div>
+        <div className="hm-htp-step">
+          <div className="hm-htp-step-num">2</div>
+          <div className="hm-htp-step-body">
+            <strong>Type a letter</strong>
+            <span>Press any key on your keyboard to guess a letter</span>
+          </div>
+        </div>
+        <div className="hm-htp-step">
+          <div className="hm-htp-step-num">3</div>
+          <div className="hm-htp-step-body">
+            <strong>Right guess ✅</strong>
+            <span>The letter fills in the correct blank positions</span>
+          </div>
+        </div>
+        <div className="hm-htp-step">
+          <div className="hm-htp-step-num">4</div>
+          <div className="hm-htp-step-body">
+            <strong>Wrong guess ❌</strong>
+            <span>The hangman drawing gets one step closer — only 6 chances!</span>
+          </div>
+        </div>
+        <div className="hm-htp-step">
+          <div className="hm-htp-step-num">5</div>
+          <div className="hm-htp-step-body">
+            <strong>Win or Lose</strong>
+            <span>Reveal the full word to win 🎉 — or the man hangs and it's game over 💀</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Tip box */}
+      <div className="hm-htp-tip">
+        <span className="hm-htp-tip-icon">⌨️</span>
+        <span>Use your <strong>keyboard</strong> to type letters — no mouse needed!</span>
+      </div>
+
+      {/* Score info */}
+      <div className="hm-htp-score-row">
+        <div className="hm-htp-score-pill">🏆 +100 per word</div>
+      </div>
+
+      {/* Action buttons */}
+      <div className="hm-htp-actions">
+        <button className="hm-htp-back-btn" onClick={() => setActiveView('menu')}>← Back</button>
+        <button className="hm-htp-play-btn" onClick={() => setActiveView('play')}>
+          <span className="hm-intro-play-glow"></span>
+          🎮 Let's Play!
+        </button>
       </div>
     </div>
   )
@@ -218,28 +334,31 @@ export default function WordGameHome({ title, bannerImg, themeColor, onPlay }) {
       style={themeColor ? { '--word-game-theme': themeColor } : undefined}
     >
       <div className="floating-theme-toggle">
-        <button className="theme-toggle-btn-large" onClick={toggleDarkMode}>
+        {/* <button className="theme-toggle-btn-large" onClick={toggleDarkMode}>
           {isDarkMode ? '☀️' : '🌙'}
-        </button>
+        </button> */}
       </div>
 
       <div className="home-split-layout">
-        <div className="left-panel-grid">
-          {menuItems.map((item) => (
-            <div
-              key={item.id}
-              className={`action-box ${hoveredBox === item.id || activeView === item.viewKey
-                ? 'active'
-                : ''
-                }`}
-              onMouseEnter={() => setHoveredBox(item.id)}
-              onMouseLeave={() => setHoveredBox(null)}
-              onClick={item.action}
-            >
-              {item.icon}
-              <h3>{item.title}</h3>
-            </div>
-          ))}
+        <div className="left-panel-column">
+          <h1 className="game-nav-title">{title}</h1>
+          <div className="left-panel-grid">
+            {menuItems.map((item) => (
+              <div
+                key={item.id}
+                className={`action-box ${hoveredBox === item.id || activeView === item.viewKey
+                  ? 'active'
+                  : ''
+                  }`}
+                onMouseEnter={() => setHoveredBox(item.id)}
+                onMouseLeave={() => setHoveredBox(null)}
+                onClick={item.action}
+              >
+                {item.icon}
+                <h3>{item.title}</h3>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="right-panel-console">
@@ -260,6 +379,7 @@ export default function WordGameHome({ title, bannerImg, themeColor, onPlay }) {
           )}
 
           {activeView === 'play' && renderPlayView()}
+          {activeView === 'how-to-play' && isHangman && renderHangmanHowToPlay()}
 
           {activeView === 'leaderboards' && renderConsoleComingSoonView('Leaderboards')}
           {activeView === 'invite' && renderConsoleComingSoonView('Invite')}
